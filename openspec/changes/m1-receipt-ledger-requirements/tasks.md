@@ -2,7 +2,7 @@
 
 ## 1. M1 documentation and data
 
-- [ ] 1.1 Write ADR-0004 (second reader as an auto-post signal) in `docs/adr/` and verify that it is linked from proposal.md and design.md
+- [x] 1.1 Write ADR-0004 (second reader as an auto-post signal) in `docs/adr/` and verify that it is linked from proposal.md and design.md
 - [ ] 1.2 Write an ADR for the stack (Python backend, Next.js review UI, Postgres) and verify that it follows the format of ADRs 0001–0003
 - [ ] 1.3 Create `docs/glossary.md` in the course format, with Receipt, Line item, Extraction, Gate, Auto-post, Review, Retry, Second reader, Posting, Reversal, Category source and Item table. Verify the entries are alphabetical and each has a code name
 - [ ] 1.4 Create `docs/verifiability.md` with each spec requirement's claim and validation method (unit test, eval metric or manual check). Verify that every `### Requirement` in the five specs has a row

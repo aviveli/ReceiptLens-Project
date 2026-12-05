@@ -63,5 +63,5 @@ People who track their spending, personal or work, keep paper receipts but rarel
   - a VLM provider and an LLM provider, each behind a configuration switch
   - Tesseract OCR
   - a Next.js review UI
-- **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](../../../docs/adr/0002-merchant-not-used.md) and [ADR-0003](../../../docs/adr/0003-categorization-item-table-with-llm-fallback.md). An ADR for the second reader is still to be written. This work also feeds `docs/glossary.md` and `docs/verifiability.md`.
+- **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](../../../docs/adr/0002-merchant-not-used.md), [ADR-0003](../../../docs/adr/0003-categorization-item-table-with-llm-fallback.md) and [ADR-0004](../../../docs/adr/0004-second-reader-as-auto-post-signal.md). This work also feeds `docs/glossary.md` and `docs/verifiability.md`.
 - **Data:** a snapshot of CORD v2 with its fixed 800/100/100 split.

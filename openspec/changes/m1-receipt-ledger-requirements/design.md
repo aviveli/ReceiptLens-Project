@@ -81,7 +81,7 @@ On an arithmetic failure, the worker re-prompts with the image plus a short stat
 Tesseract plus regex for the total and the date. Values are compared after the same normalization the VLM output goes through.
 
 - **Why:** an independent signal at no token cost. A missing value counts as not applicable, so faded receipts don't collapse the auto-post rate.
-- **Alternative:** using the second reader only offline, as the baseline. This was rejected by the team. ADR-0004 is pending.
+- **Alternative:** using the second reader only offline, as the baseline. This was rejected by the team. See [ADR-0004](../../../docs/adr/0004-second-reader-as-auto-post-signal.md) for the alternatives and the missing-value trade-off.
 
 ### 7. Event-sourced ledger in Postgres
 
