@@ -6,7 +6,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Arithmetic Closure
 
-**Definition:** The receipt's amounts satisfy all arithmetic constraints within the configured tolerance: each line total equals quantity times unit price, line totals sum to subtotal, and subtotal plus tax plus service charge minus discount equals total. Absent components count as zero for these comparisons, but remain absent in the stored extraction.
+**Definition:** The receipt's amounts satisfy all arithmetic constraints within the configured tolerance: each line total equals quantity times unit price (when both are printed), line totals sum to subtotal, and subtotal plus tax plus service charge minus discount equals total. If no subtotal is printed, the line-total sum takes its place. Absent tax, service charge and discount count as zero for these comparisons, but remain absent in the stored extraction.
 
 **Not to be confused with:** Schema validation -- well-formed fields can still contain inconsistent amounts.
 
@@ -38,7 +38,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Auto-posting
 
-**Definition:** Posting a receipt to the expense ledger without human approval when every applicable gate passes. A result that achieves arithmetic closure only after a retry also requires retry promotion to be enabled.
+**Definition:** Posting a receipt to the expense ledger without human approval when every applicable gate passes. A result that achieves arithmetic closure only after a retry also requires retry promotion to be enabled. Auto-posting is measured by **auto-post precision** (auto-posted receipts whose posted fields all match ground truth, divided by all auto-posted receipts; draft target ≥ 98%) and **auto-post rate** (auto-posted receipts divided by all accepted receipts; draft target ≥ 60%).
 
 **Not to be confused with:** Category Confirmation -- an LLM-assigned or missing category does not block posting of the amounts, and auto-posting does not confirm that category.
 
@@ -50,11 +50,27 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Related:** [[Gate]], [[Ledger Entry]], [[Retry Promotion]], [[Category Confirmation]]
 
-**Source / decision:** [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "Auto-post only when every gate passes"; [Expense ledger spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-ledger/spec.md), "Posting provenance".
+**Source / decision:** [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "Auto-post only when every gate passes"; [Expense ledger spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-ledger/spec.md), "Posting provenance"; [Design](../openspec/changes/m1-receipt-ledger-requirements/design.md), decision 9 (draft targets); [Verifiability](verifiability.md), section 6 (how they are measured).
+
+### Base Currency
+
+**Definition:** The user's own currency, an ISO 4217 code stored as a user setting next to the auto-post amount threshold. It defaults to IDR and the user can change it. Only receipts in the base currency can pass the amount gate; amounts are never converted.
+
+**Not to be confused with:** A receipt's currency -- the currency printed on the receipt and extracted with its amounts.
+
+**Avoid:** home currency, default currency
+
+**Code name:** TBD
+
+**Example:** A user with base currency IDR uploads a USD receipt; the amount gate fails and the receipt goes to review.
+
+**Related:** [[Gate]]
+
+**Source / decision:** [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "User amount threshold gate"; [Design](../openspec/changes/m1-receipt-ledger-requirements/design.md), decision 9.
 
 ### Category Confirmation
 
-**Definition:** A human accepts or corrects a receipt's expense category, allowing its normalized line-item names to be added to the item category map unless they conflict with existing mappings. Receipts categorized by the LLM or left uncategorized are flagged for this action without blocking amount posting.
+**Definition:** A human accepts or corrects a receipt's expense category, adding its normalized line-item names that had no match to the item category map; existing mappings are never changed. Receipts categorized by the LLM or left uncategorized are flagged for this action without blocking amount posting.
 
 **Not to be confused with:** Receipt approval in the Review Queue -- category confirmation does not authorize posting of the receipt's amounts and may occur after auto-posting.
 
@@ -150,7 +166,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Gate
 
-**Definition:** A deterministic check used to decide whether a receipt may be auto-posted, with a recorded result of pass, fail or not applicable. The five gates check arithmetic closure, field completeness, future date, amount threshold and second-reader agreement; the decision never uses model self-reported confidence.
+**Definition:** A deterministic check used to decide whether a receipt may be auto-posted, with a recorded result of pass, fail or not applicable. The five gates check arithmetic closure, field completeness, future date, amount threshold and second-reader agreement; the decision never uses model self-reported confidence. Each failed gate is recorded with its reason code: `arithmetic_failed`, `incomplete`, `future_date`, `amount_over_threshold` or `second_reader_mismatch`.
 
 **Not to be confused with:** Retry Promotion -- retried results have an additional eligibility rule even when every applicable gate passes.
 
@@ -166,7 +182,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Item Category Map
 
-**Definition:** The deterministic mapping from normalized line-item names to expense categories: any match selects the receipt's category by the largest summed spend among matched items, with ties broken by category-list order, and the LLM is called only if no item matches. Category confirmations add mappings, while names already mapped to a different category remain unchanged and the conflict is reported.
+**Definition:** The deterministic mapping from normalized line-item names to expense categories: any match selects the receipt's category by the largest summed spend among matched items, with ties broken by category-list order, and the LLM is called only if no item matches. Category confirmations add mappings only for names that had no match; existing mappings are never changed.
 
 **Not to be confused with:** The category list -- the list defines allowed categories, while the map associates item names with them.
 
@@ -198,7 +214,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Line Item
 
-**Definition:** One purchased item represented by its name, quantity, unit price and line total. Its amounts participate in arithmetic closure, and its normalized name can contribute to expense categorization.
+**Definition:** One purchased item represented by its name, quantity, unit price and line total. Name and line total are required for field completeness; quantity and unit price may be absent. Its amounts participate in arithmetic closure, and its normalized name can contribute to expense categorization.
 
 **Not to be confused with:** Ledger Entry -- a line item is part of a receipt, not a separately posted expense.
 

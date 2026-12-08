@@ -1,0 +1,1457 @@
+
+> explain the next steps in milestone 1 :
+  Milestone 1
+
+  Each team is working on a single chosen project assigned to it.
+  Submit a txt file with a link to a specific branch of the team's project Git
+  repo.
+
+  The M1 projects submission should include:
+
+  1. Requirements (built with OpenSpec). They should include:
+     1. Scope decisions
+     2. Where AI is used and not used
+  2. ADRs
+  3. Glossary of terms (format)
+  4. Verifiability of requirements and project hook. Indicate how each spec
+  item can be verified (that is, describe the claims associated to the
+  requirement and their validation methods). Enter this information in
+  verifiability.md
+  5. Team work journal (format)
+  6. Session history. - Chat history with AI agent , during the building of the
+  requirements. For Claude, use the /export command and save into history
+  folder.
+
+  Please place the files, in the recommended project Organizational Structure
+  and this is the github link
+  https://github.com/melhadad/llm-se-2027/tree/main/project
+
+● I'll check the course repo for the recommended structure and formats, and look
+  at your local repo.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Fetch(https://github.com/melhadad/llm-se-2027/tree/main/project)
+  ⎿  Received 173.9KB (200 OK)
+
+● Let me read the key files directly.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Your repo has only a README so far, so all six deliverables still need to be
+  made. Here is what each one involves, using the course's own guidance docs in
+  that GitHub folder.
+
+  Folder layout to aim for
+
+  The course's Monorepo Workflow.md (https://github.com/melhadad/llm-se-2027/blo
+  b/main/project/Monorepo%20Workflow.md) gives the recommended structure. M1 is
+  about requirements, so you only need the docs part of it now. apps/, services/
+  and the rest can wait until you start coding.
+
+  ReceiptLens-Project/
+  ├── README.md
+  ├── CLAUDE.md                  # points the agent to the glossary and specs
+  ├── openspec/                  # 1. Requirements
+  │   ├── config.yaml
+  │   ├── specs/
+  │   └── changes/
+  ├── docs/
+  │   ├── adr/                   # 2. ADRs (0001-....md, 0002-....md)
+  │   ├── glossary.md            # 3. Glossary
+  │   ├── verifiability.md       # 4. Verifiability
+  │   └── journal.md             # 5. Team journal
+  └── history/                   # 6. Exported AI chat sessions
+
+  Steps, in order
+
+  1. Set up OpenSpec and write the requirements
+
+  npm install -g @fission-ai/openspec@latest   # needs Node >= 22.12
+  openspec init --tools claude
+  - Fill in openspec/config.yaml with the project context: what ReceiptLens
+    does, who uses it, the tech stack and the domain.
+  - Use /openspec-explore to talk through the idea, then /openspec-propose
+    <capability> for each main capability (for example receipt upload, data
+    extraction, categorization, reports).
+  - Each requirement uses SHALL/MUST and has at least one #### Scenario: with
+    WHEN/THEN steps. Check them with openspec validate <id> --strict.
+  - Two things must be stated explicitly, either in proposal.md/design.md or in
+    a separate spec section:
+    - Scope decisions: what is in scope and what is not (for example: "no
+      multi-currency in v1", "no bank integration").
+    - Where AI is used and not used: for example, an LLM or vision model
+      extracts fields from receipt images, while totals are calculated with
+      ordinary code and never by the LLM. Say why for each case.
+  - For M1 the work stops at propose and review. Don't run apply yet, because
+    that writes code.
+
+  2. ADRs, in docs/adr/
+
+  The course doesn't give a template, so use the standard one: Title, Status,
+  Context, Decision, Consequences, Alternatives considered. Write one file per
+  major decision, for example:
+  - 0001-use-openspec-for-requirements.md
+  - 0002-ocr-vs-llm-vision-for-extraction.md
+  - 0003-tech-stack.md
+  - 0004-how-to-handle-low-confidence-extraction.md
+
+  3. Glossary, in docs/glossary.md
+
+  Use the Project Glossary.md (https://github.com/melhadad/llm-se-2027/blob/main
+  /project/Project%20Glossary.md) format.
+  - Each term gets: Definition, Not to be confused with, Avoid, Code name,
+    Example, Related, Source/decision.
+  - Keep the terms in alphabetical order, with one preferred term per concept.
+  - Possible terms: Receipt, Line Item, Merchant, Extraction, Confidence,
+    Category, Expense.
+  - Reference the glossary from CLAUDE.md so the agent uses the same terms.
+
+  4. Verifiability, in docs/verifiability.md
+
+  For each spec requirement, state the claim it makes and how that claim will be
+  checked. A table works well:
+
+  Req ID: EXT-1
+  Spec file: specs/extraction/spec.md
+  Claim: Total is extracted correctly from clear receipts
+  Verification method: Evaluation on 50 labelled receipts
+  Pass criterion: ≥ 95% exact match
+  ────────────────────────────────────────
+  Req ID: EXT-2
+  Spec file: …
+  Claim: Low-confidence fields go to manual review
+  Verification method: Unit test with a mocked confidence of 0.4
+  Pass criterion: Status = needs_review
+
+  Verification methods include unit tests, integration tests, an LLM evaluation
+  set, manual review and inspection. AI-based requirements usually need an
+  evaluation dataset, because unit tests alone can't check them.
+
+  5. Team journal, in docs/journal.md
+
+  Use the Team Activity Journal.md (https://github.com/melhadad/llm-se-2027/blob
+  /main/project/Team%20Activity%20Journal.md) template, with one entry per work
+  session and the newest first.
+  - Each entry records: Date, Start/End, Members, Type, then Planned / Achieved
+    / Blockers & Decisions / Next (the Next items have an owner and a date).
+  - Begin now and add an entry after every session. Writing it from memory at
+    the end will show.
+
+  6. Session history, in history/
+
+  - At the end of each Claude Code session used to build the requirements, run
+    /export and save the file into history/, for example
+    history/2026-12-03-requirements-session.md.
+  - This is why the requirements should be built with the agent, through
+    OpenSpec, rather than written by hand.
+
+  7. Submit
+
+  git checkout -b milestone-1
+  # ...commit everything...
+  git push -u origin milestone-1
+  Then submit a .txt file containing the branch link, for example
+  https://github.com/<org>/ReceiptLens-Project/tree/milestone-1.
+
+  Suggested order of work
+
+  OpenSpec init and config.yaml → explore → glossary draft → propose the specs →
+  ADRs for the decisions that come up → verifiability.md → validate → export
+  the history → push the branch. Update the journal throughout.
+
+  I can set up the skeleton now: the folders, CLAUDE.md, a journal template, a
+  glossary template, an ADR template and the verifiability table. Or I can start
+  with openspec init and the exploration session.
+
+> /autocompact auto all
+  ⎿  Autocompact is on auto, near 400k, for your 1M models
+
+> shouldnt we open a new branch? if yes, do it
+  ⎿  7 skills available
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Yes, a separate branch makes sense, since the submission asks for a link to a
+  specific branch. I created milestone-1 from main and switched to it.
+
+  - The openspec/ folder isn't committed yet. It's untracked (it looks like
+    openspec init has already been run), so it came along to the new branch and
+    will be committed there.
+  - The branch exists only on your machine so far. I haven't pushed it. When
+    you're ready, run git push -u origin milestone-1, or ask me to do it. Your
+    submission link will then be .../tree/milestone-1.
+
+> my colleague committed new stuff. how do i fetch it? how do i view it?
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Your working tree is clean and just behind by 4 commits, so a fast-forward
+  pull is safe. I'll bring it in:
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ cd "c:/Users/User/ReceiptLens-Project" && git pull --ff-only && git log --oneline -3
+  ⎿  Not run · permission denied
+     │ Reason: The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). The user provided the following reason for the …
+
+● I'll update both branches: milestone-1 (which already has main merged into it)
+  and your local main.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Your local main and milestone-1 now match GitHub exactly, with all 4 of your
+  colleague's commits. You had no uncommitted work, so nothing was overwritten.
+
+  What came in:
+  - main → 7196796: added an Instructions/ folder with the course docs.
+  - milestone-1 →
+    - 1a04c83: merged main into this branch.
+    - b0beb12: added docs/glossary.md (293 lines) and the ADR
+      docs/adr/0004-second-reader-as-auto-post-signal.md.
+    - 3d6e962: updated docs/journal.md and made small edits to the OpenSpec
+      change m1-receipt-ledger-requirements.
+
+  How to do this yourself next time:
+  git fetch --all                                # download new commits; doesn't
+  touch your files
+  git log --oneline --graph --all                # see all branches and new
+  commits
+  git log HEAD..origin/milestone-1               # list commits you don't have
+  yet
+  git diff --stat HEAD origin/milestone-1        # list the files that changed
+  git diff HEAD origin/milestone-1 -- docs/      # see the actual line changes
+  git pull --ff-only                             # bring them into your current
+  branch
+  git fetch origin main:main                     # update local main without
+  switching to it
+
+  To view them in VS Code:
+  - The Source Control panel's Graph view shows the commit history. Click a
+    commit to see what it changed.
+  - You can also open the files directly, for example docs/glossary.md, and use
+    Markdown preview (Ctrl+Shift+V).
+
+> the terminal stopped working in the command getting all the logs.
+
+● It most likely hasn't crashed. When a command's output is longer than the
+  screen, git opens it in a pager, a scrolling viewer, and waits for you. You'll
+  see a : or (END) at the bottom.
+
+  To get out: press q. If that doesn't work, press Ctrl+C.
+
+  While you're inside the pager:
+  - Space or PgDn scrolls down a page, and b goes back up.
+  - Arrow keys move one line.
+  - /word searches for a word.
+
+  To avoid getting stuck next time:
+  git --no-pager log --oneline --graph --all     # print everything, no pager
+  git log --oneline -20                          # show only the last 20 commits
+  To turn the pager off for git log permanently:
+  git config --global pager.log false
+
+  If pressing q does nothing and the terminal still won't respond, click the
+  trash-can icon on the terminal panel to close it and open a new one with
+  Ctrl+`. Nothing in the repo is affected by that.
+
+> he just committed another file. what to do?
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● There's one new commit on milestone-1, adding docs/verifiability.md. You have
+  no local changes, so I'll pull it in:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Your milestone-1 branch now matches GitHub again. The new commit is 6e6d759
+  "verifiability draft", which adds docs/verifiability.md (346 lines). main had
+  nothing new.
+
+  Whenever your colleague says they've pushed, run these two commands:
+  git fetch --all
+  git pull --ff-only
+  The first downloads the commits and the second applies them to your branch. If
+  the pull refuses, it means you both changed things. Commit your own work
+  first, then run git pull without --ff-only to merge the two.
+
+> check the verifiability file, regarding the requierements of the project.
+  tell me whats bad and need fix. do not invent fixes if there is none.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now let me check it against the actual specs and design.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● The requirement count (29) and every requirement title match the specs. Next
+  I'll check the claims it attributes to the course description and journal.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I checked docs/verifiability.md against the 5 spec files, design.md,
+  proposal.md, the ADRs, the journal and the course's M1 instructions.
+
+  Overall it's solid. The count of 29 requirements is correct, every requirement
+  title matches the specs exactly, and each one has a claim, a validation
+  method and a pass criterion. The project hook is covered in depth and the doc
+  doesn't claim any results it doesn't have. The problems are below, most
+  important first.
+
+  Must fix
+
+  1. Required M1 thresholds are missing. The course's Project description says:
+  "Acceptance thresholds (quality, cost per item, latency) are stated in M1."
+  The doc itself admits in §6 and §8 (lines 303–309, 340) that these are not
+  set:
+  - the main project metrics, field F1 and total exact match, have no target;
+  - cost per receipt has no limit (only "max 2 retries");
+  - latency has no target;
+  - the acceptable false-repair rate and minimum retry benefit are not set.
+
+  Only auto-post precision (98%) and auto-post rate (60%) have targets. Listing
+  the gap honestly is better than inventing numbers, but the milestone still
+  requires draft values. The team has to decide them; I'm not suggesting
+  numbers.
+
+  2. A reference points to text that was deleted. Line 293 says the blind and
+  hint-only retry comparison is "as recorded in the journal." It used to be
+  there, but the latest journal update (commit 3d6e962) rewrote the 2026-12-03
+  entry and removed it. design.md decision 5 has the same broken reference.
+  Either restore that note in the journal or put the comparison somewhere else
+  and point to it.
+
+  Should fix: tests that depend on something the specs never define
+
+  §8 lists some open definitions, but these are missing from it:
+
+  3. "Valid" is never defined for the completeness gate (DEC-04, line 108). The
+  pass criterion says each "missing/invalid required field fails", but nothing
+  defines a valid date, currency or line item. For example, does a line item
+  need a name, a quantity, a price? As written, the test can't be checked.
+
+  4. Reason codes exist for only some failures (DEC-02, line 92). The specs name
+  incomplete, future_date, amount_over_threshold, passed_after_retry and
+  arithmetic_failed. There is no code for a second-reader disagreement or for a
+  failed schema validation (EXT-03). DEC-02 requires every failed gate to be
+  listed, so those codes need to exist before it can be tested.
+
+  5. It's unclear what happens when the subtotal is missing (DEC-03, line 100).
+  The spec says absent components count as zero. If a missing subtotal also
+  counts as zero, every receipt without a printed subtotal fails the arithmetic
+  check. The doc tests "absent components" but doesn't settle this case.
+
+  6. Nobody defines how the user's base currency is set (DEC-06). The amount
+  gate depends on it, and the doc tests the threshold's default value, but
+  neither the spec nor this doc says where the base currency comes from or what
+  its default is.
+
+  Minor
+
+  7. Scenarios aren't mapped one by one. Line 9 says all WHEN/THEN scenarios
+  must be covered, and they are, but only implicitly. Graders checking "how each
+  spec item can be verified" would find it easier if each entry named the
+  scenarios it covers.
+
+  Outside this file, but related
+
+  - ADR-0002 disagrees with the spec. It lists the required fields as "date,
+    total and line items". The spec and DEC-04 also require currency.
+  - CAT-05 will report false conflicts. The spec adds all of a confirmed
+    receipt's item names to the table. On a receipt with mixed items, the items
+    already mapped to a different category will be reported as conflicts every
+    time. The CAT-05 tests only use the single-item water case, so they won't
+    catch this.
+
+  I didn't find anything else wrong. The examples are correct (for instance,
+  184/200 = 92%), the spec references match, and the course requirements it
+  cites (red-team set, κ labelling, the OCR baseline, sealing the test set until
+  W6) are accurate.
+
+> remember we are talking about milestone 1 requierements. we do not write code
+  yet, as it was not requested. you are right i had to mention we are looking
+  on milstone 1 requierements and not the whole project. after clarifying it,
+  check again the file
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The file hasn't changed since my last review (it's still commit 6e6d759), so I
+  re-read it with the M1 scope in mind. For M1, verifiability.md has to state,
+  for each requirement, the claim and how it would be verified. It doesn't need
+  tests or results.
+
+  The doc itself fits that scope. Its status line says it is a "verification
+  plan, not completed verification", and it claims no results. None of my
+  earlier points asked for code. Each one was about whether a requirement can be
+  checked as written, which is exactly what M1 asks you to assess. So the
+  findings mostly stand.
+
+  Still needs fixing for M1
+
+  1. Draft thresholds are missing. The course's M1 deliverables in
+  Instructions/Project description.md (Instructions/Project%20description.md)
+  include "draft thresholds" and say "Acceptance thresholds (quality, cost per
+  item, latency) are stated in M1". The doc admits there are no targets for
+  field F1, total exact match, cost per receipt or latency (lines 303–309 and
+  340). Only draft numbers are needed, not measurements. This applies to M1 as a
+  whole, so the numbers could also go in design.md.
+
+  2. Requirements that can't be verified as written. This is the core of the
+  verifiability task. These claims rely on something no spec defines, and §8
+  doesn't list them as open:
+  - DEC-04 (line 108): "valid" date, currency or line item is never defined.
+  - DEC-02 (line 92): only some failures have reason codes. There is none for a
+    second-reader disagreement or a schema-validation failure, so "lists every
+    failed gate" can't be checked.
+  - DEC-03 (line 100): it's unclear whether a missing subtotal counts as zero,
+    which would fail every receipt without one.
+  - DEC-06: the user's "base currency" is never defined.
+
+  Each one needs either a definition in the spec or an entry in the §8
+  open-definitions table.
+
+  3. Broken reference (line 293). It cites the journal for the blind and
+  hint-only retry comparison, but that text was removed from the journal in
+  commit 3d6e962.
+
+  4. Scenarios aren't mapped one by one (minor). The task says "how each spec
+  item can be verified", and graders would find it easier if each entry named
+  the scenarios it covers.
+
+  Fine for M1
+
+  - Some content goes beyond M1: the test-set sealing in W6, the M2
+    retry-strategy comparison, and the CI, Compose and tracing checks in §7. All
+    of it is clearly marked as planned or deferred, so it doesn't overreach.
+  - The detailed test setups (blocked worker, model-call spies and so on) are
+    more than M1 strictly requires. That's acceptable, because they describe how
+    each item would be checked, which is what "validation method" asks for.
+
+  Two related problems sit outside the file: ADR-0002 lists the required fields
+  without currency while the spec includes it, and CAT-05 will report false
+  conflicts on mixed-item receipts. Both are in the requirements themselves, so
+  they also matter for M1.
+> fix what you can without me, and for stuff you have to use me, use me.
+
+● I'll start with the fixes that don't need your input, then ask you about the
+  decisions only the team can make. First I'll check where the affected terms
+  appear.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The broken reference, the ADR-0002 mismatch and the missing scenario mapping
+  don't need your input, so I'll fix those directly.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 49 scenarios are now mapped: 10 + 20 + 6 + 4 + 9, matching the spec files.
+  Now the remaining text fixes:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Those fixes are done. The rest are team decisions, so here are the first four
+  questions.
+
+● Answered Claude's questions:
+  ⎿  · Arithmetic gate (DEC-03): the spec says absent components count as zero.
+     If a receipt has NO printed subtotal, what should happen? → Skip subtotal
+     step (Recommended)
+     · Completeness gate (DEC-04) requires a 'valid' date, currency, total and
+     line item, but 'valid' is undefined. Which definition of a valid line item?
+     → Name + line total (Recommended)
+     · Amount gate (DEC-06) compares against the user's 'base currency', which
+     no spec defines. How is it set? → User setting, default IDR (Recommended)
+     · Categorization learning (CAT-05): confirming a category adds ALL the
+     receipt's item names to the table, so on mixed receipts (latte + phone
+     charger → Shopping), already-mapped items get reported as conflicts every
+     time. What should be added? → Only unmatched items (Recommended)
+
+● I've corrected my earlier claim: with "only unmatched items," confirmations
+  can't clash with existing mappings, so the spec's Conflicting mapping scenario
+  will instead leave the existing mapping unchanged. Next I'll work through the
+  threshold questions. · summary
+
+● Answered Claude's questions:
+  ⎿  · M1 needs DRAFT quality thresholds (fixed later in M2, calibrated on the
+     dev split). Targets for the course's primary metrics, total exact match and
+     field-level F1, on the CORD test split? → Total EM ≥ 90%, F1 ≥ 85%
+     (Recommended)
+     · Draft COST threshold per receipt (average model cost, including retries
+     and LLM category fallback; vendor not chosen yet)? → ≤ $0.01 avg
+     (Recommended)
+     · Draft LATENCY threshold: time from upload to final route (auto-posted or
+     in review queue), p95? → p95 ≤ 30 s (Recommended)
+     · Two review reasons have no code in the spec, so DEC-02 ('list every
+     failed gate') can't be checked. Use these names: `second_reader_mismatch`
+     (OCR disagrees) and `validation_failed` (VLM output fails schema)? → Yes,
+     use these names (Recommended)
+
+● Thanks, that settles all the decisions. Before applying them I'll check how
+  the glossary describes these terms.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now I'll apply your decisions to the specs, design.md, the glossary and
+  verifiability.md together, so the files stay consistent with each other.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The shell couldn't parse the inline script, so I'll write it to a file first.
+
+  Made 1 scratchpad edit +161, did not run 1 other call (ctrl+o to expand)
+  ⎿  $ python -I "C:/Users/User/AppData/Local/Temp/claude/7001400342da9ff1/758062cd-b296-4ae7-b79d-7f9c3db2b739/scratchpad/apply_decisions.py"
+  ⎿  1 action not run · permission denied
+     │ Reason: The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). The user provided the following reason for the …
+
+● Nothing has been changed by that step, because you stopped it before it ran.
+
+  That script is not project code. It's a temporary helper I wrote to edit the
+  M1 requirement documents in one go, and it lives in a temporary folder, not in
+  your repo. It doesn't write any application code. It only edits these
+  Markdown files:
+
+  File: openspec/.../specs/auto-post-decision/spec.md
+  What changes: Missing-subtotal rule, the definition of "valid" fields, base
+    currency, reason codes, 2 new scenarios
+  ────────────────────────────────────────
+  File: openspec/.../specs/receipt-extraction/spec.md
+  What changes: Adds the validation_failed reason code
+  ────────────────────────────────────────
+  File: openspec/.../specs/expense-categorization/spec.md
+  What changes: Learn only from unmatched items; the conflict scenario is
+    replaced
+  ────────────────────────────────────────
+  File: openspec/.../design.md
+  What changes: Adds the draft thresholds (EM 90%, F1 85%, $0.01 per receipt,
+    p95 30 s) and the default IDR base currency to the decision 9 table
+  ────────────────────────────────────────
+  File: docs/glossary.md
+  What changes: New Base Currency entry; updated arithmetic, line-item,
+    learning and gate definitions
+  ────────────────────────────────────────
+  File: docs/verifiability.md
+  What changes: Same decisions reflected in DEC-02/03/04/06/07, EXT-03 and
+    CAT-05; thresholds filled into §6 and §8
+
+  These are the changes your answers to my questions call for, and they're all
+  part of the M1 requirements submission.
+
+  Already applied, before this step, and also documents only:
+  - the scenario list for each requirement in verifiability.md;
+  - the fix for the broken journal reference;
+  - currency added to ADR-0002.
+
+  How do you want to continue?
+  1. Run the helper. All the edits above land at once.
+  2. Edit file by file. I make the same changes one file at a time, so you can
+     review and approve each one.
+  3. Don't change anything else. I stop here, and you or the team apply the
+     decisions yourselves.
+
+> run the helper
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Every edit applied, and the specs now have 52 scenarios, matching what
+  verifiability.md says. I'll check the specs against OpenSpec's strict format
+  rules:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Strict validation fails on one point: my change made the arithmetic gate
+  requirement longer than OpenSpec's 500-character limit. I'll shorten it
+  without changing what it says.
+
+● Update(openspec\changes\m1-receipt-ledger-requirements\specs\auto-post-decisio
+        n\spec.md)
+  ⎿  Added 1 line, removed 1 line
+      30  - **THEN** the review record lists both `incomplete` and `futur
+          e_date` as reasons
+      31 
+      32  ### Requirement: Arithmetic closure gate
+      33 -The arithmetic gate SHALL pass only if the line totals sum to t
+         -he subtotal, and the subtotal plus tax plus service charge minu
+         -s discount equals the total. If no subtotal is printed, the lin
+         -e totals plus tax plus service charge minus discount SHALL equa
+         -l the total instead. Each comparison is exact within the config
+         -ured tolerance, and absent tax, service charge and discount cou
+         -nt as zero. When a line item has both a quantity and a unit pri
+         -ce, its line total SHALL equal quantity times unit price within
+         - the same tolerance.                                           
+      33 +The arithmetic gate SHALL pass only if the line totals sum to t
+         +he subtotal, and the subtotal plus tax plus service charge minu
+         +s discount equals the total, each within the configured toleran
+         +ce. Without a printed subtotal, the line-total sum takes its pl
+         +ace. Absent tax, service charge and discount count as zero. A l
+         +ine item with both quantity and unit price SHALL have a line to
+         +tal equal to their product within the same tolerance.          
+      34 
+      35  #### Scenario: Receipt closes
+      36  - **WHEN** items sum to 80000, tax is 8000, service is 0 and th
+          e total is 88000
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Your decisions are now in all the M1 requirement documents, and the OpenSpec
+  change passes strict validation (openspec validate
+  m1-receipt-ledger-requirements --strict reports it as valid). No application
+  code was written.
+
+  To get there I had to shorten one requirement, the arithmetic closure gate.
+  Its text went over OpenSpec's 500-character limit after the missing-subtotal
+  rule was added. The meaning is unchanged.
+
+  What changed (7 files):
+  - Specs:
+    - a missing subtotal is replaced by the sum of the line totals;
+    - "valid" is defined: a real calendar date, an ISO 4217 currency code, a
+      total of zero or more, and every line item has a name and a line total;
+    - the user has a base currency setting;
+    - two new reason codes, second_reader_mismatch and validation_failed;
+    - categorization learns only from items that had no match.
+  - Scenarios: 3 added and 1 replaced, for 52 in total.
+  - design.md: the draft thresholds are in the decision 9 table: total exact
+    match ≥ 90%, F1 ≥ 85%, at most $0.01 per receipt, p95 latency ≤ 30 s, and a
+    default base currency of IDR.
+  - glossary.md: a new Base Currency entry, and the related entries updated to
+    match.
+  - verifiability.md: every entry names the scenarios it covers, the decisions
+    above are reflected, and the thresholds are filled in.
+  - ADR-0002: currency added to the list of required fields.
+
+  Still open on purpose (listed in §8 of verifiability.md, because they're
+  calibrated in M2): the acceptable false-repair rate and minimum retry benefit,
+  the time zone for the future-date check, the CORD scoring rules, the
+  statistical rule for the CI check, and when the item-table categorization
+  approach counts as failed (ADR-0003).
+
+  Not committed yet. Three things left for M1:
+  1. Journal: add an entry for this session to docs/journal.md (the date, what
+     was fixed and the decisions made).
+  2. Session history: run /export and save the file into a history/ folder. This
+     chat is part of the required AI history.
+  3. Commit and push: tell me if you want me to commit and push to milestone-1.
+     Your colleague may be working on the same files, so I'll fetch first.
+
+> <ide_selection>The user selected the lines 65 to 65 from
+  c:\Users\User\ReceiptLens-Project\Instructions\Project description.md:
+  M1 (W5) | Requirements, each classified and assessed for verifiability;
+  domain model and glossary; system spec; verification placement per major
+  requirement; AI scope decision; dataset snapshot and split; draft thresholds
+
+  This may or may not be related to the current task.</ide_selection>
+
+> do we meet all the requirements?
+
+● I'll check the repo against both lists: the assignment's six items and the
+  course's M1 row that you selected.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Almost. The requirement documents themselves are complete. The real gaps are
+  the session history, a domain model section and the dataset snapshot.
+
+  The assignment's six items
+
+  #: 1
+  Item: Requirements in OpenSpec, including scope decisions and where AI is
+    and isn't used
+  Status: ✅ 5 specs, 29 requirements, 52 scenarios; strict validation passes.
+    Both required sections are in proposal.md.
+  ────────────────────────────────────────
+  #: 2
+  Item: ADRs
+  Status: ✅ ADR-0001 to ADR-0004 in docs/adr/
+  ────────────────────────────────────────
+  #: 3
+  Item: Glossary, in the course format
+  Status: ✅ docs/glossary.md, 19 terms, alphabetical, using the template
+  ────────────────────────────────────────
+  #: 4
+  Item: Verifiability, including the project hook
+  Status: ✅ every requirement has a claim, a method and a pass criterion; the
+    hook has its own section
+  ────────────────────────────────────────
+  #: 5
+  Item: Team journal, in the course format
+  Status: ⚠️ The format is right, but there's no entry for today's session.
+    The journal's last "Next" item (verifiability.md, Gal, due 2026-12-08) has
+    no recorded outcome.
+  ────────────────────────────────────────
+  #: 6
+  Item: Session history in history/
+  Status: ❌ The history/ folder doesn't exist. Each team member who used
+    Claude needs to run /export and save the file there, including for this
+    chat.
+  ────────────────────────────────────────
+  #: –
+  Item: Recommended folder layout
+  Status: ✅ openspec/ and docs/ follow it. history/ still needs to be added
+    at the root.
+
+  The course's M1 row (the line you selected)
+
+  Item: Requirements classified and assessed for verifiability
+  Status: ✅ The F/T/Q/A classes are in verifiability.md
+  ────────────────────────────────────────
+  Item: Domain model and glossary
+  Status: ⚠️ The glossary defines the entities, but there's no domain model:
+    nothing shows the entities and how they relate. The course asks for
+    Receipt, LineItem, Merchant, LedgerEntry and Correction. ADR-0002 already
+    explains why Merchant is excluded.
+  ────────────────────────────────────────
+  Item: System spec
+  Status: ✅ OpenSpec specs plus design.md
+  ────────────────────────────────────────
+  Item: Verification placement per major requirement
+  Status: ✅
+  ────────────────────────────────────────
+  Item: AI scope decision
+  Status: ✅
+  ────────────────────────────────────────
+  Item: Dataset snapshot and split
+  Status: ❌ This is only planned, as task 1.5 in tasks.md. The course says
+    CORD v2 should be in the repo or fetched with a checksummed script, with a
+    fixed split.
+  ────────────────────────────────────────
+  Item: Draft thresholds
+  Status: ✅ Added today in design.md decision 9
+
+  What to do
+
+  Required:
+  1. Create history/ and save the /export files in it.
+  2. Add a journal entry for this session (the verifiability review, the
+     decisions made and the files changed).
+  3. Commit and push to milestone-1, then submit the .txt file with the branch
+     link.
+
+  Team decision:
+  4. Domain model. I can add a short documentation-only domain model, for
+  example docs/domain-model.md with the entities, their relationships and a
+  small diagram.
+  5. Dataset snapshot. The six-item assignment doesn't mention it, but the
+  course's M1 row does. Meeting it needs either the dataset files in the repo or
+  a small fetch script with a checksum. That's the first piece of code-like
+  work, so ask your lecturer whether it's expected for M1.
+
+  Optional:
+  - The course says the model vendor choice must be recorded in an ADR.
+    design.md currently leaves it open, which is fine if the team doesn't expect
+    to pick a vendor until M2.
+
+  I can do items 1–4 now: create history/, draft the journal entry, add the
+  domain model and then commit and push. For the journal entry, tell me who took
+  part and the session's start and end times.
+
+> for the journal, aviv and gal took part, and it was from 1230 to 1400.
+  expand number 5 about the dataset snapshot. what we ought to do?
+
+● I'll add the journal entry first. At the same time I'll look up the CORD v2
+  dataset details so the dataset advice is accurate.
+
+● Update(docs\journal.md)
+  ⎿  Added 42 lines
+       1  # Team Journal: ReceiptLens
+       2 
+       3 +### 2026-12-08 — Verifiability review and M1 requirement fixes 
+       4 +                                                               
+       5 +| Field   | Value                  |                           
+       6 +|---------|------------------------|                           
+       7 +| Date    | 2026-12-08             |                           
+       8 +| Start   | 12:30                  |                           
+       9 +| End     | 14:00                  |                           
+      10 +| Members | Aviv, Gal (absent: Ido) |                          
+      11 +| Type    | review                 |                           
+      12 +                                                               
+      13 +#### Planned                                                   
+      14 +- Review the previous session's action: document each spec requ
+         +irement's claim and validation method in [verifiability.md](ver
+         +ifiability.md).                                                
+      15 +- Check verifiability.md against the specs and the M1 requireme
+         +nts, and fix the gaps found.                                   
+      16 +                                                               
+      17 +#### Achieved                                                  
+      18 +- [x] Reviewed [verifiability.md](verifiability.md) against the
+         + five capability specs, the design and the M1 instructions; all
+         + 29 requirements were covered and titles matched.              
+      19 +- [x] Added the covered spec scenarios to each verifiability en
+         +try (52 scenarios in total).                                   
+      20 +- [x] Fixed the reference to the retry-strategy comparison, whi
+         +ch pointed to text no longer in the journal; it now points to t
+         +he proposal's scope decisions (verifiability.md and design.md, 
+         +decision 5).                                                   
+      21 +- [x] Added currency to the required fields in [ADR-0002](adr/0
+         +002-merchant-not-used.md) to match the completeness spec.      
+      22 +- [x] Applied the decisions below to the specs, [design](../ope
+         +nspec/changes/m1-receipt-ledger-requirements/design.md), [gloss
+         +ary](glossary.md) (new term: Base Currency) and verifiability.m
+         +d. `openspec validate m1-receipt-ledger-requirements --strict` 
+         +passes.                                                        
+      23 +- [ ] Session history export to `history/` — not done yet.     
+      24 +                                                               
+      25 +#### Blockers / Decisions                                      
+      26 +- Decision: when no subtotal is printed, the line-total sum tak
+         +es its place in the arithmetic gate.                           
+      27 +- Decision: a valid line item needs a non-empty name and a line
+         + total; quantity × unit price is checked only when both are pri
+         +nted. A valid date is a real calendar date, currency is an ISO 
+         +4217 code, and the total is a decimal of zero or more.         
+      28 +- Decision: the base currency is a user setting, default IDR.  
+      29 +- Decision: category confirmation adds only item names that had
+         + no match; existing mappings are never changed.                
+      30 +- Decision: new review reason codes `second_reader_mismatch` an
+         +d `validation_failed`.                                         
+      31 +- Decision: draft thresholds — total exact match ≥ 90%, field-l
+         +evel F1 ≥ 85%, average model cost ≤ $0.01 per receipt, p95 uplo
+         +ad-to-route latency ≤ 30 s (design, decision 9).               
+      32 +- Open: acceptable false-repair rate and minimum retry benefit 
+         +(to be set in M2).                                             
+      33 +- Blocker: unclear whether M1 requires the CORD v2 dataset snap
+         +shot and split in the repo; to confirm with the course staff.  
+      34 +                                                               
+      35 +#### Next                                                      
+      36 +                                                               
+      37 +| Task | Owner | Target date |                                 
+      38 +|------|-------|-------------|                                 
+      39 +| Export AI session histories into `history/` | TBD | TBD |    
+      40 +| Confirm with course staff whether the dataset snapshot is req
+         +uired for M1 | TBD | TBD |                                     
+      41 +| Commit and push to `milestone-1`, then submit the branch link
+         + | TBD | TBD |                                                 
+      42 +                                                               
+      43 +Start the next session by reviewing this action.               
+      44 +                                                               
+      45  ### 2026-12-05 — Project glossary and ADR-0004
+      46 
+      47  | Field   | Value          |
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I added the journal entry at the top of docs/journal.md: Aviv and Gal,
+  12:30–14:00, with Ido marked as absent. The template requires an owner and
+  date for each "Next" task, but I don't know them, so they currently say TBD.
+  Please fill them in.
+
+  Dataset snapshot and split
+
+  What the course asks for
+
+  Under "Annotated data and evaluation", the course's Project description says:
+
+  ▎ "This dataset can be snapshot into the repo, or fetched with a checksummed
+  ▎ script, together with a fixed dev / test split. … test stays sealed until W6
+  ▎ and is scored once."
+
+  The M1 row lists "dataset snapshot and split". So the course expects three
+  things:
+  1. A pinned dataset: everyone uses exactly the same files, with a way to prove
+     it.
+  2. A fixed split: which receipts are for development and which are the sealed
+     test set.
+  3. Sealing: nothing touches test until W6.
+
+  So far your docs only mention it: proposal.md under "Data", and task 1.5 in
+  tasks.md. Nothing in the repo provides it yet.
+
+  What CORD v2 looks like
+
+  I checked the official copy on Hugging Face (naver-clova-ix/cord-v2):
+  - License: CC BY 4.0, so attribution is required.
+  - Pinned version: commit 7f0115a4b758a71d6473b8d085751692da2fef98.
+  - Files and sizes:
+
+  ┌────────────┬──────────┬────────────────────┐
+  │   Split    │ Receipts │        Size        │
+  ├────────────┼──────────┼────────────────────┤
+  │ train      │ 800      │ ≈ 1.8 GB (4 files) │
+  ├────────────┼──────────┼────────────────────┤
+  │ validation │ 100      │ ≈ 240 MB           │
+  ├────────────┼──────────┼────────────────────┤
+  │ test       │ 100      │ ≈ 235 MB           │
+  ├────────────┼──────────┼────────────────────┤
+  │ Total      │          │ ≈ 2.3 GB           │
+  └────────────┴──────────┴────────────────────┘
+
+  Committing it to the repo isn't realistic. GitHub rejects files over 100 MB,
+  and Git LFS would exceed the free storage quota. The practical choice is the
+  course's second option: a checksummed fetch script.
+
+  How the split would map
+
+  You don't train a model; the VLM is used through an API. So:
+  - train (800) + validation (100) = dev: for prompt work and calibrating the
+    thresholds, as design.md already says.
+  - test (100) = test: sealed until W6 and scored once, with the thresholds
+    frozen beforehand.
+
+  Two ways to do it
+
+  A. Documentation only (no code). Add data/README.md with:
+  - the source and the pinned commit above;
+  - the license and attribution;
+  - the split mapping and the sealing rule;
+  - a note on CORD's anonymized fields (merchant and receipt ID, which ADR-0001
+    and ADR-0002 already cite).
+
+  Optionally add an ADR-0005 recording the choice of fetch script over a
+  snapshot, and the reason (2.3 GB). The doc can pin the version and define the
+  split, but it can't claim checksums until someone actually downloads the
+  files.
+
+  B. Full version. Everything in A, plus:
+  - a small fetch script (about 30 lines) that downloads the pinned version;
+  - SHA-256 checksums for each file in a manifest;
+  - .gitignore for the downloaded data;
+  - the test file is skipped by default, so it stays sealed.
+
+  That fully meets "fetched with a checksummed script", but it is code.
+
+  My recommendation
+
+  Do A now. It costs nothing, it's documentation, and it makes the dataset
+  decision visible to the graders. Ask the course staff (already in the journal
+  as a "Next" task) whether M1 expects the script itself. If they do, B is a
+  small step on top of A.
+
+  Do you want me to write option A, data/README.md plus ADR-0005? I can also add
+  the domain model document at the same time.
+> do A now. explain what we need to do exept the splitting the data. we need to
+  download it?
+
+● I'll match the existing ADR format, so first I'll read ADR-0004 in full.
+
+  Read 1 file (ctrl+o to expand)
+
+● Before writing, I'll check one thing: Hugging Face may publish the SHA-256
+  checksums of the data files, which would let us record them without
+  downloading anything.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The checksums are published, so nothing needs to be downloaded for option A.
+  I'll write the two documents.
+
+● Write(docs\dataset.md)
+  ⎿  Wrote 65 lines to docs\dataset.md
+      1 # Dataset: CORD v2 snapshot and split
+      2
+      3 ReceiptLens develops and evaluates receipt extraction on **CORD v
+        2**. This page pins the exact dataset version, records how it is
+        split into `dev` and `test`, and states how the test split stays
+        sealed. The decision to fetch the data with a checksummed script
+        instead of committing it to the repository is recorded in [ADR-00
+        05](adr/0005-dataset-fetch-instead-of-repo-snapshot.md).
+      4
+      5 **Status (M1):** the version, split and checksums are fixed here.
+     … +61 lines (~5 KB) (ctrl+o to expand)
+
+● Write(docs\adr\0005-dataset-fetch-instead-of-repo-snapshot.md)
+  ⎿  Wrote 38 lines to
+     docs\adr\0005-dataset-fetch-instead-of-repo-snapshot.md
+      1 # ADR-0005: Fetch CORD v2 with a checksummed script instead of co
+        mmitting it
+      2
+      3 - **Status:** Accepted
+      4 - **Date:** 2026-12-08
+      5 - **Milestone:** M1
+      6
+      7 ## Context
+      8
+      9 The course requires the project dataset to be either snapshot int
+     … +30 lines (~2 KB) (ctrl+o to expand)
+
+● Now I'll link these from the proposal and record them in today's journal
+  entry.
+
+● Update(openspec\changes\m1-receipt-ledger-requirements\proposal.md)
+  ⎿  Added 1 line, removed 1 line
+      64    - Tesseract OCR
+      65    - a Next.js review UI
+      66  - **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate
+          -detection-from-auto-post.md), [ADR-0002](../../../docs/adr/000
+          2-merchant-not-used.md), [ADR-0003](../../../docs/adr/0003-cate
+          gorization-item-table-with-llm-fallback.md) and [ADR-0004](../.
+          ./../docs/adr/0004-second-reader-as-auto-post-signal.md). This
+          work also feeds `docs/glossary.md` and `docs/verifiability.md`.
+      67 -- **Data:** a snapshot of CORD v2 with its fixed 800/100/100 sp
+         -lit.                                                           
+      67 +- **Data:** CORD v2 pinned to a fixed revision and fetched with
+         + a checksummed script, keeping its 800/100/100 split ([dataset]
+         +(../../../docs/dataset.md), [ADR-0005](../../../docs/adr/0005-d
+         +ataset-fetch-instead-of-repo-snapshot.md)).                    
+
+● Update(docs\journal.md)
+  ⎿  Added 1 line
+      20  - [x] Fixed the reference to the retry-strategy comparison, whi
+          ch pointed to text no longer in the journal; it now points to t
+          he proposal's scope decisions (verifiability.md and design.md,
+          decision 5).
+      21  - [x] Added currency to the required fields in [ADR-0002](adr/0
+          002-merchant-not-used.md) to match the completeness spec.
+      22  - [x] Applied the decisions below to the specs, [design](../ope
+          nspec/changes/m1-receipt-ledger-requirements/design.md), [gloss
+          ary](glossary.md) (new term: Base Currency) and verifiability.m
+          d. `openspec validate m1-receipt-ledger-requirements --strict`
+          passes.
+      23 +- [x] Documented the CORD v2 dataset version, checksums, `dev`/
+         +`test` split and sealing rule in [dataset.md](dataset.md), and 
+         +the fetch-instead-of-commit decision in [ADR-0005](adr/0005-dat
+         +aset-fetch-instead-of-repo-snapshot.md).                       
+      24  - [ ] Session history export to `history/` — not done yet.
+      25 
+      26  #### Blockers / Decisions
+
+● Update(docs\journal.md)
+  ⎿  Added 2 lines, removed 1 line
+      31  - Decision: new review reason codes `second_reader_mismatch` an
+          d `validation_failed`.
+      32  - Decision: draft thresholds — total exact match ≥ 90%, field-l
+          evel F1 ≥ 85%, average model cost ≤ $0.01 per receipt, p95 uplo
+          ad-to-route latency ≤ 30 s (design, decision 9).
+      33  - Open: acceptable false-repair rate and minimum retry benefit
+          (to be set in M2).
+      34 -- Blocker: unclear whether M1 requires the CORD v2 dataset snap
+         -shot and split in the repo; to confirm with the course staff.  
+      34 +- Decision: fetch CORD v2 with a checksummed script instead of 
+         +committing it (≈ 2.3 GB); `dev` = train + validation, `test` = 
+         +test, sealed until W6 ([ADR-0005](adr/0005-dataset-fetch-instea
+         +d-of-repo-snapshot.md)).                                       
+      35 +- Blocker: unclear whether M1 also requires the fetch script it
+         +self, or only the documented version and split; to confirm with
+         + the course staff.                                             
+      36 
+      37  #### Next
+      38 
+
+● Update(docs\journal.md)
+  ⎿  Added 1 line, removed 1 line
+      39  | Task | Owner | Target date |
+      40  |------|-------|-------------|
+      41  | Export AI session histories into `history/` | TBD | TBD |
+      42 -| Confirm with course staff whether the dataset snapshot is req
+         -uired for M1 | TBD | TBD |                                     
+      42 +| Confirm with course staff whether the dataset fetch script is
+         + required for M1 | TBD | TBD |                                 
+      43  | Commit and push to `milestone-1`, then submit the branch link
+           | TBD | TBD |
+      44 
+      45  Start the next session by reviewing this action.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Option A is done. The OpenSpec change still passes strict validation, and
+  nothing is committed yet.
+
+  Do we need to download it?
+
+  Not for M1. I expected the checksums would need a download, but Hugging Face
+  publishes the SHA-256 of every file for the pinned version. I recorded them
+  from there, so nobody had to download the 2.3 GB.
+
+  A download only becomes necessary when you start evaluating (M2), or if the
+  course staff say the fetch script is required for M1.
+
+  What the dataset part involves besides the split
+
+  Each of these is now covered in docs/dataset.md:
+
+  1. Pin the version. Everyone uses Hugging Face revision 7f0115a4…, never
+     "latest", so results can be reproduced.
+  2. Checksums. A SHA-256 for each of the 6 files. When someone downloads later,
+     they check the files against this table, which proves it's the same data.
+  3. License and attribution. CC BY 4.0 requires citing the CORD paper wherever
+     you publish results. The citation is in the doc.
+  4. Sealing the test set. Test is only touched in W6, once, with everything
+     frozen. The planned script skips the test file by default.
+  5. Label limitations. Merchant and receipt ID are masked in CORD (ADR-0001 and
+     ADR-0002). CORD may not label date and currency, which are fields your
+     completeness gate requires. Check this on the first download; any field
+     CORD doesn't label needs labels you verify by hand.
+  6. Where the data lives. A local data/cord-v2/ folder, ignored by git and
+     never committed.
+
+  Files changed
+
+  - New: docs/dataset.md and ADR-0005
+    (docs/adr/0005-dataset-fetch-instead-of-repo-snapshot.md), which records the
+    choice to fetch the dataset with a script instead of committing it to the
+    repo (it's too big: 2.3 GB, and GitHub rejects files over 100 MB).
+  - Updated:
+    - proposal.md: its Data line now links to both.
+    - journal.md: today's entry records the decision, and the open question is
+      now "is the fetch script itself required for M1?"
+
+  Still left for M1
+
+  - Fill in the owners and dates marked TBD in today's journal "Next" table.
+  - Export the AI chats into history/. Run /export here too.
+  - Optionally, the domain model document.
+  - Commit and push to milestone-1, then submit the branch link. Tell me when
+    you want me to commit; I'll fetch first in case your colleague has pushed.
+
+> what we need to do about the snapshot and split of the data set?
+
+● For M1 there's nothing more to do on the dataset beyond committing what's
+  written and asking one question. The rest comes later.
+
+  M1: now
+
+  1. Done: the version, checksums, split and sealing rule are documented in
+     docs/dataset.md and ADR-0005
+     (docs/adr/0005-dataset-fetch-instead-of-repo-snapshot.md).
+  2. Ask the course staff: "Is a documented, pinned version and split with
+     checksums enough for M1, or do you also want the fetch script itself?"
+     - If the documentation is enough, you're finished with the dataset for M1.
+     - If they want the script, it's a small one (about 30 lines). I can write
+       it and you push it.
+  3. Commit and push these files along with the rest of the M1 work.
+
+  M2: before evaluation starts
+
+  1. Write the fetch script, if it wasn't needed for M1. It downloads the pinned
+     version, checks each file against the SHA-256 table and saves to
+     data/cord-v2/ (ignored by git).
+  2. Download only dev, which is train plus validation, 900 receipts.
+  3. Check the labels. See which fields CORD actually labels (especially date
+     and currency), and hand-label the fields it doesn't cover.
+  4. Use dev only for prompt work and for calibrating the thresholds and the
+     arithmetic tolerance.
+
+  W6: the one scored run
+
+  1. Freeze the model, prompts, settings and thresholds.
+  2. Download the test file and run the evaluation once. Report the results, and
+     don't change anything afterwards.
+
+  All of this matches task 1.5 in tasks.md
+  (openspec/changes/m1-receipt-ledger-requirements/tasks.md), so nothing in the
+  specs needs to change.
+
+> lets focus only on M1 for now.  read again the instructions and the
+  requirements for M1 and update me what you've found
+
+● I'll re-read the M1 instructions and compare them with the current state of
+  the repo, including anything your colleague may have pushed.
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● I re-read three sources: the M1 assignment (Instructions/Milestone_1.md), the
+  course's M1 row (line 65 of the Project description) and ReceiptLens's own M1
+  focus (line 102). Your colleague hasn't pushed anything new.
+
+  Two items are still missing: the session history and a domain model.
+  Everything else is in place, but uncommitted.
+
+  Assignment checklist (what you submit)
+
+  #: 1
+  Requirement: Requirements in OpenSpec: scope decisions, and where AI is and
+    isn't used
+  Status: ✅ Both sections are in proposal.md; strict validation passes
+  ────────────────────────────────────────
+  #: 2
+  Requirement: ADRs
+  Status: ✅ ADR-0001 to ADR-0005
+  ────────────────────────────────────────
+  #: 3
+  Requirement: Glossary, in the course format
+  Status: ✅ 20 terms
+  ────────────────────────────────────────
+  #: 4
+  Requirement: verifiability.md: a claim and validation method for each spec
+    item, plus the hook
+  Status: ✅ 29 requirements, all 52 scenarios mapped, hook in §6
+  ────────────────────────────────────────
+  #: 5
+  Requirement: Team journal, in the course format
+  Status: ⚠️ Today's entry is there, but its "Next" owners and dates say TBD
+  ────────────────────────────────────────
+  #: 6
+  Requirement: Session history in history/, made with /export
+  Status: ❌ The folder doesn't exist. It needs the chats used to build the
+    requirements: the 2026-12-03 and 12-05 sessions (Aviv and Ido) as well as
+    this one.
+  ────────────────────────────────────────
+  #: –
+  Requirement: Recommended folder layout
+  Status: ✅ openspec/ and docs/ match the course tree; history/ goes at the
+    root
+
+  Course-level M1 items (from the Project description)
+
+  Requirement: Requirements classified and assessed for verifiability
+  Status: ✅
+  ────────────────────────────────────────
+  Requirement: Domain model (P1 names: Receipt, LineItem, Merchant,
+    LedgerEntry, Correction)
+  Status: ❌ There's no domain model document. The glossary defines Receipt,
+    Line Item, Ledger Entry and Correction, but nothing shows the entities and
+    how they relate. Merchant is excluded on purpose by ADR-0002, which is
+    fine as long as the model says so.
+  ────────────────────────────────────────
+  Requirement: Define "auto-posted" as a measurable requirement
+  Status: ✅ The specs define it, and there are targets: precision ≥ 98% and
+    rate ≥ 60% (design decision 9, verifiability §6). One small gap: the
+    glossary's Auto-posting entry doesn't link to those measures.
+  ────────────────────────────────────────
+  Requirement: System spec
+  Status: ✅
+  ────────────────────────────────────────
+  Requirement: Verification placement
+  Status: ✅
+  ────────────────────────────────────────
+  Requirement: AI scope decision
+  Status: ✅
+  ────────────────────────────────────────
+  Requirement: Dataset snapshot and split
+  Status: ✅ Documented. Whether the fetch script itself is expected is still
+    a question for the course staff.
+  ────────────────────────────────────────
+  Requirement: Draft thresholds (quality, cost, latency)
+  Status: ✅
+
+  To finish M1
+
+  1. Session history. Each member who used Claude for the requirements runs
+     /export and saves the file into history/, including for this session. Only
+     you and your teammates can do this.
+  2. Domain model. I can write docs/domain-model.md: the entities, their fields,
+     their relationships, a small diagram and a note on why Merchant is
+     excluded. It's documentation only.
+  3. Small glossary fix. Link Auto-posting to its measures (precision ≥ 98%,
+     rate ≥ 60%).
+  4. Journal. Fill in the TBD owners and dates.
+  5. Commit and push to milestone-1, then submit the .txt file with the branch
+     link.
+
+  Optional: the course's glossary guide recommends a CLAUDE.md or AGENTS.md that
+  points the AI agent to the glossary. It isn't listed in the M1 assignment.
+
+  Should I do 2 and 3 now?
+
+> history we shall do last. i dont understand the part of the domain midel. fix
+  the glossary. i will finish the journal. commit and push after history.
+  about the data snapshots - should we fetch? what was written about that?
+
+● I'll make the glossary fix first.
+
+● Update(docs\glossary.md)
+  ⎿  Added 1 line, removed 1 line
+      38 
+      39  ### Auto-posting
+      40 
+      41 -**Definition:** Posting a receipt to the expense ledger without
+         - human approval when every applicable gate passes. A result tha
+         -t achieves arithmetic closure only after a retry also requires 
+         -retry promotion to be enabled.                                 
+      41 +**Definition:** Posting a receipt to the expense ledger without
+         + human approval when every applicable gate passes. A result tha
+         +t achieves arithmetic closure only after a retry also requires 
+         +retry promotion to be enabled. Auto-posting is measured by **au
+         +to-post precision** (auto-posted receipts whose posted fields a
+         +ll match ground truth, divided by all auto-posted receipts; dra
+         +ft target ≥ 98%) and **auto-post rate** (auto-posted receipts d
+         +ivided by all accepted receipts; draft target ≥ 60%).          
+      42 
+      43  **Not to be confused with:** Category Confirmation -- an LLM-as
+          signed or missing category does not block posting of the amount
+          s, and auto-posting does not confirm that category.
+      44 
+
+● Update(docs\glossary.md)
+  ⎿  Added 1 line, removed 1 line
+      50 
+      51  **Related:** [[Gate]], [[Ledger Entry]], [[Retry Promotion]], [
+          [Category Confirmation]]
+      52 
+      53 -**Source / decision:** [Auto-post decision spec](../openspec/ch
+         -anges/m1-receipt-ledger-requirements/specs/auto-post-decision/s
+         -pec.md), "Auto-post only when every gate passes"; [Expense ledg
+         -er spec](../openspec/changes/m1-receipt-ledger-requirements/spe
+         -cs/expense-ledger/spec.md), "Posting provenance".              
+      53 +**Source / decision:** [Auto-post decision spec](../openspec/ch
+         +anges/m1-receipt-ledger-requirements/specs/auto-post-decision/s
+         +pec.md), "Auto-post only when every gate passes"; [Expense ledg
+         +er spec](../openspec/changes/m1-receipt-ledger-requirements/spe
+         +cs/expense-ledger/spec.md), "Posting provenance"; [Design](../o
+         +penspec/changes/m1-receipt-ledger-requirements/design.md), deci
+         +sion 9 (draft targets); [Verifiability](verifiability.md), sect
+         +ion 6 (how they are measured).                                 
+      54 
+      55  ### Base Currency
+      56 
+
+● The glossary is fixed: the Auto-posting entry now defines both measures,
+  auto-post precision (target ≥ 98%) and auto-post rate (target ≥ 60%), and
+  links to design decision 9 and verifiability §6.
+
+  The domain model, explained
+
+  A domain model is a short description of the main "things" in your system,
+  what each one holds and how they connect. The glossary explains each term
+  separately; the domain model shows how they fit together. For ReceiptLens it
+  would look roughly like this:
+
+  Receipt ──has many──> LineItem
+     │
+     ├──has one──> Decision (gate results: pass/fail per gate)
+     │
+     └──if posted──> LedgerEntry ──can be cancelled by──> Reversal
+                                    └──replaced by──> Correction (new
+  LedgerEntry)
+
+  Each box would list its main fields. For example, Receipt has image, date,
+  currency, total and status; LineItem has name, quantity, unit price and line
+  total.
+
+  Why it matters: the course lists it explicitly for P1: "M1: domain model
+  (Receipt, LineItem, Merchant, LedgerEntry, Correction)". However, it isn't one
+  of the six items in the M1 assignment you were given. Since Merchant is
+  excluded (ADR-0002), your model would say so.
+
+  It would be a single page, docs/domain-model.md, with no code. Say the word
+  and I'll write it.
+
+  The data snapshot: should we fetch?
+
+  This is all the course says about it, in the Project description:
+
+  ▎ "This dataset can be snapshot into the repo, or fetched with a checksummed
+  ▎ script, together with a fixed dev / test split. As in the W1 lab, test stays
+  ▎ sealed until W6 and is scored once."
+
+  The M1 row lists only "dataset snapshot and split". The six-item M1 assignment
+  doesn't mention the dataset at all.
+
+  What this means:
+  - The course allows either option. You can't commit a snapshot because the
+    dataset is 2.3 GB, so the course's own alternative is a checksummed fetch
+    script. ADR-0005 records that decision.
+  - For M1, nothing requires you to download the data. You don't use it until
+    M2, when you develop prompts and calibrate thresholds.
+  - The only open question is whether the script has to exist by M1. The course
+    text doesn't say, which is why it's in your journal as a question for the
+    course staff.
+
+  My recommendation: don't fetch now. What you have, the pinned version,
+  checksums, split and sealing rule in docs/dataset.md plus ADR-0005, covers the
+  "snapshot and split" decision. If the staff say they want the script in M1,
+  it's a small addition.
+
+  The glossary change isn't committed yet. As you asked, it will go into the
+  commit after the history is added.
+
+> so where can i see the snapshot? is there any script for it? if we are not
+  commiting it whats the point? where can i see the train test split you made?
+
+● There is no snapshot and no script yet. What I wrote is a specification of the
+  snapshot: which exact version of the data you'll use and how it's split.
+  Nothing has been downloaded and no code exists.
+
+  What you can actually look at
+
+  - docs/dataset.md:
+    - the pinned version (Hugging Face revision 7f0115a4…);
+    - the 6 files with their SHA-256 checksums;
+    - the split table, under "Split: dev and test".
+  - The data itself, online: https://huggingface.co/datasets/naver-clova-ix/cord
+    -v2/tree/7f0115a4b758a71d6473b8d085751692da2fef98/data. You can browse the
+    receipts there in the Dataset Viewer.
+
+  About the train/test split
+
+  I didn't create a split. CORD v2 comes already split by its authors into
+  separate files: train (800), validation (100) and test (100). The doc only
+  records how you'll use them: dev = train + validation, and test = test, sealed
+  until W6. Nothing is reshuffled, so there's nothing to run.
+
+  What's the point if nothing is committed?
+
+  The point is reproducibility. Pinning the version and recording checksums
+  guarantees that everyone, including the graders and the CI runner, gets the
+  exact same data whenever they download it. It's a recipe for the data, not the
+  data itself, and it's the documented half of the course's "fetched with a
+  checksummed script" option.
+
+  The honest limitation: without the script, the "checksummed script" option is
+  only half met. Someone would have to download the files by hand and check the
+  checksums themselves.
+
+  Your options
+
+  1. Keep it as documentation and ask the course staff whether that's enough for
+     M1. This is the current state.
+  2. Add the fetch script now. About 30 lines of Python: download the pinned
+     files, verify the checksums, skip the test file by default and save to a
+     git-ignored data/cord-v2/. It's code, but it's the one piece the course
+     text actually names. You'd run it once to confirm it works, which is a 2.3
+     GB download, or about 1.9 GB for dev only.
+
+  Which do you want?
+
+> the domain model isnt on the project structure as requested. it is probably
+  the termfr the whole docs folder.
+
+● You're right that the recommended structure has no domain-model file. But I
+  don't think "domain model" means the whole docs folder. The course uses it for
+  something specific. For ReceiptLens it says:
+
+  ▎ "M1: domain model (Receipt, LineItem, Merchant, LedgerEntry, Correction)"
+
+  Those are the system's main entities, so the course expects a description of
+  those things and how they relate, not a folder. In the M1 row it's listed as
+  "domain model and glossary". The two belong together: the glossary names and
+  defines each concept, and the domain model shows how they connect.
+
+  That fits your point: it doesn't need its own file. Two options that stay
+  within the structure:
+
+  1. Rely on the glossary as it is. It already defines Receipt, Line Item,
+     Ledger Entry and Correction, and each entry has a Related line. Merchant's
+     exclusion is covered by ADR-0002. What's missing is only an explicit
+     picture of the relationships, so a grader looking for "the domain model"
+     may not recognize it.
+  2. Add a short "Domain model" section to design.md (recommended). design.md is
+     inside openspec/, so the structure doesn't change. It would be a small
+     entity diagram with the main fields, the relationships, and one line noting
+     that Merchant is excluded with a link to ADR-0002. That's about 20 lines,
+     all documentation.
+
+  Do you want option 2, or should we leave it with the glossary?
+
+> option 1 is what we need. no domain model. i want to export, but another
+  commit was added.  merge the main into my branch
+
+● I'll check what came in first. You have uncommitted changes, so I need to see
+  whether they overlap with the new commit.
+  Ran 1 shell command (ctrl+o to expand)
+
+● The new commit on main only adds 2 session-history files under history/, and
+  they don't overlap with any of your uncommitted changes. It's safe to merge
+  without touching your work in progress.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● main is now merged into milestone-1.
+
+  - No merge commit was needed. Your branch had nothing main didn't already
+    have, so git simply fast-forwarded it.
+  - Aviv's 2 history files are now in your history/ folder:
+    - 2026-12-08-glossary-session.md
+    - 2026-12-08-instructions-session.md
+  - Your uncommitted work is untouched: the 11 changed and new files are still
+    there, not committed yet.
+  - milestone-1 is 2 commits ahead of GitHub's copy of the branch, because it
+    now includes Aviv's commits. Those will go up when we push.
+  - Domain model: going with option 1, nothing more to do.
+
+  Aviv merged his own branch into main through PR #1. Since that branch also
+  carried the earlier milestone-1 work, main currently has the same content as
+  your branch, apart from your uncommitted changes. That's harmless, but
+  milestone-1 is still the branch to submit.
+
+  Next:
+  1. Run /export and save the file into history/, for example
+     history/2026-12-08-verifiability-review-session.md.
+  2. Tell me when it's saved. I'll fetch again in case anyone has pushed, then
+     commit everything and push to milestone-1.

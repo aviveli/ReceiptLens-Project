@@ -74,7 +74,7 @@ The function has no I/O, and its inputs and result are stored with the receipt.
 
 On an arithmetic failure, the worker re-prompts with the image plus a short statement of the constraint and both sides of the mismatch. The maximum number of retries is configurable. The result never auto-posts unless promotion is enabled (see the specs).
 
-- **Why:** this is the course hook. The comparison with blind and hint-only retries is parked for M2 (journal, 2026-12-03).
+- **Why:** this is the course hook. The comparison with blind and hint-only retries is deferred to the M2 eval harness (see the proposal's scope decisions).
 
 ### 6. Second reader runs in parallel with the VLM
 
@@ -105,11 +105,16 @@ These are configuration defaults. They are calibrated on the dev split in M2 and
 |---------|-------------|------|
 | Maximum retries | 2 | Bounded token cost per receipt |
 | Arithmetic tolerance | 0, exact | Revisit if dev data shows printed rounding |
+| Default base currency | IDR | Users can change it; CORD receipts are Indonesian |
 | Default auto-post amount threshold | 500,000 IDR | Users can change it |
 | Retry promotion threshold | 90% approved unchanged | Team decision |
 | Minimum reviewed retries before promotion | 100 | Avoids promoting on a tiny sample |
 | Target auto-post precision | ≥ 98% | Share of auto-posted receipts whose posted fields all match the ground truth |
 | Target auto-post rate | ≥ 60% | Share of receipts auto-posted |
+| Target total exact match | ≥ 90% | Final extraction, CORD test split |
+| Target field-level F1 | ≥ 85% | Final extraction, CORD test split |
+| Maximum average model cost | ≤ $0.01 per receipt | Includes retries and the LLM category fallback |
+| Target latency | p95 ≤ 30 s | From upload to final route (auto-posted or in the review queue) |
 | Category list (v1) | Food & Dining, Groceries, Transport, Shopping, Health, Entertainment, Bills & Utilities, Other | Independent of the dataset |
 
 ### 10. Tracing
