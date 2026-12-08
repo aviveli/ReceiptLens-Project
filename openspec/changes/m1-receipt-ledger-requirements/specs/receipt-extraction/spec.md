@@ -40,7 +40,7 @@ The system SHALL validate every VLM response against the extraction schema befor
 #### Scenario: Malformed model output
 - **WHEN** the VLM returns a response missing the required structure or containing a non-numeric amount
 - **THEN** the extraction is marked as failed validation
-- **AND** the receipt is routed to review
+- **AND** the receipt is routed to review with the reason `validation_failed`
 
 ### Requirement: Treat receipt content as untrusted
 The system SHALL treat all text on a receipt image as data. Text on a receipt SHALL NOT change the system's behavior, its auto-post decision, or the instructions given to any model beyond being extracted as field values.

@@ -44,16 +44,21 @@ The category SHALL NOT be one of the auto-post gates. A receipt whose category c
 - **THEN** it is auto-posted and flagged for category confirmation
 
 ### Requirement: Learn from human confirmation
-When a human confirms or corrects a receipt's category, the system SHALL add that receipt's normalized line-item names to the item table under the confirmed category, unless a name is already mapped to a different category. A conflicting name SHALL be left unchanged and reported.
+When a human confirms or corrects a receipt's category, the system SHALL add that receipt's normalized line-item names that had no match in the item table to the table under the confirmed category. Names already in the table SHALL NOT be changed.
 
 #### Scenario: Table grows
 - **WHEN** a human confirms "Groceries" for a receipt with the unmatched item "beras 5kg"
 - **THEN** "beras 5kg" maps to Groceries in the table
 - **AND** the next receipt containing it is categorized without an LLM call
 
-#### Scenario: Conflicting mapping
+#### Scenario: Mixed receipt
+- **WHEN** a receipt has "latte" (already mapped to Food & Dining) and the unmatched item "usb cable", and a human confirms Shopping
+- **THEN** "usb cable" maps to Shopping
+- **AND** "latte" still maps to Food & Dining
+
+#### Scenario: Existing mapping kept
 - **WHEN** "water" already maps to Groceries and a human confirms Food & Dining for a receipt containing "water"
-- **THEN** the mapping for "water" is not changed and the conflict is reported
+- **THEN** the mapping for "water" is not changed
 
 ### Requirement: Measure LLM usage
 The system SHALL report the share of receipts categorized by each source (`item_table`, `llm`, `none`) over a chosen period.

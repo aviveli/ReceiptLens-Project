@@ -23,14 +23,14 @@ The system SHALL auto-post a receipt only when all gates pass: arithmetic closur
 - **THEN** both evaluations produce the same decision and the same list of failed gates
 
 ### Requirement: Record the reasons for each decision
-The system SHALL record, for every receipt, the result of each gate (pass, fail, or not applicable) and the final decision. A receipt routed to review SHALL list every gate that failed.
+The system SHALL record, for every receipt, the result of each gate (pass, fail, or not applicable) and the final decision. A receipt routed to review SHALL list every gate that failed, each with its reason code: `arithmetic_failed` (arithmetic closure), `incomplete` (field completeness), `future_date` (no future date), `amount_over_threshold` (amount threshold) and `second_reader_mismatch` (second-reader agreement).
 
 #### Scenario: Several failures listed
 - **WHEN** a receipt fails both the completeness gate and the future-date gate
 - **THEN** the review record lists both `incomplete` and `future_date` as reasons
 
 ### Requirement: Arithmetic closure gate
-The arithmetic gate SHALL pass only if the line totals sum to the subtotal, and the subtotal plus tax plus service charge minus discount equals the total. Each comparison is exact within the configured tolerance, and absent components count as zero. Each line total SHALL equal quantity times unit price within the same tolerance.
+The arithmetic gate SHALL pass only if the line totals sum to the subtotal, and the subtotal plus tax plus service charge minus discount equals the total, each within the configured tolerance. Without a printed subtotal, the line-total sum takes its place. Absent tax, service charge and discount count as zero. A line item with both quantity and unit price SHALL have a line total equal to their product within the same tolerance.
 
 #### Scenario: Receipt closes
 - **WHEN** items sum to 80000, tax is 8000, service is 0 and the total is 88000
@@ -40,8 +40,12 @@ The arithmetic gate SHALL pass only if the line totals sum to the subtotal, and 
 - **WHEN** items sum to 80000, tax is 8000 and the total is 85000
 - **THEN** the arithmetic gate fails
 
+#### Scenario: No subtotal printed
+- **WHEN** a receipt has no subtotal, items sum to 80000, tax is 8000 and the total is 88000
+- **THEN** the arithmetic gate passes
+
 ### Requirement: Field completeness gate
-The completeness gate SHALL pass only if the extraction has a date, a currency, a total and at least one line item, all valid. Merchant SHALL NOT be a required field.
+The completeness gate SHALL pass only if the extraction has a date, a currency, a total and at least one line item, all valid: the date is a real calendar date, the currency is an ISO 4217 code, the total is a decimal amount of zero or more, and every line item has a non-empty name and a line total. Quantity, unit price and merchant SHALL NOT be required fields.
 
 #### Scenario: Missing total
 - **WHEN** an extraction has a date and line items but no total
@@ -50,6 +54,10 @@ The completeness gate SHALL pass only if the extraction has a date, a currency, 
 #### Scenario: No merchant
 - **WHEN** an extraction has a date, a currency, a total and line items but no merchant
 - **THEN** the completeness gate passes
+
+#### Scenario: Line item without a line total
+- **WHEN** an extraction has a date, a currency and a total, and its only line item has a name but no line total
+- **THEN** the completeness gate fails
 
 ### Requirement: No future date gate
 The date gate SHALL fail only if the receipt's date is later than the upload date plus one day. A receipt of any age SHALL pass.
@@ -63,7 +71,7 @@ The date gate SHALL fail only if the receipt's date is later than the upload dat
 - **THEN** the date gate fails
 
 ### Requirement: User amount threshold gate
-Each user SHALL have an auto-post amount threshold, initialized to the system default and editable by the user. The amount gate SHALL pass only if the receipt total is at or below the user's threshold and in the user's base currency.
+Each user SHALL have a base currency and an auto-post amount threshold, both initialized to the system defaults and editable by the user. The amount gate SHALL pass only if the receipt total is at or below the user's threshold and in the user's base currency.
 
 #### Scenario: Below threshold
 - **WHEN** a user's threshold is 500000 IDR and a receipt totals 120000 IDR

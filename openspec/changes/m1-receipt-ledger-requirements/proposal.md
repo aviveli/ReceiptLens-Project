@@ -64,4 +64,4 @@ People who track their spending, personal or work, keep paper receipts but rarel
   - Tesseract OCR
   - a Next.js review UI
 - **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](../../../docs/adr/0002-merchant-not-used.md), [ADR-0003](../../../docs/adr/0003-categorization-item-table-with-llm-fallback.md) and [ADR-0004](../../../docs/adr/0004-second-reader-as-auto-post-signal.md). This work also feeds `docs/glossary.md` and `docs/verifiability.md`.
-- **Data:** a snapshot of CORD v2 with its fixed 800/100/100 split.
+- **Data:** CORD v2 pinned to a fixed revision and fetched with a checksummed script, keeping its 800/100/100 split ([dataset](../../../docs/dataset.md), [ADR-0005](../../../docs/adr/0005-dataset-fetch-instead-of-repo-snapshot.md)).
