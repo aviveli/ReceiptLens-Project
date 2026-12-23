@@ -30,8 +30,8 @@ classDiagram
     class LineItem {
         name
         normalized_name
-        quantity
-        unit_price
+        quantity?
+        unit_price?
         line_total
     }
     class SecondReaderResult {
@@ -102,7 +102,7 @@ The purchase record for one uploaded image. It exists from upload onward, before
 
 ### LineItem (value object, part of an Extraction)
 
-One purchased item: name, quantity, unit price and line total. The normalized name is derived deterministically from the name (design decision 8). Line items have no identity of their own and no life outside their extraction. They are not posted to the ledger separately.
+One purchased item: name, optional quantity and unit price, and line total. The normalized name is derived deterministically from the name (design decision 8). Line items have no identity of their own and no life outside their extraction. They are not posted to the ledger separately.
 
 ### LedgerEntry (immutable event)
 
@@ -179,16 +179,16 @@ Each invariant has a source. **Spec** means the rule is a requirement in the M1 
 
 ### Arithmetic
 
-For an extraction with line items `i`, using the configured tolerance and treating absent components as zero:
+For an extraction with line items `i`, using the configured tolerance:
 
-- `line_total(i) = quantity(i) × unit_price(i)` for every line item
-- `Σ line_total(i) = subtotal`
-- `subtotal + tax + service_charge − discount = total`
+- `line_total(i) = quantity(i) × unit_price(i)` for each item with both quantity and unit price
+- `Σ line_total(i) = subtotal` when a subtotal is printed; otherwise the sum takes its place
+- `subtotal + tax + service_charge − discount = total`, treating absent tax, service charge and discount as zero
 
 | ID | Invariant | Source |
 |----|-----------|--------|
-| INV-A1 | The arithmetic gate passes only if all three equations hold. | Spec: auto-post-decision, "Arithmetic closure gate" |
-| INV-A2 | Every LedgerEntry's posted values satisfy all three equations, unless the entry has `arithmetic_override`. Only a human-approved entry can have `arithmetic_override`, and only after the reviewer acknowledged the violated constraint. An auto-posted entry always satisfies all three equations. | Spec: auto-post-decision, "Arithmetic closure gate"; review-queue, "Approval despite an arithmetic failure requires acknowledgement"; expense-ledger, "Reversal and correction" |
+| INV-A1 | The arithmetic gate passes only if all applicable equations hold. | Spec: auto-post-decision, "Arithmetic closure gate" |
+| INV-A2 | Every LedgerEntry's posted values satisfy all applicable equations, unless the entry has `arithmetic_override`. Only a human-approved entry can have `arithmetic_override`, and only after the reviewer acknowledged the violated constraint. An auto-posted entry always satisfies all applicable equations. | Spec: auto-post-decision, "Arithmetic closure gate"; review-queue, "Approval despite an arithmetic failure requires acknowledgement"; expense-ledger, "Reversal and correction" |
 
 ### Decision
 

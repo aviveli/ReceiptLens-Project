@@ -1,0 +1,1370 @@
+
+> /openspec-explore
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'm in explore mode. Here's what I found in the repo:
+
+  ReceiptLens-Project   (branch: milestone-1)
+  +-- README.md          "Initial project setup", no code yet
+  +-- openspec/
+      +-- config.yaml    default spec-driven schema, no context or rules
+      +-- specs/         empty, no capabilities defined
+      +-- changes/       empty, no work in progress
+
+  So we're starting from nothing. No code, no specs and no decisions have been
+  made yet. The name and the branch tell me two things: it's probably about
+  reading receipts, and the work is split into milestones. That sounds like a
+  course or team project.
+
+  This is how I'd guess a receipt app usually fits together. Each part could be
+  anything from a quick version to a lot of work:
+
+    CAPTURE         EXTRACT           STRUCTURE         USE
+  +----------+    +-----------+    +------------+    +-------------+
+  | photo /  | -->| OCR / LLM | -->| merchant,  | -->| search,     |
+  | upload / |    | vision    |    | date, items|    | categorize, |
+  | email fwd|    |           |    | total, tax |    | split bills,|
+  +----------+    +-----------+    +------------+    | export,     |
+                                                     | spend trends|
+                                                     +-------------+
+       |               |                 |                  |
+    mobile vs      accuracy is       schema and         this is where
+    web matters    the hard part     user fixes         the value is
+
+  These are the open questions I see. Pick any one to start:
+
+  1. What is ReceiptLens for? Personal spending tracking, expense reports for
+     work, splitting bills with friends, or something else? The answer decides
+     almost everything that comes after it.
+  2. What does milestone-1 need? If this is for a course, there's probably a
+     deliverable or a deadline. That decides how thin the first slice can be.
+  3. Platform and stack. Mobile app, web app, or a backend or API only? Are any
+     technologies already chosen?
+  4. How to extract the data. Classic OCR plus parsing rules, or a vision model
+     that returns structured JSON. They differ a lot in effort and in accuracy.
+
+  To begin with #1: who uses ReceiptLens, and what are they trying to do with
+  their receipts? Every later choice, from the data model to the milestone
+  scope, depends on the answer. If there's a project brief or an assignment
+  description, paste it in and I'll work from that.
+
+> 1. tracking spending, personal or work.
+  2.
+  Milestone 1
+
+  Each team is working on a single chosen project assigned to it.
+  Submit a txt file with a link to a specific branch of the team's project Git
+  repo.
+
+  The M1 projects submission should include:
+
+  1. Requirements (built with OpenSpec). They should include:
+     1. Scope decisions
+     2. Where AI is used and not used
+  2. ADRs
+  3. Glossary of terms (format)
+  4. Verifiability of requirements and project hook. Indicate how each spec
+  item can be verified (that is, describe the claims associated to the
+  requirement and their validation methods). Enter this information in
+  verifiability.md
+  5. Team work journal (format)
+  6. Session history. - Chat history with AI agent , during the building of the
+  requirements. For Claude, use the /export command and save into history
+  folder.
+
+  Please place the files, in the recommended project Organizational Structure
+  3. we thought abot web, but open to disscusion. more over, there is the
+  github link describing the project general structures and guidlines
+  https://github.com/melhadad/llm-se-2027/blob/main/project/Project%20Topics.md
+  4. our goal is to limit llm using to the minimum, only for the relevant
+  parts. lets brainstorm. i guess that in the github we'll have more
+  explanaition
+
+● Fetch(https://raw.githubusercontent.com/melhadad/llm-se-2027/main/project/Proj
+       ect%20Topics.md)
+  ⎿  Received 26.9KB (200 OK)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Fetch(https://raw.githubusercontent.com/melhadad/llm-se-2027/main/project/Mono
+       repo%20Workflow.md)
+  ⎿  Received 9.6KB (200 OK)
+
+● Fetch(https://raw.githubusercontent.com/melhadad/llm-se-2027/main/project/Proj
+       ect%20Glossary.md)
+  ⎿  Received 3.8KB (200 OK)
+
+● Fetch(https://raw.githubusercontent.com/melhadad/llm-se-2027/main/project/Team
+       %20Activity%20Journal.md)
+  ⎿  Received 3KB (200 OK)
+
+● I read the course repo. Most of what you asked about is already decided there,
+  so the brainstorm can be shorter than expected.
+
+  What the course already fixes for P1: ReceiptLens
+
+  - Pitch: "Every posted number either satisfies the receipt's own arithmetic or
+    has been confirmed by a human."
+  - Stack: a Python backend with a Next.js frontend is the suggested default.
+    Choosing web matches it, and you can record that choice as your first ADR.
+  - M1 focus: the domain model, plus a measurable definition of "auto-posted".
+    That definition is the core of this milestone.
+
+  Where AI is used and where it isn't (your "minimum LLM" goal)
+
+  The course's architecture already keeps AI small. This is how I'd map it:
+
+   upload -> object store -> job queue -> [ VLM worker ] -> [ validator ]
+  --ok--> auto-post --> ledger
+                                               ^                |
+             (event-sourced)
+                                               |   violated     |
+                                               +-- constraint --+ (bounded
+  retries)
+                                                                |
+                                                                +--still
+  fails--> human review queue
+
+   AI (2 places only)                     NO AI (deterministic)
+   +-----------------------------+
+  +----------------------------------------------+
+   | 1. VLM: image -> structured |        | arithmetic check (items + tax +
+  service      |
+   |    receipt (merchant, date, |        |   = total), the "runtime contract"
+          |
+   |    items, subtotal, tax...) |        | currency normalisation
+          |
+   |    + re-prompt on failure   |        | duplicate detection (content hash)
+          |
+   | 2. LLM: expense category    |        | auto-post vs. needs-review decision
+          |
+   |    (maybe: see below)       |        | ledger posting / reversal / audit
+          |
+   +-----------------------------+        | export, search, totals, CLI, review
+  GUI      |
+
+  +----------------------------------------------+
+   Not in the product, only in evaluation: the calibrated LLM judge for the
+  team-labelled dimension
+
+  Some points worth arguing in your scope decisions:
+
+  1. The auto-post decision should not use an LLM. If the model rates its own
+     confidence, you lose the auditability the pitch promises. "Auto-posted" can
+     be a deterministic rule, for example: arithmetic holds within a tolerance,
+     there are no duplicates, and the required fields are present. The rule is
+     easy to check, and it can serve as your project hook in verifiability.md.
+  2. Categorization is your real choice about using less LLM. There are three
+     options:
+  A) LLM only          simple, every receipt costs tokens
+  B) rules first,      merchant -> category lookup + keyword rules;
+     LLM fallback      LLM only for misses. Fewer calls, and you can measure the
+  coverage of the rules
+  C) user-driven       no AI; the user picks a category and the system remembers
+  merchants
+     I'd recommend B. It fits "LLM only where needed", it gives you a measurable
+     claim ("X% categorized without an LLM"), and it still satisfies the
+     course's AI-module requirement.
+  3. Possible problem with the dataset (please check): as far as I remember,
+     CORD v2 is mostly Indonesian restaurant and café receipts in IDR. If so, an
+     expense category per receipt would almost always be "dining", and a
+     team-labelled dimension with only one value is a weak κ exercise. Labelling
+     categories per line item (food, drink, service charge...) or using a
+     richer set of categories might work better. Your "personal or work" angle
+     could also become a label: business vs. personal.
+
+  How the deliverables map to the recommended structure
+
+  openspec/specs/...        1. requirements (scope decisions, AI used / not
+  used)
+  docs/adr/                 2. ADRs (web stack, VLM choice, rules-first
+  categorization, ...)
+  docs/glossary.md          3. glossary (Receipt, Line item, Posting, Auto-post,
+  Review...)
+  docs/verifiability.md     4. claim + how to validate it, for each requirement
+  docs/journal.md           5. team journal
+  history/                  6. /export chat sessions (including this one)
+
+  One question before we go on: which categorization approach do you prefer, A,
+  B or C? It decides whether there's an LLM call on the main path for every
+  receipt, and that choice runs through the AI-scope requirements, an ADR and
+  the verifiability claims. If you aren't sure yet, we can look at the CORD
+  question first, since the dataset may decide it for you.
+
+> few things:
+  1. pitch variaty of ideas to auto post.
+  2. we saw the baseline in the github. how much can we shift from it?
+  3. regarding section 2, tell me how you think to implement option 'B'. option
+  'C' isnt relevant, and 'A' is debateful.
+  4. regarding the possible problem - i reckon thats the opening data set,
+  probably to just read better. in the future when we want to expand our
+  category laling capabilities, we'll reach out to more valuable datasets.
+
+● I'll take your four points in order.
+
+  1. Ideas for deciding when to auto-post
+
+  Whatever the rule ends up being, it should be deterministic: a fixed rule the
+  system applies, not a confidence score the model gives itself. Here are the
+  signals you could build it from:
+
+   SIGNAL                          WHAT IT CATCHES                       COST
+   ------------------------------  ------------------------------------
+  ---------
+   a. Arithmetic closure           misread amounts                       free
+      sum(items)+tax+service
+      -discount == total (+/- eps)
+   b. Field completeness           missing/garbled merchant, date,       free
+      & parse validity             currency
+   c. Plausibility                 date in the future or too old,        free
+                                   negative totals, absurd quantities
+   d. Duplicate check (hash)       same receipt uploaded twice           free
+   e. Independent witness          VLM total != OCR total -> suspicious  cheap
+  (CPU)
+      (baseline OCR total/date
+       agrees with VLM)
+   f. Self-consistency             unstable extraction                   2x
+  tokens
+      (2 VLM runs agree)
+   g. Retry history                values "fixed" under pressure         free
+      (passed first try vs. after
+       re-prompt)
+   h. Amount-risk tier             big money mistakes                    free
+      (above X -> always review)
+   i. Merchant history             new or unknown merchants              free
+      (known merchant, past posts
+       confirmed with no edits)
+   j. Injection signal             instructions printed on the receipt
+  free/cheap
+      (M4)
+
+  g is a risk you should know about. When you re-prompt with "the items don't
+  add up to the total", the model may simply change a number until the sum works
+  instead of reading the image again. Arithmetic then passes, but the value is
+  invented. Three ways to guard against it:
+  - treat a result that only passed after a retry as stricter, so it also needs
+    signal e to pass
+  - or only allow a retry to change fields that are flagged as possibly misread
+
+  e reuses the baseline inside the product. Tesseract becomes an independent
+  second reading of the receipt, not just a number for comparison.
+
+  These signals can be combined into a rule in three ways:
+
+   Option 1: HARD GATES          Option 2: GATES + RISK TIER     Option 3: TRUST
+  LADDER
+   a AND b AND c AND d           gates, plus h: amount < X        gates + h + i
+  + g
+   simplest, easy to verify      protects against costly errors   strictest at
+  first, more
+                                                                  auto-posting
+  as merchants
+                                                                  build history
+
+  To make it measurable, which is the M1 focus, define two numbers and draft
+  thresholds for both:
+  - Auto-post precision: of the receipts that were auto-posted, the share whose
+    posted fields exactly match the ground truth. This should be very high, for
+    example ≥ 98%.
+  - Auto-post rate: the share of all receipts that get auto-posted, i.e. how
+    much work the system saves.
+
+  These two pull against each other: a stricter rule raises precision and lowers
+  the rate. Choosing a point on that tradeoff is a good ADR.
+
+  2. How far you can move from the baseline
+
+  There are two separate questions here:
+
+  - The baseline is a measuring stick, not your design. It doesn't limit what
+    you build. It's the reference that shows the VLM is worth what it costs. In
+    that sense you can move as far from it as you like.
+  - Changing the baseline itself: I'd keep it close to what the course
+    prescribes, Tesseract plus regex for total and date. If you strengthen it,
+    for example with layout heuristics or a better OCR engine, write an ADR and
+    keep it free of AI. A stronger baseline is more honest, because beating a
+    weak one proves little. Note that it only covers total and date, so the
+    comparison between baseline and VLM is limited to those two fields. All
+    other fields are measured only for the VLM.
+
+  I couldn't find anything in the course text that says how strict that rule is.
+  Check with the course staff before you spend effort on a stronger baseline.
+
+  3. How option B could work: rules first, LLM as fallback
+
+   extracted receipt
+         |
+         v
+   +--------------------+   normalize: lowercase, strip "PT/Ltd/Inc",
+   | merchant_key       |   punctuation, branch numbers
+   +---------+----------+
+             v
+   +--------------------+  hit
+   | 1. user override   |-------> category (source=user)
+   +---------+----------+
+             v miss
+   +--------------------+  hit
+   | 2. merchant table  |-------> category (source=merchant_rule)
+   |  merchant_key ->   |
+   |  category          |
+   +---------+----------+
+             v miss
+   +--------------------+  clear winner
+   | 3. keyword rules   |-------> category (source=keyword_rule)
+   |  over item names,  |
+   |  weighted by spend |
+   +---------+----------+
+             v miss / tie
+   +--------------------+  valid enum
+   | 4. LLM fallback    |-------> category (source=llm) --> flagged for review
+   |  input: merchant + |
+   |  item names only   |  invalid / refuses
+   |  output: closed    |-------> UNCATEGORIZED (source=none) --> review
+   |  enum (Pydantic)   |
+   +--------------------+
+             |
+             v
+   human confirms an LLM category --> learned into the merchant table
+                                       (perhaps only after N confirmations)
+
+  The decisions that make it work:
+  - A category_source field on every posting. It makes categorization auditable,
+    and verifiability claims can point at it directly, e.g. "every posting has
+    a non-null source".
+  - The keyword rules live in a versioned YAML file, ordered and reviewed in PRs
+    like code. Weighting by spend avoids a tip line deciding the category of a
+    whole meal.
+  - The LLM gets only text and a closed set of labels. It sees no image, so
+    calls are cheap, it can't make up new categories, and there's less room for
+    prompt injection.
+  - Learning from confirmations means the share of receipts that need the LLM
+    goes down over time. That gives you a claim you can measure: "LLM calls per
+    100 receipts".
+  - This is how you settle A vs. B: run both on the labelled set in M2 and
+    compare accuracy, coverage and cost. An ADR backed by data is stronger than
+    one backed by argument.
+  - Keep "personal vs. work" separate from category. It's a different dimension,
+    the purpose of the expense. Usually the user sets it, or a simple rule
+    does, for example by payment card. Don't mix it into the category list.
+  - Should category affect auto-posting? I'd say no. A wrong category doesn't
+    make any amount wrong. A category from the LLM fallback or UNCATEGORIZED
+    should mark the posting for review, but not block it.
+
+  4. The dataset
+
+  That's reasonable. Record it in the scope decisions: "CORD v2 is the
+  extraction dataset; the category taxonomy is independent of any dataset;
+  richer category data is a future extension." One risk remains for M2: the
+  course requires a κ of at least 100 on items you label yourselves. If almost
+  every CORD receipt is "dining", agreement statistics will look high or behave
+  oddly. Keep that in mind when you pick what to label.
+
+  ---
+
+  Next question: which of the three ways to combine auto-post signals fits your
+  goals: hard gates, gates plus a risk tier, or a trust ladder? That choice
+  determines the core rule in your auto-post requirement, the thresholds you
+  draft for M1, and most of what goes into verifiability.md.
+
+> response -
+  1. about ideas for auto post - options 'a', 'b' are good. 'c' is relevant but
+  only when its date is the future. user can and probaby will upload old
+  receipt. 'd' depends on the receipt id. 'e' didnt get it, expand. 'f' for now
+  redundent. 'g' not good, never fix anything, you need to be sure or human
+  needs to see. 'h' is good, but we will define default, and every user can
+  change his threshold. 'i' sounds a lot of omplexity, clearify. 'j' seems like
+  a future security breach.
+  2. about the baseline, so the idea of taking dataset more wide is exactly
+  what we talked about.
+  3. about 'B' explanation, looks like a desicion tree, but i dont know how
+  should we build keyword rules. simplify your idea. about the personal vs
+  work, no need, we talk about the expends, maybe later we will talk about it.
+
+● I'll go through your points in order, then list what's decided so far.
+
+  1. Auto-post signals
+
+  c. Plausibility, reduced to a future-date check. Agreed. Old receipts are a
+  normal case. The gate becomes: "date is not after the upload date". I'd allow
+  one day of margin for time zones.
+
+  d. Duplicates that depend on the receipt ID. There's a problem with this. Many
+  receipts have no receipt number, and as far as I know many CORD receipts
+  don't either. Also, a second photo of the same paper receipt produces a
+  different image hash. A fallback:
+
+   duplicate key =  receipt_no + merchant      if receipt_no exists
+                    merchant + date + total    otherwise
+   match found  -->  NOT auto-posted, goes to review ("possible duplicate of
+  #123")
+
+  Sending a match to review is safer than rejecting it, because two real coffees
+  at the same café on the same day are possible.
+
+  e. A second reader, explained. For each receipt, also run the baseline
+  (Tesseract + regex) on the same image. It runs locally and has no AI cost. It
+  reads only the total and the date. You then have two independent readings of
+  the receipt:
+
+                       +--> VLM ---------> total = 85,000
+   receipt image ------+
+                       +--> OCR + regex -> total = 85,000     agree    ->
+  confidence up
+                                           total = 58,000     disagree -> review
+                                           (nothing found)    neutral  -> don't
+  block
+
+  This is the logic of having two witnesses. If two very different methods read
+  the same number, a misread is unlikely. The third case matters. Tesseract
+  often fails on crumpled or faded receipts. If "OCR found nothing" blocked
+  posting, the auto-post rate would collapse, so only an actual disagreement
+  blocks.
+
+  g. Never fix anything. That's a clear principle. It does collide with a course
+  requirement, though. The P1 hook says that when the arithmetic fails, the
+  worker re-prompts with the violated constraint within a bounded budget, and
+  you must measure accuracy gain against token cost. You can't drop that. One
+  way to satisfy both:
+
+   VLM extract --> arithmetic fails --> re-prompt (max N) --> result is a
+  SUGGESTION only
+                                                                |
+                                                                v
+                                                review queue: human sees
+  original,
+                                                suggestion, and the image side
+  by side
+
+  The retry never posts anything. It only gives the reviewer a better starting
+  point, so "a human sees it" stays true, and you can still measure the hook:
+  how often the suggestion was correct, and at what token cost.
+
+  h. A per-user threshold with a default. Agreed. Store the threshold in a base
+  currency, so that one value applies to receipts in different currencies.
+
+  i. Merchant history, clarified. The idea is to auto-post only if this merchant
+  has appeared before and a human approved its earlier receipts with no edits.
+  The complexity comes from two things:
+  - you need statistics for each merchant
+  - you have a cold start: a new user has no history, so everything goes to
+    review at first
+
+  My recommendation is to leave it out of M1 and list it as a possible future
+  improvement.
+
+  j. Injection signal. Agreed, leave it out for now. The course already puts
+  prompt injection printed on receipts in M4, so record it in the scope
+  decisions as "deferred to M4", not as a requirement.
+
+  2. Baseline
+
+  Understood. The baseline stays as the course prescribes. When you widen the
+  datasets, for example SROIE as the optional out-of-distribution set, the same
+  baseline runs on them too.
+
+  3. Option B, simplified
+
+  Without the keyword rules it's two steps and a learning loop:
+
+   receipt --> 1. merchant table lookup --hit--> category (source =
+  merchant_table)
+                     | miss
+                     v
+               2. LLM: merchant + item names --> one of a fixed list -->
+  category (source = llm)
+                     | invalid answer
+                     v
+               UNCATEGORIZED --> review
+
+   human confirms or edits the category --> merchant table updated
+
+  - The table starts empty, or with a small hand-made seed list. The LLM handles
+    most receipts at first.
+  - Each new merchant needs the LLM about once. After a human confirms the
+    category, the table handles that merchant.
+  - You can measure it: "LLM calls per 100 receipts" should go down as the table
+    grows.
+
+  Noted that "personal vs. work" is out of scope for now.
+
+  Decisions so far
+
+   CONFIRMED
+   - Domain: expense tracking. AI only in extraction (VLM) and categorization
+  (LLM fallback)
+   - Auto-post gates: a) arithmetic, b) completeness, c) no future date,
+                      h) amount < user threshold (system default, editable)
+   - No silent fixes: anything uncertain goes to a human
+   - Categorization: merchant table first, then LLM, learning from human
+  confirmations
+   - Baseline: as prescribed. Wider datasets come later
+   - Out of scope for now: f (self-consistency), i (merchant history),
+     j (injection, deferred to M4), personal vs. work
+
+   OPEN
+   - d: duplicate key when there's no receipt number (proposal above)
+   - e: second reader. Adopt it as "disagreement blocks"?
+   - g: re-prompt as a suggestion only (to satisfy the course's hook)?
+
+  Next question: does the re-prompt-as-suggestion approach for g work for you?
+  It's the open item tied to a course requirement, and your answer decides how
+  the review-queue requirement and its verifiability claim get written.
+
+> for now we've decided to remove the duplicates from the signal rules for
+  auto-post, its a good idea for preventing upload same reciept twice but we
+  decided it becauses our dataset censored the reciept id and name of the
+  company providint the reciept (like the name of the resturant). maybe we will
+  add it in the future after adding enough data of ourselves. add this to our
+  ADR's
+
+● Write(docs\adr\0001-exclude-duplicate-detection-from-auto-post.md)
+  ⎿  Wrote 35 lines to
+     docs\adr\0001-exclude-duplicate-detection-from-auto-post.md
+      1 # ADR-0001: Exclude duplicate detection from the auto-post rules
+      2
+      3 - **Status:** Accepted
+      4 - **Date:** 2026-12-03
+      5 - **Milestone:** M1
+      6
+      7 ## Context
+      8
+      9 The auto-post decision is a set of deterministic signals. A recei
+        pt is posted to the ledger automatically only if every signal pas
+     … +27 lines (~2 KB) (ctrl+o to expand)
+
+● I wrote the ADR: docs/adr/0001-exclude-duplicate-detection-from-auto-post.md.
+  It records:
+
+  - The decision: duplicate detection is not an auto-post signal for now.
+  - Why: CORD masks the receipt ID and the merchant name, so no reliable
+    duplicate key can be built or tested.
+  - What it costs: if a user uploads the same receipt twice, it can be posted
+    twice.
+  - The difference from the course brief: the course's P1 description lists
+    "duplicate detection by content hash", so the ADR states why you leave it
+    out.
+  - When to revisit: once you have enough of your own receipts with unmasked IDs
+    and names.
+
+  I numbered it 0001. If you'd rather keep 0001 for the stack decision (web,
+  Python + Next.js), I can renumber it.
+
+  The masked merchant name breaks two earlier decisions
+
+  1. The categorization plan (option B) loses its first step. It started with a
+     lookup table from merchant to category. With no merchant name in CORD,
+     every receipt goes to the LLM, so on this dataset B works the same as
+     option A. Two ways forward:
+  (i)  Keep B as the design; it simply hasn't been tested on CORD.
+       LLM calls per receipt start at 100%, and the merchant table only
+       takes effect once you have your own data. Same reasoning as this ADR.
+  (ii) Look up category from item names instead of the merchant
+       (e.g. "latte", "nasi goreng"), so CORD can exercise the table.
+       This brings back a light form of the keyword rules you wanted to drop.
+  2. The completeness gate (b) can't require a merchant. If "merchant present"
+     is a required field, almost every CORD receipt fails the gate and nothing
+     is auto-posted. The required fields would have to be date, total and line
+     items, with merchant optional.
+
+  The question that unblocks both: should merchant be an optional field in the
+  domain model, so the system is built for real receipts with merchants but is
+  tested on CORD without them? I recommend yes. It's the same reasoning as
+  ADR-0001, and it would let both points above follow from one decision,
+  probably recorded as ADR-0002.
+
+> last question - what is the courses hook and how it is related to signal G?
+
+● The hook is the course's required architecture feature for ReceiptLens. Signal
+  g ("retry history") came from the same idea, so they overlap.
+
+  The hook
+
+  The P1 description names the hook like this: receipt arithmetic is a runtime
+  contract. In practice:
+
+  1. The rule: every extraction has to satisfy the receipt's own arithmetic.
+     Item prices plus tax plus service charge, minus any discount, must equal
+     the total.
+  2. The check: a deterministic validator checks this in code, not in the model,
+     every time the VLM returns a result.
+  3. The retry: if the check fails, the worker sends the image back to the VLM
+     along with the specific rule that broke, for example "items add up to
+     80,000 but the total is 85,000". It tries again, up to a fixed maximum
+     number of retries.
+  4. The measurement: you must report how much accuracy the retries gain and how
+     many tokens they cost.
+
+   image --> VLM --> validator --pass--> continue
+                        |
+                        fail (e.g. "items sum to 80,000, total says 85,000")
+                        v
+                re-prompt VLM with that violation   (at most N times)
+                        |
+                        v
+                measure: how often did retrying help? how many tokens did it
+  cost?
+
+  How signal g relates to it
+
+  The hook is something the course requires the system to do: retry when the
+  arithmetic fails. Signal g was my idea for using the outcome in the auto-post
+  decision. A result that passed only after a retry would be trusted less than
+  one that passed the first time.
+
+  The concern behind g is that the retry can backfire. Told "your numbers don't
+  add up", the model may change a number until the sum works, without actually
+  reading the image again. The arithmetic then passes, but the value is made up.
+
+  You decided never to auto-correct, so I proposed handling it this way:
+
+   passed on 1st try        --> continue to the other gates (may auto-post)
+   passed only after retry  --> review queue, retry result shown as a SUGGESTION
+   failed after N retries   --> review queue
+
+  This meets the course requirement, since the retry loop exists and you can
+  measure it. It also keeps your principle that a corrected value is never
+  posted without a human seeing it. The measurement becomes "how often a retry
+  suggestion was what the human accepted, and at what token cost."
+
+  That's the open item from earlier: if this works for you, signal g isn't a
+  separate signal any more. It becomes a rule that whatever a retry produces
+  goes to review.
+
+> what if when we detect an issue, we wont mention the vlm the problem? just
+  tell it to try again, unless its a specific requirement of this the course.
+
+● The course specifies the retry this way. The P1 text says the worker
+  "re-prompts with the violated constraint", so telling the VLM which rule
+  failed is part of the hook as written. A plain "try again" would depart from
+  the course design, and you'd need an ADR to justify it. Your idea still has
+  merit, though.
+
+  Telling the VLM what failed vs. a plain retry
+
+                        INFORMED RETRY (course)          BLIND RETRY (your idea)
+                        "items sum to 80k, total 85k"    "extract again"
+   ------------------   ------------------------------
+  ---------------------------
+   Model knows target?  yes, it may fudge a number       no, so it can't aim for
+  a
+                        to make the sum work             value that just makes
+  the
+                                                         sum pass
+   Fixes real misreads? likely, it's told where to look  only by chance
+   Same output again?   unlikely                         likely, especially at
+                                                         temperature 0
+   Course hook as is?   yes                              no, deviation needs an
+  ADR
+
+  A blind retry is essentially signal f (self-consistency) from earlier: ask
+  twice and see whether the answers agree. Its weakness is that a model given
+  the same image and prompt tends to return the same answer. The retry may cost
+  tokens and change nothing.
+
+  There's a middle option. Point the model at the area without giving it the
+  numbers, for example "re-read the line items and the total carefully". That
+  gives it direction but no target sum to aim for.
+
+  My recommendation: compare them
+
+  The course asks you to measure accuracy gain against token cost, so you could
+  run all three variants as a measured comparison:
+
+   arm A: no retry           (reference)
+   arm B: blind retry
+   arm C: hint retry         (fields named, no numbers)
+   arm D: informed retry     (course hook, full constraint)
+
+   measure per arm: % fixed correctly, % "fixed" wrongly (fudged), tokens spent
+
+  - You still meet the requirement, because arm D is the hook.
+  - Your concern becomes a result you can show. If arm D fudges more often than
+    arms B and C, you have data for that, plus an ADR backed by evidence.
+  - Fudged results do no damage meanwhile. Under your never-auto-correct rule,
+    every retry result goes to review anyway, so the comparison is safe to run.
+
+  This fits the M2 eval harness, not M1. For M1, the requirement can say: "on
+  arithmetic failure, the worker retries up to N times; retry output never
+  auto-posts; the retry strategy is chosen by measurement."
+
+  If you agree, I'd record "retry output never auto-posts" and "retry strategy
+  chosen by measurement" as ADR-0002. It would replace signal g. Should I write
+  it?
+
+> lets go with what the course specify for now, keep your recommendation for
+  future discussion
+
+● Agreed. The retry follows the course: when a check fails, the worker
+  re-prompts the VLM with the exact rule that broke, up to a fixed number of
+  times. The comparison of retry strategies is parked as a future item, probably
+  for the M2 eval harness.
+
+  Decisions so far
+
+   CONFIRMED
+   - Domain: expense tracking. AI only in extraction (VLM) and categorization
+  (LLM)
+   - Auto-post gates: a) arithmetic, b) completeness, c) no future date,
+                      h) amount < user threshold (system default, editable)
+   - No silent fixes: anything uncertain goes to a human
+   - Retry: as the course specifies, re-prompt with the rule that broke, max N
+  times
+   - Categorization: merchant table first, then LLM, learning from human
+  confirmations
+   - Baseline: as prescribed. Wider datasets come later
+   - ADR-0001: duplicate detection left out (CORD masks receipt ID and merchant)
+   - Out of scope for now: f, i, j (deferred to M4), personal vs. work
+
+   PARKED FOR LATER
+   - Compare retry strategies: none / blind / hint / informed (course)
+   - Duplicate detection, once you have your own data
+
+   OPEN
+   - Is merchant an optional field? (affects completeness gate b and the
+  merchant table)
+   - e: second reader (baseline OCR). "Disagreement blocks"?
+   - Retry result that passes the arithmetic: auto-post, or review?
+
+  The last open item needs your answer, because the course doesn't decide it.
+  The course says how to retry, but not what happens to the result. Your "never
+  fix anything" rule suggests a retried result goes to review even when it
+  passes the arithmetic. Is that right?
+
+  So the parked idea doesn't get lost, I can write it down in one of two places:
+  - Your repo: docs/journal.md or a "future considerations" note, where the team
+    and graders can see it.
+  - My memory: for future sessions with me only.
+
+  Which do you prefer, or both?
+
+> lets start as review, and keep counts and percentage of the success retries.
+  we will define a threshold, and it passes we change to auto post.
+  write in the journal, stick to the project intructions
+
+● Write(docs\journal.md)
+  ⎿  Wrote 45 lines to docs\journal.md
+       1 # Team Journal: ReceiptLens
+       2
+       3 ### 2026-12-03 — M1 requirements exploration: auto-post rules an
+         d AI scope
+       4
+       5 | Field   | Value                     |
+       6 |---------|---------------------------|
+       7 | Date    | 2026-12-03                |
+       8 | Start   | TBD                       |
+       9 | End     | TBD                       |
+     … +36 lines (ctrl+o to expand)
+
+● I added today's entry to docs/journal.md, using the course's journal format: a
+  session table, then Planned, Achieved, Blockers / Decisions and Next.
+
+  The retry decision is in the entry as you described it. A result that passes
+  only after a retry goes to review. The system counts how many retries succeed
+  and what share of retry results reviewers accept unchanged. Once that share
+  reaches a threshold, retried results switch to auto-post, and that switch gets
+  its own ADR. The comparison of retry strategies is listed as parked for the
+  M2 eval harness.
+
+  You need to fill in: start and end times, members and who was absent, and the
+  owners and target dates in the Next table. I left them as TBD rather than
+  guess.
+
+  Questions still open, also listed under Next:
+  - Is merchant an optional field? Both the completeness gate and the merchant
+    table depend on this.
+  - Should you use the second reader, where the baseline OCR's total and date
+    are compared with the VLM's?
+  - What should the retry-acceptance threshold be?
+
+  When those are settled, we can start the OpenSpec requirements, the glossary
+  and verifiability.md. Before you submit, run /export and save this session
+  into a history/ folder, as M1 requires.
+
+> <ide_opened_file>The user opened the file
+  c:\Users\User\ReceiptLens-Project\docs\journal.md in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+> ill answer here and you will update the file -
+  - merchant isnt a field we should use. we cant really count on it. lets start
+  without.
+  - i think its a requirement, so yes.
+  - lets start with 90%.
+
+● Update(docs\journal.md)
+  ⎿  Added 4 lines, removed 3 lines
+      19  - [x] Scope: track spending (personal or work) on a web app (Py
+          thon + Next.js, as the course suggests)
+      20  - [x] AI only in extraction (VLM) and in categorization (LLM fa
+          llback). Everything else is deterministic
+      21  - [x] Auto-post gates chosen: arithmetic closure, field complet
+          eness, no future date, and an amount below the user's threshold
+           (system default that each user can change)
+      22 -- [x] Categorization: merchant table lookup first, LLM fallback
+         -, and the table learns from human confirmations                
+      22 +- [ ] Categorization: we first chose a merchant table lookup wi
+         +th an LLM fallback. That approach no longer works, because merc
+         +hant is not used (see below). Categorization needs to be revisi
+         +ted                                                            
+      23  - [x] Baseline kept as the course prescribes (Tesseract + regex
+          )
+      24  - [x] Duplicate detection excluded from the auto-post rules: [A
+          DR-0001](adr/0001-exclude-duplicate-detection-from-auto-post.md
+          )
+      25 -- [ ] Merchant as an optional field: not decided, still open   
+      26 -- [ ] Second reader (baseline OCR cross-check): not decided, st
+         -ill open                                                       
+      25 +- [x] Merchant is not used as a field. CORD masks it, so we can
+         +'t rely on it                                                  
+      26 +- [x] Second reader adopted as an auto-post signal. The baselin
+         +e OCR reads the total and date independently. If they disagree 
+         +with the VLM, the receipt goes to review. If the OCR finds noth
+         +ing, posting is not blocked                                    
+      27 +- [x] Retry-acceptance threshold set to 90%                    
+      28 
+      29  **Blockers / Decisions**
+      30  - Decision: no silent fixes. Anything uncertain goes to a human
+          .
+
+● Update(docs\journal.md)  ⎿  Added 1 line, removed 1 line
+      29  **Blockers / Decisions**
+      30  - Decision: no silent fixes. Anything uncertain goes to a human
+          .
+      31  - Decision: the retry follows the course hook. On an arithmetic
+           failure, the VLM is re-prompted with the violated constraint,
+          up to N times.
+      32 -- Decision: a result that passes only after a retry goes to **r
+         -eview**, not auto-post. We track how many retries succeed and w
+         -hat share of retry results the reviewer accepts unchanged. Once
+         - that share reaches a threshold (to be defined), retry results 
+         -that pass switch to auto-post. The switch will be recorded in a
+         -n ADR.                                                         
+      32 +- Decision: a result that passes only after a retry goes to **r
+         +eview**, not auto-post. We track how many retries succeed and w
+         +hat share of retry results the reviewer accepts unchanged. Once
+         + that share reaches 90%, retry results that pass switch to auto
+         +-post. The switch will be recorded in an ADR.                  
+      33  - Parked for later (M2 eval harness): compare retry strategies.
+           None, blind retry, a hint retry that names the fields without
+          giving numbers, and an informed retry (the course hook). Measur
+          e for each: share fixed correctly, share "fixed" wrongly (numbe
+          rs fudged to make the sum pass), and tokens spent.
+      34  - Parked for later: duplicate detection, once we have enough of
+           our own receipts with unmasked IDs and merchant names.
+      35  - Out of scope for now: self-consistency (two VLM runs), mercha
+          nt history and trust, the prompt-injection signal (deferred to
+          M4), and personal vs. work.
+
+● Update(docs\journal.md)
+  ⎿  Added 3 lines, removed 1 line
+      33  - Parked for later (M2 eval harness): compare retry strategies.
+           None, blind retry, a hint retry that names the fields without
+          giving numbers, and an informed retry (the course hook). Measur
+          e for each: share fixed correctly, share "fixed" wrongly (numbe
+          rs fudged to make the sum pass), and tokens spent.
+      34  - Parked for later: duplicate detection, once we have enough of
+           our own receipts with unmasked IDs and merchant names.
+      35  - Out of scope for now: self-consistency (two VLM runs), mercha
+          nt history and trust, the prompt-injection signal (deferred to
+          M4), and personal vs. work.
+      36 -- Blocker: CORD masks the merchant name. Both the completeness 
+         -gate and the merchant table depend on whether merchant is optio
+         -nal.                                                           
+      36 +- Decision: merchant is not used. The required fields for the c
+         +ompleteness gate are date, total and line items.               
+      37 +- Decision: the auto-post gates are now arithmetic closure, fie
+         +ld completeness, no future date, the amount threshold, and agre
+         +ement with the second reader.                                  
+      38 +- Blocker: the categorization design relied on a merchant table
+         +. Without merchant, it needs a different lookup key (for exampl
+         +e, item names) or must rely on the LLM alone.                  
+      39 
+      40  **Next**
+      41 
+
+● Update(docs\journal.md)
+  ⎿  Added 2 lines, removed 3 lines
+      41 
+      42  | Task | Owner | Target date |
+      43  |------|-------|-------------|
+      44 -| Decide whether merchant is optional in the domain model (poss
+         -ibly ADR-0002) | TBD | TBD |                                   
+      45 -| Decide on the second reader (baseline OCR cross-check) | TBD 
+         -| TBD |                                                        
+      46 -| Define the retry-acceptance threshold for switching to auto-p
+         -ost | TBD | TBD |                                              
+      44 +| Revisit the categorization approach now that merchant is not 
+         +used | TBD | TBD |                                             
+      45 +| Record "merchant not used" in an ADR | TBD | TBD |           
+      46  | Draft the M1 thresholds for auto-post precision and auto-post
+           rate | TBD | TBD |
+      47  | Start the OpenSpec requirements, glossary and verifiability.m
+          d | TBD | TBD |
+
+● I updated docs/journal.md with your three answers:
+  - Merchant is not used. The completeness gate now requires date, total and
+    line items.
+  - The second reader is now an auto-post signal. If the baseline OCR's total or
+    date disagrees with the VLM's, the receipt goes to review. If the OCR finds
+    nothing, posting isn't blocked.
+  - The retry-acceptance threshold is 90%.
+
+  The Next table now has two follow-ups in place of the decided items: revisit
+  categorization, and record "merchant not used" in an ADR.
+
+  About the second reader: the course requires the baseline, but only as a
+  comparison point for measuring the VLM. Using it to vote on auto-posting is
+  your own design choice. That's fine to keep. Just present it that way in the
+  requirements, and an ADR for it would be worth having.
+
+  Dropping merchant affects categorization. The plan of a merchant table first
+  with an LLM fallback no longer has a lookup key. The journal marks it as
+  needing to be revisited. I see two options:
+
+   (1) LLM only (option A)           every receipt costs one cheap, text-only
+  LLM call
+                                     with a fixed list of categories. Simplest.
+
+   (2) Item-name table, then LLM     table maps normalized item names ("latte",
+                                     "nasi goreng") -> category; receipt
+  category =
+                                     category with the largest share of spend;
+                                     LLM only when no item matches. Learns from
+                                     human confirmations, like the merchant
+  plan.
+
+  Option 2 keeps your goal of using as little LLM as possible, and CORD has rich
+  line items, so it can be tested on your data. Option 1 is simpler for M1. You
+  also said earlier that option A was open to debate, so option 2 is the
+  natural replacement.
+
+  Which do you prefer? Once that's decided, I can write the ADR for "merchant
+  not used" together with the categorization decision.
+
+> lets start with option 2, and if that fails, we go back to option 1
+
+● Write(docs\adr\0002-merchant-not-used.md)
+  ⎿  Wrote 26 lines to docs\adr\0002-merchant-not-used.md
+      1 # ADR-0002: Merchant is not used as a field
+      2
+      3 - **Status:** Accepted
+      4 - **Date:** 2026-12-03
+      5 - **Milestone:** M1
+      6
+      7 ## Context
+      8
+      9 Real receipts usually show the merchant's name. It would be a nat
+        ural input for categorization, duplicate detection and field comp
+     … +18 lines (ctrl+o to expand)
+
+● Write(docs\adr\0003-categorization-item-table-with-llm-fallback.md)
+  ⎿  Wrote 39 lines to
+     docs\adr\0003-categorization-item-table-with-llm-fallback.md
+      1 # ADR-0003: Categorization by item-name table, with an LLM fallba
+        ck
+      2
+      3 - **Status:** Accepted
+      4 - **Date:** 2026-12-03
+      5 - **Milestone:** M1
+      6
+      7 ## Context
+      8
+      9 Each receipt needs an expense category. We want to use an LLM onl
+     … +31 lines (~2 KB) (ctrl+o to expand)
+
+● Update(docs\journal.md)
+  ⎿  Added 2 lines, removed 1 line
+      19  - [x] Scope: track spending (personal or work) on a web app (Py
+          thon + Next.js, as the course suggests)
+      20  - [x] AI only in extraction (VLM) and in categorization (LLM fa
+          llback). Everything else is deterministic
+      21  - [x] Auto-post gates chosen: arithmetic closure, field complet
+          eness, no future date, and an amount below the user's threshold
+           (system default that each user can change)
+      22 -- [ ] Categorization: we first chose a merchant table lookup wi
+         -th an LLM fallback. That approach no longer works, because merc
+         -hant is not used (see below). Categorization needs to be revisi
+         -ted                                                            
+      22 +- [x] Categorization: we first chose a merchant table lookup, b
+         +ut dropped it because merchant is not used. Replaced by an item
+         +-name table with an LLM fallback, and LLM-only as the backup pl
+         +an: [ADR-0003](adr/0003-categorization-item-table-with-llm-fall
+         +back.md)                                                       
+      23 +- [x] Merchant not used: [ADR-0002](adr/0002-merchant-not-used.
+         +md)                                                            
+      24  - [x] Baseline kept as the course prescribes (Tesseract + regex
+          )
+      25  - [x] Duplicate detection excluded from the auto-post rules: [A
+          DR-0001](adr/0001-exclude-duplicate-detection-from-auto-post.md
+          )
+      26  - [x] Merchant is not used as a field. CORD masks it, so we can
+          't rely on it
+
+● Update(docs\journal.md)
+  ⎿  Added 1 line, removed 1 line
+      36  - Out of scope for now: self-consistency (two VLM runs), mercha
+          nt history and trust, the prompt-injection signal (deferred to
+          M4), and personal vs. work.
+      37  - Decision: merchant is not used. The required fields for the c
+          ompleteness gate are date, total and line items.
+      38  - Decision: the auto-post gates are now arithmetic closure, fie
+          ld completeness, no future date, the amount threshold, and agre
+          ement with the second reader.
+      39 -- Blocker: the categorization design relied on a merchant table
+         -. Without merchant, it needs a different lookup key (for exampl
+         -e, item names) or must rely on the LLM alone.                  
+      39 +- Decision: categorization uses an item-name table first. The r
+         +eceipt's category is the one with the largest share of spend. T
+         +he LLM is called only when no item matches, and the table learn
+         +s from human confirmations. If this fails, we switch to LLM-onl
+         +y.                                                             
+      40 
+      41  **Next**
+      42 
+
+● Update(docs\journal.md)
+  ⎿  Added 2 lines, removed 2 lines
+      42 
+      43  | Task | Owner | Target date |
+      44  |------|-------|-------------|
+      45 -| Revisit the categorization approach now that merchant is not 
+         -used | TBD | TBD |                                             
+      46 -| Record "merchant not used" in an ADR | TBD | TBD |           
+      45 +| Define when the item-table approach counts as failed (ADR-000
+         +3) | TBD | TBD |                                               
+      46 +| Define the fixed list of expense categories | TBD | TBD |    
+      47  | Draft the M1 thresholds for auto-post precision and auto-post
+           rate | TBD | TBD |
+      48  | Start the OpenSpec requirements, glossary and verifiability.m
+          d | TBD | TBD |
+
+● I wrote two ADRs and updated the journal.
+
+  - ADR-0002 (docs/adr/0002-merchant-not-used.md): merchant is not part of the
+    domain model. CORD masks it, so the completeness gate now requires date,
+    total and line items.
+  - ADR-0003 (docs/adr/0003-categorization-item-table-with-llm-fallback.md) has
+    these steps:
+    a. Normalize the item names on the receipt and look them up in the item
+       table.
+    b. The receipt's category is the matched category with the largest share of
+       spend.
+    c. If no item matches, an LLM picks the category. It sees only the item
+       names, never the image, and must choose from a fixed list. An invalid
+       answer marks the receipt UNCATEGORIZED and sends it to review.
+    d. When a human confirms or corrects a category, those item names are added
+       to the table.
+
+    Each posting records where its category came from: item_table, llm or none.
+    The ADR also records LLM-only as the backup plan if this approach fails.
+  - journal.md (docs/journal.md) has both decisions marked achieved and linked,
+    and two new follow-ups in the Next table.
+
+  ADR-0003 still needs a rule for when the item table counts as failed, so I
+  left that open in the ADR with two candidate rules:
+  - its category accuracy falls below LLM-only by more than a margin you set
+  - its coverage stays below a minimum rate after an agreed number of receipts
+
+  The fixed list of expense categories is also still undefined. The LLM fallback
+  can't work without it, so that's a good next topic.
+
+  Not yet recorded: the second reader (the baseline OCR's total and date
+  compared with the VLM's) is an auto-post signal you chose yourselves, not a
+  course requirement. It deserves its own ADR. Should I write it as ADR-0004?
+
+> are we ready to move on to openspec proposal?
+
+● Mostly yes. The proposal covers why the change exists, what it includes, what
+  it leaves out, and which capabilities it touches. That's already settled. The
+  open items are mostly concrete values that the specs or the design need, not
+  the proposal.
+
+  Ready for the proposal
+
+   why / scope          expense tracking from receipt photos, auditable ledger
+   AI used              VLM extraction, LLM categorization fallback
+   AI not used          gates, retry policy, item table, currency, ledger,
+  review
+   out of scope         duplicates (ADR-0001), merchant (ADR-0002), f, i, j
+  (M4),
+                        personal vs. work
+   capabilities         receipt-extraction, auto-post-decision, review-queue,
+                        categorization, ledger  (my proposed split)
+
+  Still open, needed later for specs, design and verifiability
+
+  ┌─────────────────────────────────────────────────────┬───────────────────┐
+  │                        Item                         │    Needed for     │
+  ├─────────────────────────────────────────────────────┼───────────────────┤
+  │ Fixed list of expense categories                    │ categorization    │
+  │                                                     │ spec              │
+  ├─────────────────────────────────────────────────────┼───────────────────┤
+  │ Maximum number of retries (N)                       │ extraction spec   │
+  ├─────────────────────────────────────────────────────┼───────────────────┤
+  │ Default amount threshold for auto-post              │ auto-post spec    │
+  ├─────────────────────────────────────────────────────┼───────────────────┤
+  │ Draft targets for auto-post precision and auto-post │ verifiability.md  │
+  │  rate (an M1 deliverable)                           │                   │
+  ├─────────────────────────────────────────────────────┼───────────────────┤
+  │ When the item-table approach counts as failed       │ ADR-0003          │
+  ├─────────────────────────────────────────────────────┼───────────────────┤
+  │ ADR-0004 for the second reader                      │ ADRs              │
+  └─────────────────────────────────────────────────────┴───────────────────┘
+
+  None of these block the proposal. We can fill them in when we write the specs.
+
+  What I'd create
+
+  1. openspec new change "m1-receipt-ledger-requirements", which creates the
+     change scaffold.
+  2. proposal.md in that change, covering scope decisions, where AI is and isn't
+     used, the five capabilities above, and links to ADRs 0001–0003.
+
+  I'd stop there, so you can review the proposal before specs, design and tasks
+  get written.
+
+  Should I create the change and write the proposal? Tell me if you'd rather use
+  a different change name or split the capabilities differently.
+
+> /openspec-propose
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Created the change m1-receipt-ledger-requirements. Writing the proposal next.
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\proposal.md)
+  ⎿  Wrote 67 lines to
+     openspec\changes\m1-receipt-ledger-requirements\proposal.md
+      1 # Proposal
+      2
+      3 ## Why
+      4
+      5 People who track their spending, personal or work, keep paper rec
+        eipts but rarely turn them into reliable records. Typing them in
+        by hand is slow, and automatic extraction makes mistakes that sil
+        ently corrupt totals. ReceiptLens turns receipt photos into an **
+        auditable expense ledger**. Every posted number either satisfies
+        the receipt's own arithmetic or has been confirmed by a human. Th
+     … +63 lines (~5 KB) (ctrl+o to expand)
+
+● Proposal created. Writing spec 1 of 5: receipt-extraction.
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\specs\receipt-extraction
+       \spec.md)
+  ⎿  Wrote 71 lines to openspec\changes\m1-receipt-ledger-requirements\spec
+     s\receipt-extraction\spec.md
+       1 # Spec Delta
+       2
+       3 ## Purpose
+       4
+       5 Turns an uploaded receipt image into validated, structured recei
+         pt data. The VLM does the extraction, a bounded arithmetic retry
+          handles failures, and an independent non-AI second reader check
+         s the total and date.
+       6
+       7 ## ADDED Requirements
+     … +64 lines (ctrl+o to expand)
+
+● Writing spec 2 of 5: auto-post-decision.
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\specs\auto-post-decision
+       \spec.md)
+  ⎿  Wrote 111 lines to openspec\changes\m1-receipt-ledger-requirements\spe
+     cs\auto-post-decision\spec.md
+       1 # Spec Delta
+       2
+       3 ## Purpose
+       4
+       5 Decides deterministically whether an extracted receipt is posted
+          to the ledger automatically or sent to human review, so that ev
+         ery auto-posted number has passed checks that can be audited.
+       6
+       7 ## ADDED Requirements
+       8
+     … +103 lines (ctrl+o to expand)
+
+● I've changed the requirement to match the journal, which says the switch will
+  be recorded in an ADR. Reaching the threshold now makes retried results
+  eligible, and a config change turns auto-post on. · summary
+
+● Update(openspec\changes\m1-receipt-ledger-requirements\specs\auto-post-decisio
+        n\spec.md)
+  ⎿  Added 9 lines, removed 3 lines
+      100  - **THEN** it is routed to review with the reason `passed_afte
+           r_retry`
+      101 
+      102  ### Requirement: Promote retry results based on measured accep
+           tance
+      103 -The system SHALL track how many retried results were sent to r
+          -eview and what share reviewers approved without edits. When th
+          -at share reaches the configured promotion threshold, initially
+          - 90%, over at least the configured minimum number of reviewed 
+          -retries, retried results that pass every gate SHALL become eli
+          -gible for auto-post.                                          
+      103 +The system SHALL report how many retried results were reviewed
+          + and what share reviewers approved without edits. When that sh
+          +are reaches the promotion threshold (initially 90%) over at le
+          +ast the configured minimum number of reviewed retries, the sys
+          +tem SHALL report that promotion is eligible. Retried results S
+          +HALL be auto-posted only after promotion is enabled in configu
+          +ration.                                                       
+      104 
+      105  #### Scenario: Threshold reached
+      106  - **WHEN** 200 retried results have been reviewed and 184 (92%
+           ) were approved unchanged
+      107 -- **THEN** later retried results that pass every gate are auto
+          --posted                                                       
+      107 +- **THEN** the retry acceptance report shows 92% and that prom
+          +otion is eligible                                             
+      108 +- **AND** retried results still go to review until promotion i
+          +s enabled in configuration                                    
+      109 
+      110 +#### Scenario: Promotion enabled                              
+      111 +- **WHEN** promotion is enabled in configuration and a retried
+          + result passes every gate                                     
+      112 +- **THEN** the receipt is auto-posted                         
+      113 +                                                              
+      114  #### Scenario: Below threshold
+      115  - **WHEN** 200 retried results have been reviewed and 170 (85%
+           ) were approved unchanged
+      111 -- **THEN** retried results continue to go to review           
+      116 +- **THEN** the report shows promotion is not eligible         
+      117 +- **AND** retried results continue to go to review            
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\specs\review-queue\spec.
+       md)
+  ⎿  Wrote 43 lines to openspec\changes\m1-receipt-ledger-requirements\spec
+     s\review-queue\spec.md
+       1 # Spec Delta
+       2
+       3 ## Purpose
+       4
+       5 Gives a human the information to approve, correct or reject ever
+         y receipt the system will not post on its own, and records each
+         outcome so that review quality can be measured.
+       6
+       7 ## ADDED Requirements
+       8
+     … +35 lines (ctrl+o to expand)
+
+● Writing specs 4 and 5: expense-categorization and expense-ledger.
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\specs\expense-categoriza
+       tion\spec.md)
+  ⎿  Wrote 63 lines to openspec\changes\m1-receipt-ledger-requirements\spec
+     s\expense-categorization\spec.md
+       1 # Spec Delta
+       2
+       3 ## Purpose
+       4
+       5 Assigns each receipt one expense category from a fixed list. A d
+         eterministic item-name table comes first, and the LLM is used on
+         ly when the table cannot decide, so LLM use stays small and ever
+         y category can be traced to its source.
+       6
+       7 ## ADDED Requirements
+     … +56 lines (ctrl+o to expand)
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\specs\expense-ledger\spe
+       c.md)  ⎿  Wrote 42 lines to openspec\changes\m1-receipt-ledger-requirements\spec
+     s\expense-ledger\spec.md
+       1 # Spec Delta
+       2
+       3 ## Purpose
+       4
+       5 Keeps an append-only, auditable record of every posted expense.
+         Every number can be traced back to its receipt image and to how
+         it was decided, and corrections are made by reversal, never by o
+         verwriting.
+       6
+       7 ## ADDED Requirements
+     … +35 lines (ctrl+o to expand)
+
+● All five specs are written. Writing the design next.
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\design.md)
+  ⎿  Wrote 131 lines to
+     openspec\changes\m1-receipt-ledger-requirements\design.md
+       1 # Design
+       2
+       3 ## Context
+       4
+       5 This is a new system with no existing code. See proposal.md for
+         the motivation and scope. The course constraints that shape this
+          design:
+       6
+       7 - a Python backend and a Next.js frontend
+       8 - an OpenAPI contract
+     … +123 lines (ctrl+o to expand)
+
+● The design is written. Writing the tasks.
+
+● Write(openspec\changes\m1-receipt-ledger-requirements\tasks.md)
+  ⎿  Wrote 57 lines to
+     openspec\changes\m1-receipt-ledger-requirements\tasks.md
+      1 # Tasks
+      2
+      3 ## 1. M1 documentation and data
+      4
+      5 - [ ] 1.1 Write ADR-0004 (second reader as an auto-post signal) i
+        n `docs/adr/` and verify that it is linked from proposal.md and d
+        esign.md
+      6 - [ ] 1.2 Write an ADR for the stack (Python backend, Next.js rev
+        iew UI, Postgres) and verify that it follows the format of ADRs 0
+        001–0003
+     … +51 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I created the OpenSpec change m1-receipt-ledger-requirements with all four
+  planning artifacts, and it passes openspec validate --strict.
+
+  The artifacts are in openspec/changes/m1-receipt-ledger-requirements/:
+
+  - proposal.md (openspec/changes/m1-receipt-ledger-requirements/proposal.md):
+    why the system exists, the scope decisions (in scope, out of scope,
+    deferred) and a table of where AI is and isn't used. These are the two items
+    the M1 brief asks the requirements to include.
+  - Five specs:
+    - receipt-extraction (openspec/changes/m1-receipt-ledger-requirements/specs/
+      receipt-extraction/spec.md): the VLM, validation of its output, the
+      arithmetic retry, and the second reader.
+    - auto-post-decision (openspec/changes/m1-receipt-ledger-requirements/specs/
+      auto-post-decision/spec.md): the five gates, the rule that retried results
+      go to review, and the 90% promotion rule.
+    - review-queue (openspec/changes/m1-receipt-ledger-requirements/specs/review
+      -queue/spec.md): what the reviewer sees, and approving, editing or
+      rejecting a receipt.
+    - expense-categorization (openspec/changes/m1-receipt-ledger-requirements/sp
+      ecs/expense-categorization/spec.md): item table first, then the LLM
+      fallback, and learning from confirmations.
+    - expense-ledger (openspec/changes/m1-receipt-ledger-requirements/specs/expe
+      nse-ledger/spec.md): append-only postings, reversals, and the record of
+      how each posting was decided.
+  - design.md (openspec/changes/m1-receipt-ledger-requirements/design.md): the
+    architecture, isolating the models behind interfaces so the core needs no
+    LLM SDK, the decision logic as a deterministic function, the event-sourced
+    ledger, and the draft thresholds.
+  - tasks.md (openspec/changes/m1-receipt-ledger-requirements/tasks.md): 8 task
+    groups. Group 1 is the remaining M1 documents: ADR-0004, the stack ADR, the
+    glossary, verifiability.md and the dataset snapshot.
+
+  Choices I made that you haven't confirmed:
+  1. Draft values in design.md §9:
+     - maximum retries: 2
+     - arithmetic tolerance: exact (0)
+     - default amount threshold: 500,000 IDR
+     - minimum reviewed retries before promotion: 100
+     - targets: auto-post precision ≥98%, auto-post rate ≥60%
+     - category list: 8 categories
+  2. Promotion is a configuration switch, not automatic. Reaching 90% makes
+     retried results eligible for auto-post, and someone then enables it in
+     configuration. This matches the journal note that the switch gets an ADR.
+  3. The category never blocks posting. A receipt categorized by the LLM, or
+     left uncategorized, is still auto-posted, and its category is flagged for
+     confirmation.
+  4. The amount gate fails for any receipt not in the user's base currency,
+     because currency conversion is out of scope.
+  5. M1 assumes a single user and uses Postgres for the ledger.
+
+  The plan is ready for review. When you're ready, ask me to apply it.

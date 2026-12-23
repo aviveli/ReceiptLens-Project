@@ -68,4 +68,4 @@ The uploader, reviewer and auditor stories and their acceptance-criteria links t
   - Tesseract OCR
   - a Next.js review UI
 - **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](../../../docs/adr/0002-merchant-not-used.md), [ADR-0003](../../../docs/adr/0003-categorization-item-table-with-llm-fallback.md) and [ADR-0004](../../../docs/adr/0004-second-reader-as-auto-post-signal.md). This work also feeds `docs/glossary.md`, `docs/verifiability.md` and [`docs/domain-model.md`](../../../docs/domain-model.md).
-- **Data:** a snapshot of CORD v2 with its fixed 800/100/100 split.
+- **Data:** CORD v2 pinned to a fixed revision, keeping its 800/100/100 split. The current checksummed script fetches validation only; the broader fetch is planned ([dataset](../../../docs/dataset.md), [ADR-0005](../../../docs/adr/0005-dataset-fetch-instead-of-repo-snapshot.md)).

@@ -12,7 +12,7 @@ Real receipts usually show the merchant's name. It would be a natural input for 
 
 Merchant is not part of the domain model for now.
 
-- The required fields for the completeness gate are **date, total and line items**.
+- The required fields for the completeness gate are **date, currency, total and line items**.
 - Categorization does not use merchant (see [ADR-0003](0003-categorization-item-table-with-llm-fallback.md)).
 - Duplicate detection was already excluded for the same reason (see [ADR-0001](0001-exclude-duplicate-detection-from-auto-post.md)).
 

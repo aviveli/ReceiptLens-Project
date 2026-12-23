@@ -1,0 +1,224 @@
+
+> /openspec-explore
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Interrupted · What should Claude do instead?
+
+> /openspec-explore this is a project we need to do. lets explore
+
+P1 — ReceiptLens: receipts to an auditable expense ledger (VLM)
+Pitch. Photograph receipts; get a clean, auditable ledger. Every posted number
+either satisfies the receipt's own arithmetic or has been confirmed by a human.
+
+AI module. A VLM extracts a structured receipt (merchant, date, line items with
+quantity / unit price / price, subtotal, tax, service, total) directly from
+the image. An LLM assigns an expense category. Not AI: arithmetic validation,
+currency normalisation, duplicate detection (content hash), ledger posting.
+
+Annotated data. CORD v2: 1,000 annotated receipts (800 / 100 / 100), CC BY 4.0,
+hierarchical field labels including line items. Metrics: field-level F1,
+tree-edit-distance accuracy (as used by Donut), total exact match. Optional
+out-of-distribution test on SROIE (English receipts, 4 fields). Evaluation
+needs to take into account anonymized fields in CORD v2 and the difference in
+fields between the two datasets.
+
+Team-labelled dimension: expense category and an "auto-post vs. needs review"
+decision.
+
+Baseline: Tesseract OCR + regex for total and date.
+
+Architecture. Async pipeline: upload → object store → job queue → VLM
+extraction worker → validator → auto-post or human review queue. The ledger is
+event-sourced (corrections are events), so every posting can be reversed and
+audited. The baseline is a second implementation of the same extractor
+interface.
+
+Hook: receipt arithmetic (Σ line items = subtotal; subtotal + tax + service =
+total) is a runtime contract. When it fails, the worker re-prompts with the
+violated constraint, within a bounded budget. Measure what the repair loop buys
+in exact match against what it costs in tokens, and what precision auto-posted
+receipts actually reach.
+
+Interfaces.
+
+CLI: receipts ingest ./photos/*.jpg --json, receipts review list, ledger export
+--month 2027-01 --format csv
+GUI: image with extracted fields highlighted side by side, review queue,
+monthly dashboard
+Agent: ingest_receipt, get_receipt, list_review_queue, propose_correction
+(dry-run), post_to_ledger, query_ledger
+Agent task example: "Find March receipts whose line items do not add up to the
+total and resolve them."
+Milestone focus. M1: domain model (Receipt, LineItem, Merchant, LedgerEntry,
+Correction); define "auto-posted" as a measurable requirement. M4: prompt
+injection printed on the receipt image; throughput and cost for 1,000 receipts.
+
+  Read 1 file (ctrl+o to expand)
+
+● The repo is empty apart from a README and a fresh openspec/ folder. There are
+  no specs or changes yet, and you're on milestone-1. So this is a blank-slate
+  design pass. Here's how I read the project.
+
+  The whole system
+
+                           +-------------------- AI ---------------------+
+                           |                                              |
+   upload --> object  --> job   --> Extractor ------> Validator ---+-->
+  auto-post --> LEDGER
+   (CLI/GUI/  store       queue     (interface)       (contract)   |
+       (event log)
+    agent)   (hash=id?)              |    ^              |          |
+           ^
+                                     |    |  re-prompt   |          +--> review
+  queue ----+
+                                     |    +--------------+
+  (human/agent      |
+                                     |     with violated constraint,
+  correction)      |
+                                     |     bounded budget
+            |
+                                     |
+            |
+                           +---------+---------+
+  Correction events,
+                           | VLM impl          |
+  reversals
+                           | Tesseract+regex   |  <- baseline, same interface
+                           +-------------------+
+                                     |
+                                     v
+                           LLM categorizer (category)
+
+  Non-AI parts: arithmetic validation, currency normalisation, duplicate
+  detection by content hash, and ledger posting. Those deterministic parts are
+  what make the ledger auditable.
+
+  Three things the brief doesn't mention
+
+  1. CORD v2 doesn't label merchant or date.
+  I'm working from memory of the dataset here, so please check it. As I recall,
+  CORD v2 ground truth contains menu.* (nm, cnt, unitprice, price, sub-items,
+  discountprice), sub_total.* (subtotal, tax, service, discount, etc) and
+  total.* (total, cash, change, credit card, menuqty_cnt). Store name, address
+  and date were anonymized or removed. SROIE has the reverse: company, date,
+  address and total, but no line items.
+
+                   merchant  date  line items  subtotal  tax  service  total
+    CORD v2           x       x       YES        YES     YES    YES     YES
+    SROIE            YES     YES       x          x       x      x      YES
+    Our schema       YES     YES      YES        YES     YES    YES     YES
+
+  What this means:
+  - The only field you can measure on both datasets is total. "Total exact
+    match" is the metric that spans both.
+  - Merchant and date can only be evaluated on SROIE, which is also your
+    out-of-distribution set. The Tesseract+regex baseline extracts exactly total
+    and date, so it can only be compared head-to-head on SROIE and on CORD
+    totals.
+  - Evaluation needs a field mask per dataset: anything the ground truth doesn't
+    label is excluded from F1 and TED instead of counting as a false positive.
+    That mask is probably the "account for anonymized fields" requirement in the
+    brief.
+
+  2. The arithmetic contract won't hold as written, even on the ground truth.
+  Σ line items = subtotal and subtotal + tax + service = total break on real
+  CORD receipts in several ways:
+  - discounts (discountprice, sub_total.discount_price)
+  - sub-items and toppings with their own prices
+  - prices that are tax-inclusive
+  - rounding, and "etc" charges
+  - receipts with no subtotal at all
+
+  Indonesian rupiah amounts also use . as the thousands separator (25.000),
+  which is a classic currency-normalisation trap.
+
+  So before committing to the contract, run a cheap spike: validate the contract
+  against CORD ground truth itself. If, say, 15% of human-labelled receipts
+  "fail", then either the contract needs those extra terms or those receipts are
+  expected to need review. The spike also gives you a ceiling: the repair loop
+  can never push exact match above the share of receipts whose ground truth
+  satisfies the contract.
+
+  3. Arithmetically consistent doesn't mean correct.
+  The pitch says every posted number "satisfies the receipt's own arithmetic",
+  but a VLM can be wrong and still consistent:
+  - it drops a line item and reports a subtotal that matches the remaining items
+  - it copies the total into the subtotal on a receipt with no tax
+  - it reads a digit wrong the same way in both the price and the total
+
+  That's why the brief asks what precision auto-posted receipts actually reach.
+  The validator is a filter, not proof of correctness, and the gap between the
+  two is your main M4 finding.
+
+  M1: defining "auto-posted" so it can be measured
+
+  One way to frame it:
+
+    auto_post(r) :=  contract_ok(r)            -- all arithmetic checks within
+  tolerance
+                 AND required_fields(r)         -- total, date, currency present
+  & parseable
+                 AND NOT duplicate(r)           -- content hash /
+  (merchant,date,total) near-dup
+                 AND category_conf(r) >= tau?   -- optional
+                 AND repair_attempts(r) <= B
+
+    Requirement (measurable, on CORD test / team-labelled set):
+       precision_auto  = |auto-posted AND total exact-match| / |auto-posted|
+  >= P   (e.g. 0.98)
+       coverage        = |auto-posted| / |all|
+  reported
+
+  The team-labelled "auto-post vs needs review" decision becomes the ground
+  truth for the routing decision, alongside extraction accuracy. That gives you
+  a confusion matrix for the router, separate from extraction F1. One thing to
+  decide: is P a target you commit to now, or do you report the
+  precision/coverage curve and pick an operating point later?
+
+  Domain model sketch, given event sourcing
+
+   Receipt (aggregate, id = content hash of image bytes)
+     |- image_ref, status: INGESTED -> EXTRACTED -> {AUTO_POSTED | IN_REVIEW} ->
+  POSTED
+     |- Extraction (versioned; one per attempt: extractor_id, model, tokens, raw
+  json)
+     |    |- Merchant?, date?, currency, subtotal, tax, service, total
+     |    |- LineItem[]  (name, qty, unit_price, price, sub_items[]?, discount?)
+     |- ValidationResult[] (which constraint, expected vs actual, delta)
+
+   Ledger (append-only events)
+     ReceiptPosted{receipt_id, extraction_version, amount, category, by:
+  auto|human}
+     PostingReversed{posting_id, reason}
+     CorrectionApplied{receipt_id, field_path, old, new, actor}  -> triggers
+  reverse+repost
+   LedgerEntry = projection over events
+
+  Open modelling questions:
+  - Money: store integer minor units plus an ISO currency code. Never floats.
+  - Correction scope: does a Correction target an Extraction field, or a
+    LedgerEntry? Event sourcing pushes toward fields, with the ledger
+    re-projected from them.
+  - Merchant: a separate entity with normalisation and dedup, or just a string
+    on the Receipt for now? CORD can't evaluate it anyway.
+
+  The question that matters most right now
+
+  What does M1 need to deliver: specs and design documents only, or running code
+  too?
+
+  The answer decides how much we settle now. If M1 is documents only, I'd write
+  specs for the domain model, the auto-post requirement and the evaluation
+  protocol, and defer the tech stack. If M1 includes code (domain classes, event
+  store, the extractor interface plus a stub, maybe the ground-truth contract
+  spike), we need to choose the language, storage and queue next. I'd lean
+  toward Python, SQLite as the event store, and an in-process queue to start.
+
+  Smaller threads to pick up whenever:
+  - Which VLM: a hosted API or an open model like Qwen2-VL or Donut. This
+    changes the token-cost and throughput story in M4.
+  - The prompt-injection threat in M4: the extracted text must stay data and
+    never be read as instructions. This argues for structured output from the
+    extractor and for keeping the categorizer separate from the agent tools.
+  - Team-labelled set: how many receipts and labellers, and will you report
+    inter-annotator agreement?

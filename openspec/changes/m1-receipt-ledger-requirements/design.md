@@ -74,7 +74,7 @@ The function has no I/O, and its inputs and result are stored with the receipt.
 
 On an arithmetic failure, the worker re-prompts with the image plus a short statement of the constraint and both sides of the mismatch. The maximum number of retries is configurable. The result never auto-posts unless promotion is enabled (see the specs).
 
-- **Why:** this is the course hook. The comparison with blind and hint-only retries is parked for M2 (journal, 2026-12-03).
+- **Why:** this is the course hook. The comparison with blind and hint-only retries is deferred to the M2 eval harness (see the proposal's scope decisions).
 
 ### 6. Second reader runs in parallel with the VLM
 
@@ -109,11 +109,14 @@ These are configuration defaults. They are calibrated on the dev split in M2 and
 | Maximum model call attempts | 2 | On a timeout or failed call. Not arithmetic retries |
 | Maximum processing attempts | 3 | After a worker crash. Then `extraction_failed` |
 | Arithmetic tolerance | 0, exact | Revisit if dev data shows printed rounding |
+| Default base currency | IDR | Users can change it; CORD receipts are Indonesian |
 | Default auto-post amount threshold | 500,000 IDR | Users can change it |
 | Retry promotion threshold | 90% approved unchanged | Team decision |
 | Minimum reviewed retries before promotion | 100 | Avoids promoting on a tiny sample |
 | Target auto-post precision | ≥ 98% | A single 100-receipt CORD split cannot establish a pass. See [DEC-10](../../../docs/verifiability.md#dec-10-auto-post-quality-and-coverage-targets). |
 | Target auto-post rate | ≥ 60% | Share of receipts auto-posted |
+| Target total exact match | ≥ 90% | Draft target for final extraction on scorable totals in the CORD test split |
+| Target field-level F1 | ≥ 85% | Draft target for final extraction on the CORD test split |
 | Mean model/API cost per accepted receipt | ≤ USD 0.01 | Includes extraction, arithmetic retries and category fallback; excludes fixed infrastructure. The three-call extraction estimate is up to USD 0.009 (ADR-0006) |
 | p95 upload-to-terminal-decision latency | ≤ 30 seconds | Initial operational target; measure from accepted upload through `auto_posted` or `in_review`, excluding human review |
 | Category list (v1) | Food & Dining, Groceries, Transport, Shopping, Health, Entertainment, Bills & Utilities, Other | Independent of the dataset |

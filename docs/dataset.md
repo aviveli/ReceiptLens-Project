@@ -1,6 +1,6 @@
 # CORD v2 dataset and dev baseline
 
-ReceiptLens uses [CORD v2](https://github.com/clovaai/cord) to evaluate receipt extraction. This experiment uses the official `dev` split, which Hugging Face calls `validation`.
+ReceiptLens uses [CORD v2](https://github.com/clovaai/cord) to evaluate receipt extraction. The baseline uses CORD's official `dev` split, which Hugging Face calls `validation`: a 100-receipt subset of the 900-receipt project `dev` split in ADR-0005.
 
 ## Snapshot
 
@@ -126,3 +126,67 @@ The benchmark gives partial credit to each receipt. It does not mark receipts as
 Donut read 10 of 20 receipts (50%) fully correctly. Therefore, 86.75% field F1 does not mean that 86.75% of receipts are ready to auto-post. ReceiptLens requires every posted field on an auto-posted receipt to be correct.
 
 The run record stores only per-receipt counts, not predictions. It therefore cannot show whether Donut read the total correctly on each receipt. Save predictions in a later run to report total exact match per receipt.
+
+## Project dataset plan
+
+[ADR-0005](adr/0005-dataset-fetch-instead-of-repo-snapshot.md) records the decision to fetch checksummed data rather than commit a repository snapshot. The current fetch script implements validation-only fetching for the baseline, not the full plan in that ADR.
+
+## Source and version
+
+| Item | Value |
+|------|-------|
+| Dataset | CORD v2 (Consolidated Receipt Dataset) |
+| Original project | https://github.com/clovaai/cord |
+| Distribution used | Hugging Face dataset `naver-clova-ix/cord-v2` |
+| Pinned revision | `7f0115a4b758a71d6473b8d085751692da2fef98` |
+| Format | Parquet files; each row has `image` (receipt photo) and `ground_truth` (JSON string with the labels) |
+| Total download size | 2,307,284,272 bytes (≈ 2.3 GB) |
+| License | Creative Commons Attribution 4.0 International (CC BY 4.0) |
+
+Always fetch by the pinned revision, never by "latest", so every team member and the CI runner use identical data.
+
+## Attribution
+
+CC BY 4.0 requires attribution wherever the data or results derived from it are published:
+
+> Park, S., Shin, S., Lee, B., Lee, J., Surh, J., Seo, M., Lee, H. *CORD: A Consolidated Receipt Dataset for Post-OCR Parsing.* Workshop on Document Intelligence, NeurIPS 2019. Data: https://github.com/clovaai/cord, licensed CC BY 4.0.
+
+## Files and checksums
+
+SHA-256 values are the ones Hugging Face publishes for the pinned revision. Any fetch implementation must verify each file it downloads against this table and stop on a mismatch. The current script fetches and verifies only the validation file.
+
+| File | CORD split | Receipts | Bytes | SHA-256 |
+|------|-----------|---------:|------:|---------|
+| `data/train-00000-of-00004-b4aaeceff1d90ecb.parquet` | train | 800 (4 files) | 490,224,630 | `da3994eee1bf9bd3c57f0d53a72c3a6812c8696c5ba26245987949ddf73483cc` |
+| `data/train-00001-of-00004-7dbbe248962764c5.parquet` | train | | 441,418,432 | `cce4def16a0d6a6c75f80be712f7494c56c318a8829b712f5c62650155c9e58e` |
+| `data/train-00002-of-00004-688fe1305a55e5cc.parquet` | train | | 443,802,181 | `591e2db8fe8b1d364b054f46e8c375b7f00e72578914ba46a573b6858162cab2` |
+| `data/train-00003-of-00004-2d0cd200555ed7fd.parquet` | train | | 455,555,434 | `1ffd9de8d6fbcee7630fd4cdfedff05b9b7fabc0fae4fc17557c5fe7cf178748` |
+| `data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet` | validation | 100 | 242,080,800 | `0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15` |
+| `data/test-00000-of-00001-9c204eb3f4e11791.parquet` | test | 100 | 234,202,795 | `51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7` |
+
+## Split: dev and test
+
+ADR-0005 defines project `dev` as CORD train plus validation (900 receipts) and project `test` as CORD test (100 receipts), without reshuffling. ReceiptLens does not train a model (the VLM is used through an API), so the plan assigns CORD train to development rather than training. The F2 experiment uses only validation within that broader `dev` split, including its fixed 20-receipt baseline slice. The current fetch script downloads and verifies validation only; it has no train or test fetch option.
+
+| Project split | CORD split(s) | Receipts | Used for |
+|---------------|---------------|---------:|----------|
+| `dev` | train + validation | 900 | Prompt development, error analysis, calibrating draft thresholds and the arithmetic tolerance (M2) |
+| `test` | test | 100 | One scored evaluation with frozen settings; sealed until then |
+
+Within `dev`, the team may keep `validation` (100) as a held-out check for threshold calibration, so that thresholds are not tuned on the same receipts used to write prompts.
+
+## Sealing the test split
+
+- `test` stays sealed until **W6** and is scored **once**, with model, prompts, settings and thresholds frozen beforehand (course rule; see [verifiability.md](verifiability.md), section 6).
+- The planned broader fetch must keep test behind an explicit, separate step for the one scored run; that step is not implemented by the current script.
+- No development script, notebook or prompt experiment reads the test file. Any accidental use is recorded in the journal and reported with the results.
+
+## Known limitations of the labels
+
+- **Masked fields:** CORD masks the merchant name and receipt identifiers. This is why duplicate detection and the merchant field are out of scope ([ADR-0001](adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](adr/0002-merchant-not-used.md)).
+- **Fields without dedicated labels in the validation audit:** the receipt date and currency are required by the completeness gate, but have no dedicated labels in the validation audit above. Score these fields with independently human-verified fixtures, as described in [verifiability.md](verifiability.md), section 6.
+- **Domain skew:** CORD receipts are mostly Indonesian food and drink purchases in IDR. This is why the default base currency is IDR, and why categorization quality on CORD is a secondary metric (see the design's risks).
+
+## Where downloaded data goes
+
+The current script stores validation in the user cache described above by default, or in the directory supplied with `--directory`. ADR-0005 instead specifies a git-ignored `data/cord-v2/` directory for the broader plan; that location is not the current script's default.
