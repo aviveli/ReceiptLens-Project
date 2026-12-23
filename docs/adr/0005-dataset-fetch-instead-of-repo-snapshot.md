@@ -4,6 +4,11 @@
 - **Date:** 2026-12-08
 - **Milestone:** M1
 
+The M1 decision below records the planned full split and fetch process. The
+current baseline fetches only the validation file to an external cache; train
+and test fetching remains unimplemented. See [dataset.md](../dataset.md) for
+the current behavior and test-sealing rules.
+
 ## Context
 
 The course requires the project dataset to be either snapshot into the repository or fetched with a checksummed script, together with a fixed `dev` / `test` split, with `test` sealed until W6.

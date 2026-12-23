@@ -85,10 +85,12 @@ Tesseract plus regex for the total and the date. Values are compared after the s
 
 ### 7. Event-sourced ledger in Postgres
 
-The ledger is an append-only `ledger_events` table with the event types `posted` and `reversed`. Balances come from projections that can be rebuilt from the events. Review and categorization state are ordinary tables.
+The ledger is an append-only `ledger_events` table with the event types `posted`, `reversed` and `category_confirmed`. Balances and reports by category come from projections that can be rebuilt from the events. A `category_confirmed` event records a human category confirmation for a posted receipt without posting its amounts again. Review and categorization state are ordinary tables.
 
-- **Why:** the course requires an event-sourced, auditable ledger. Postgres is enough at this scale and runs in docker compose.
-- **Alternative:** a dedicated event store. It adds operational cost with no benefit at this scale.
+The job queue is also a Postgres table. Workers claim jobs with `SELECT … FOR UPDATE SKIP LOCKED`, and the decision, ledger event and job completion commit in one transaction.
+
+- **Why:** the course requires an event-sourced, auditable ledger. Postgres is enough at this scale and runs in docker compose. One database for the ledger and the queue means one fewer service and one transaction for each processed receipt.
+- **Alternative:** a dedicated event store, SQLite, or Redis for the queue. See [ADR-0007](../../../docs/adr/0007-postgres-for-ledger-and-job-queue.md).
 
 ### 8. Categorization tables
 
@@ -104,17 +106,19 @@ These are configuration defaults. They are calibrated on the dev split in M2 and
 | Setting | Draft value | Note |
 |---------|-------------|------|
 | Maximum retries | 2 | Bounded token cost per receipt |
+| Maximum model call attempts | 2 | On a timeout or failed call. Not arithmetic retries |
+| Maximum processing attempts | 3 | After a worker crash. Then `extraction_failed` |
 | Arithmetic tolerance | 0, exact | Revisit if dev data shows printed rounding |
 | Default base currency | IDR | Users can change it; CORD receipts are Indonesian |
 | Default auto-post amount threshold | 500,000 IDR | Users can change it |
 | Retry promotion threshold | 90% approved unchanged | Team decision |
 | Minimum reviewed retries before promotion | 100 | Avoids promoting on a tiny sample |
-| Target auto-post precision | ≥ 98% | Share of auto-posted receipts whose posted fields all match the ground truth |
+| Target auto-post precision | ≥ 98% | A single 100-receipt CORD split cannot establish a pass. See [DEC-10](../../../docs/verifiability.md#dec-10-auto-post-quality-and-coverage-targets). |
 | Target auto-post rate | ≥ 60% | Share of receipts auto-posted |
-| Target total exact match | ≥ 90% | Final extraction, CORD test split |
-| Target field-level F1 | ≥ 85% | Final extraction, CORD test split |
-| Maximum average model cost | ≤ $0.01 per receipt | Includes retries and the LLM category fallback |
-| Target latency | p95 ≤ 30 s | From upload to final route (auto-posted or in the review queue) |
+| Target total exact match | ≥ 90% | Draft target for final extraction on scorable totals in the CORD test split |
+| Target field-level F1 | ≥ 85% | Draft target for final extraction on the CORD test split |
+| Mean model/API cost per accepted receipt | ≤ USD 0.01 | Includes extraction, arithmetic retries and category fallback; excludes fixed infrastructure. The three-call extraction estimate is up to USD 0.009 (ADR-0006) |
+| p95 upload-to-terminal-decision latency | ≤ 30 seconds | Initial operational target; measure from accepted upload through `auto_posted` or `in_review`, excluding human review |
 | Category list (v1) | Food & Dining, Groceries, Transport, Shopping, Health, Entertainment, Bills & Utilities, Other | Independent of the dataset |
 
 ### 10. Tracing
@@ -133,4 +137,4 @@ Every model call is wrapped in an OpenTelemetry span carrying the model, token c
 ## Open Questions
 
 - The criteria for when the item-table approach counts as failed (ADR-0003). This doesn't change the specs. It only triggers a switch of adapter.
-- Which VLM and LLM vendors to use. This will be its own ADR and is a configuration choice.
+- The exact VLM model. [ADR-0006](../../../docs/adr/0006-model-provider-low-cost-hosted-vlm.md) selects a low-cost hosted model through LiteLLM. A 20-receipt dev comparison selects the model before the `m2-contract` tag.

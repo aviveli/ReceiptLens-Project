@@ -6,7 +6,7 @@ This document defines how to verify every requirement in the current [OpenSpec c
 
 **Status: M1 verification plan, not completed verification.** The checks, experiments and evidence below are planned; no implementation, passing tests or measured results are claimed.
 
-The inventory contains **29 requirements**: 6 extraction, 9 auto-post decision, 4 review, 4 ledger and 6 categorization requirements. Each entry below uses the exact OpenSpec requirement title. IDs are local traceability labels, not changes to the specs. Each entry names the spec scenarios it covers; together the entries cover all 52 WHEN/THEN scenarios, along with the boundary cases identified here.
+The inventory contains **35 requirements**: 9 extraction, 10 auto-post decision, 4 review, 6 ledger and 6 categorization requirements. Each entry below uses the exact OpenSpec requirement title. IDs are local traceability labels, not changes to the specs. Each entry names its spec scenarios; together the entries cover all 72 WHEN/THEN scenarios in the merged specs, along with the boundary cases identified here.
 
 ## Classification and verification placement
 
@@ -35,13 +35,13 @@ Source: [receipt-extraction/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### EXT-02: Structured extraction output
 
-**Spec scenarios:** *Complete receipt*; *Field not printed*; *Locale number formats*.
+**Spec scenarios:** *Complete receipt*; *Field not printed*; *Currency not printed*; *Date not printed*; *Locale number formats*.
 
 **Class:** F, Q. **Claim:** Extraction represents date, currency, line-item names, quantities, unit prices and line totals, subtotal, tax, service charge, discount and total as specified; monetary values retain exact decimal precision and currency, and unprinted fields remain absent.
 
-**Validation method and placement:** Parser/storage round-trip tests use controlled responses covering every field, decimal fractions and locale formats, including `85.000` meaning 85000. Check a three-item receipt with tax and a receipt without a printed service charge. Real-model evaluation compares output with annotated images using the scoring rules below.
+**Validation method and placement:** Parser/storage round-trip tests use controlled responses covering every field, decimal fractions and locale formats, including `85.000` meaning 85000. Check a three-item receipt with tax, a receipt without a printed service charge, and an image with no printed date or currency. Verify the model boundary does not fill absent date/currency from contextual clues. Real-model evaluation compares output with annotated images using the scoring rules below.
 
-**Pass criterion:** Controlled values survive parsing and persistence exactly, with no floating-point loss; missing service charge stays absent rather than becoming zero. Real-model compliance is assessed separately by field-level and exact-match scores, not inferred from schema validity; unlabelled fields require additional human-verified fixtures.
+**Pass criterion:** Controlled values survive parsing and persistence exactly, with no floating-point loss; missing service charge, date or currency stays absent rather than becoming zero or being inferred. Real-model compliance is assessed separately by field-level and exact-match scores, not inferred from schema validity; unlabelled fields require additional human-verified fixtures.
 
 ### EXT-03: Validate extraction output at the model boundary
 
@@ -83,6 +83,36 @@ Source: [receipt-extraction/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 **Pass criterion:** The reader consumes the original image rather than VLM-derived values or model calls. Each result stores both the baseline total and date, or an explicit not-found state for each. Baseline accuracy is measured separately; independence does not guarantee correctness.
 
+### EXT-07: Receipt status lifecycle
+
+**Spec scenarios:** *Auto-posted receipt*; *Reviewed receipt*.
+
+**Class:** F. **Claim:** Every receipt has exactly one of the six statuses and changes status only along the defined transitions.
+
+**Validation method and placement:** Domain tests of the transition function cover every allowed and every disallowed transition. Worker/API integration tests follow an auto-posted receipt, an approved receipt, a rejected receipt and a crashed job, and read the status through the API at each step.
+
+**Pass criterion:** The observed sequences are `pending`, `processing`, `auto_posted`; `pending`, `processing`, `in_review`, `posted` or `rejected`; and `processing` back to `pending` after a crash. Every disallowed transition is refused. A later reversal or category confirmation does not change the status.
+
+### EXT-08: Processing failures
+
+**Spec scenarios:** *Model call times out*; *Worker crash recovers*; *Repeated worker crash*.
+
+**Class:** F, T. **Claim:** Model-call failures and worker crashes are bounded, never lose a receipt and never create a second posting.
+
+**Validation method and placement:** Worker integration tests with a controlled adapter that times out on both allowed model-call attempts, times out once then succeeds, and fails with an error. Stop the worker during processing once, then for all three allowed processing attempts, using a controlled queue.
+
+**Pass criterion:** Model calls never exceed two total attempts and worker processing never exceeds three total attempts by default; neither changes arithmetic `retry_count`. A recovered call or crash continues normally with at most one posting. At either limit, the receipt is in review with `extraction_failed` and a short message that states the cause.
+
+### EXT-09: Processing cost and latency targets
+
+**Spec scenarios:** *Evaluation counts billable calls and time to routing*; *Confidence intervals span the ceilings*.
+
+**Class:** Q. **Claim:** Mean variable model/API cost is at most USD 0.01 per accepted receipt, and p95 time from accepted upload to `auto_posted` or `in_review` is at most 30 seconds.
+
+**Validation method and placement:** Run the evaluation cohort with the selected, pinned model and fixed environment. Sum the actual provider charges for extraction, retries and category fallback per accepted receipt; record upload and terminal-decision timestamps. Report mean cost and p95 latency with 95% confidence intervals, including failed or timed-out processing attempts in the cost and latency measurements.
+
+**Decision rule:** For each metric, report `pass` if the upper 95% confidence bound is at or below its ceiling. Report `fail` if the lower bound exceeds the ceiling. Report `inconclusive` otherwise. Exclude fixed infrastructure costs and human review time.
+
 ## 2. Auto-post decision
 
 Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md).
@@ -119,7 +149,7 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### DEC-04: Field completeness gate
 
-**Spec scenarios:** *Missing total*; *No merchant*; *Line item without a line total*.
+**Spec scenarios:** *Missing total*; *Currency not printed*; *No merchant*; *Line item without a line total*.
 
 **Class:** F. **Claim:** A real calendar date, an ISO 4217 currency code, a total of zero or more, and at least one line item, each with a non-empty name and a line total, are necessary; quantity, unit price and merchant are not.
 
@@ -133,9 +163,9 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 **Class:** F. **Claim:** The gate rejects dates later than upload date plus one day, but not old receipts.
 
-**Validation method and placement:** Domain tests fix upload time and use a receipt two years old, the upload date, exactly the following day, two days later and one week later.
+**Validation method and placement:** Domain tests fix upload time and use a receipt two years old, the upload date, exactly the following day, two days later and one week later. Convert the upload timestamp to `Asia/Jakarta` before deriving the upload calendar date; do not use the test machine's local time zone.
 
-**Pass criterion:** Old, same-day and next-day dates pass; dates beyond the next day fail. Tests use the agreed date/time-zone convention rather than the machine's current clock; that convention remains to be specified.
+**Pass criterion:** Old, same-day and next-day dates pass; dates beyond the next day fail. A missing date fails completeness and is never inferred. Tests use `Asia/Jakarta` and a fixed upload timestamp.
 
 ### DEC-06: User amount threshold gate
 
@@ -177,13 +207,27 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 **Pass criterion:** Reports show 92%, 85% and 90% respectively; eligibility requires both thresholds, including equality. Too-small samples are ineligible; an empty sample reports no measured share rather than a fabricated percentage. Eligibility with configuration disabled still routes retries to review. Explicitly enabling promotion permits retried receipts only if their gates also pass.
 
+### DEC-10: Auto-post quality and coverage targets
+
+**Spec scenarios:** *Perfect precision on one CORD split is inconclusive*; *Precision is below target*; *Precision lacks complete verification*; *Auto-post rate includes extraction failures*.
+
+**Class:** Q, T. **Claim:** Auto-post precision is at least 98%, and auto-post rate is at least 60%, on a representative cohort with independent ground truth for every posted field.
+
+**Validation method and placement:** For precision, divide correct auto-posts by all auto-posts in the cohort. An auto-post is correct only if every posted extraction field matches its independent label. If any posted field lacks an independent label, report label coverage and do not use a partial estimate for acceptance. If there are no auto-posts, precision is undefined.
+
+For rate, divide auto-posts by all accepted uploads, including receipts sent to review after extraction failure. Report the numerator, denominator and two-sided 95% Wilson score interval for each metric when it is measurable.
+
+**Decision rule:** For each metric, report `pass` if its lower bound meets its target. Report `fail` if its upper bound is below the target. Report `inconclusive` otherwise or if the metric lacks sufficient labels or has no denominator.
+
+**Sample-size limit:** At 100/100 correct auto-posts, the lower bound is 96.30%, so the precision result is `inconclusive`. Neither 100-receipt CORD split can establish a precision pass. Report the splits separately rather than pooling dev and test. A precision pass needs at least **189 independently verified auto-posts** if every one is correct. This is a minimum count of auto-posts, not uploads. Use a larger representative cohort with independent labels if a pass verdict is required.
+
 ## 3. Review queue
 
 Source: [review-queue/spec.md](../openspec/changes/m1-receipt-ledger-requirements/specs/review-queue/spec.md).
 
 ### REV-01: Queue receipts that need review
 
-**Spec scenarios:** *Receipt enters the queue*.
+**Spec scenarios:** *Receipt enters the queue*; *Extraction failed*.
 
 **Class:** F, T. **Claim:** Every receipt routed to review remains available until resolution, with the evidence needed to review it.
 
@@ -201,15 +245,15 @@ Source: [review-queue/spec.md](../openspec/changes/m1-receipt-ledger-requirement
 
 **Pass criterion:** Unchanged approval posts extracted values and records `approved_unchanged`. Edited approval posts approved values and records `approved_edited` with every changed field's original/new values. Rejection records `rejected` and creates no posting. Resolved receipts leave the unresolved queue.
 
-### REV-03: Edited values must satisfy the arithmetic gate
+### REV-03: Approval despite an arithmetic failure requires acknowledgement
 
-**Spec scenarios:** *Edit leaves receipt inconsistent*.
+**Spec scenarios:** *Approve unchanged despite arithmetic failure*; *Edit leaves receipt inconsistent*; *Edited values close*.
 
-**Class:** F, T. **Claim:** Human approval cannot post arithmetically inconsistent edited values.
+**Class:** F, T. **Claim:** Human approval can post arithmetically inconsistent values only after the reviewer acknowledges the violated constraint, and such postings are marked `arithmetic_override`.
 
-**Validation method and placement:** API integration tests and GUI checks edit a total inconsistently and attempt approval, including a direct API request. Repeat for line multiplication and subtotal inconsistencies, then correct the violated constraint.
+**Validation method and placement:** API integration tests and GUI checks attempt approval of an unchanged receipt and of an edited receipt whose values fail each equation (line multiplication, subtotal, total), with and without the acknowledgement, including a direct API request without it. Add a control where the reviewer adds the missing discount so the values close.
 
-**Pass criterion:** Inconsistent approval is blocked in the backend, produces no posting and shows the violated constraint to the reviewer. After valid correction, approval can proceed.
+**Pass criterion:** Without the acknowledgement, approval is blocked in the backend, produces no posting and shows the violated constraint. With it, the receipt is posted and marked `arithmetic_override`. Values that close are posted without the mark and without an acknowledgement step. Auto-posted entries never carry the mark.
 
 ### REV-04: Show retry results as suggestions
 
@@ -264,6 +308,26 @@ Source: [expense-ledger/spec.md](../openspec/changes/m1-receipt-ledger-requireme
 **Validation method and placement:** Integration/property tests build histories containing multiple postings, reversals and corrections. Rebuild projections from the full event stream and independently sum event contributions, checking all supported totals and balances.
 
 **Pass criterion:** Rebuilt, independently calculated and currently reported values agree exactly as decimals. Original and replacement postings are not double-counted after reversal.
+
+### LED-05: Category confirmation event
+
+**Spec scenarios:** *Confirm a different category after auto-post*.
+
+**Class:** F, T. **Claim:** Confirming the category of a posted receipt appends an event, leaves the posting unchanged, and changes reports by category.
+
+**Validation method and placement:** Ledger integration tests auto-post a receipt with Groceries from the LLM, confirm Food & Dining, then confirm a second time. Rebuild the category report from the events.
+
+**Pass criterion:** The posting is unchanged and not reversed. Each confirmation adds one `category_confirmed` event. The report counts the total under the latest confirmed category, and the rebuilt report equals the reported one.
+
+### LED-06: Ledger query and export
+
+**Spec scenarios:** *Monthly export after a correction*; *Empty month*.
+
+**Class:** F. **Claim:** The monthly list and CSV export contain exactly the active postings of the month, with totals that equal the event-derived totals.
+
+**Validation method and placement:** Integration tests seed January postings of 88000 and 85000, reverse 85000 and post 58000, add a February posting, and query an empty month. Parse the CSV and compare it with the list and the event-derived totals.
+
+**Pass criterion:** January shows 88000 and 58000 with total 146000 in both the list and the CSV. The February posting and the reversed posting are absent. The empty month shows an empty list, a header-only CSV and total 0.
 
 ## 5. Expense categorization
 
@@ -345,8 +409,9 @@ Arithmetic closure is a runtime contract, **not proof that extracted numbers are
 ### Data and experimental controls
 
 - Use the fixed CORD v2 800/100/100 split and record snapshot/checksum and receipt IDs. Develop prompts and calibrate thresholds on development data; keep the test set sealed until W6 and score it once with frozen settings.
-- Publish a field-to-annotation mapping and deterministic normalization rules before scoring. Merchant and receipt identifiers are excluded according to ADR-0001/0002. Missing annotations are not evidence that a printed field is absent: mark unsupported fields unscorable and disclose coverage, or independently label them.
-- Use human-verified fixtures for dates, currency, missing components and other fields not reliably covered by CORD annotations. An all-fields posting-correctness claim requires ground truth for every posted extraction field; do not relabel a total-only score as auto-post precision.
+- Publish a field-to-annotation mapping and deterministic normalization rules before scoring. Merchant and receipt identifiers are excluded according to ADR-0001/0002. Missing annotations are not evidence that a printed field is absent: mark unsupported fields unscorable and disclose coverage.
+- CORD has no dedicated date or currency labels. Do not report CORD accuracy for these fields. Independently label a separate image-verified sample, recording each field's printed value or `not_present`; the system does not infer a missing date or currency.
+- An all-fields posting-correctness claim requires ground truth for every posted extraction field. A receipt with any unknown posted field is not evidence of correctness; report fully verified sample size and coverage separately.
 - Compare no retry with the configured arithmetic-guided retry on the same receipts. Reuse each receipt's first extraction across the paired comparison so the measured change isolates the retry loop.
 - In the M2 harness, extend this comparison to blind retries and hint-only retries (the retry-strategy comparison deferred to M2 in the [proposal's scope decisions](../openspec/changes/m1-receipt-ledger-requirements/proposal.md#scope-decisions)). Keep the model/provider version, initial prompt, settings, maximum retry count and evaluation inputs fixed. Freeze/reset the item category map across runs if categorization is included.
 - Record configuration, prompt versions, initial/final extractions, schema failures, violated constraints, each attempt's tokens/cost/latency, baseline output, gate results and final route. Report retry promotion disabled for the initial policy; any enabled-policy experiment must be separately labelled.
@@ -363,10 +428,10 @@ The existing draft values below come from [design.md, decision 9](../openspec/ch
 | Tree-edit-distance accuracy | Apply a documented, versioned CORD/Donut-compatible scorer to supported structured fields. | Secondary course metric; report scorer and field coverage, with no invented acceptance target. |
 | Correct repair share | Retried receipts that initially failed arithmetic and finish with independently verified correct extraction / retried receipts with complete verification labels. | Report count, denominator and change in exact-match quality, not just closure success. |
 | False repair share | Retried receipts that initially failed arithmetic, finish arithmetically closed, but remain wrong against complete labels / retried receipts with complete verification labels. | Report separately, including the conditional share among closed retry results; acceptable maximum is not yet set. |
-| Retry cost | Sum tokens and monetary cost across attempts per receipt; subtract first-attempt usage for incremental cost. Also report extra tokens per additional correct total, when the number of additional correct totals is positive. | Draft maximum is 2 retries beyond the initial attempt. Draft cost limit: average model cost of at most $0.01 per receipt, including retries and the LLM category fallback. No added correct totals means no measured cost-effectiveness benefit. |
-| Latency | End-to-end upload-to-route time and model-attempt latency; report median and p95 plus retry-related increase. | Draft target: p95 upload-to-route time of at most 30 seconds. |
-| Auto-post precision | Auto-posted receipts whose posted extraction fields all match independent ground truth / auto-posted receipts. Category accuracy is separate because category confirmation does not block posting. | Draft target: at least 98%. Verify every auto-posted receipt or explicitly report limited label coverage and a restricted metric; unknown correctness is not a success. Zero auto-posts means undefined precision, not 100%. |
-| Auto-post rate | Auto-posted receipts / all accepted receipts in the evaluation cohort, including receipts routed to review because extraction failed. | Draft target: at least 60%; report with precision to expose the safety/coverage trade-off. |
+| Model/API and retry cost | Sum provider charges per accepted receipt across extraction, arithmetic retries and category fallback, including failed calls; report the mean and its 95% confidence interval. Also report tokens and incremental retry cost, including extra tokens per additional correct total when there is one. | Draft mean ceiling: **USD 0.01 per accepted receipt**, excluding fixed infrastructure; apply the extraction spec's confidence-interval verdict. ADR-0006 estimates up to USD 0.009 for three low-cost extraction calls (the initial call plus up to 2 retries). No additional correct totals means no measured cost-effectiveness benefit. |
+| Processing latency | Measure from accepted upload through terminal processing decision (`auto_posted` or `in_review`); report median, p95, model-attempt latency and retry-related increase. Exclude human review time. | Draft p95 ceiling: **30 seconds**; apply the extraction spec's confidence-interval verdict. Validate on the selected model and fixed dev environment before the M2 contract is frozen. |
+| Auto-post precision | Auto-posted receipts whose posted extraction fields all match independent ground truth / all auto-posts. Score category accuracy separately. | Draft target: **at least 98%**. Report counts and the 95% Wilson interval; pass only if its lower bound meets the target, fail only if its upper bound is below it, otherwise inconclusive. Missing labels for any posted field are inconclusive; zero auto-posts means undefined precision. Follow [DEC-10](#dec-10-auto-post-quality-and-coverage-targets). |
+| Auto-post rate | Auto-posts / all accepted receipts in the evaluation cohort, including receipts routed to review because extraction failed. | Draft target: **at least 60%**. Report counts and the 95% Wilson interval; apply the [DEC-10](#dec-10-auto-post-quality-and-coverage-targets) decision rule and report the result beside precision. |
 | Retry acceptance | Reviewed retried receipts approved unchanged / all resolved retried reviews, including edited approvals and rejections. | Draft promotion eligibility: at least 90% over at least 100 reviewed retries. Eligibility is not an automatic configuration switch and is not the 98% precision target. |
 | OCR baseline comparison | Run Tesseract + regex on the same images; compare total exact match and date accuracy only where both have ground truth, including not-found outcomes. | AI should beat the baseline on the shared metric, or the team must document why it should still ship. Do not compare full VLM field F1 against a total/date-only baseline. |
 
@@ -376,7 +441,7 @@ Report raw counts and 95% confidence intervals for proportion metrics, and paire
 
 ## 7. Supporting project constraints
 
-These are verification obligations from the course and current design, not additional OpenSpec requirements included in the count of 29.
+These are verification obligations from the course and current design, not additional OpenSpec requirements included in the count of 35.
 
 | Claim and class | Validation method / placement | Pass criterion or required evidence |
 |---|---|---|
@@ -385,6 +450,9 @@ These are verification obligations from the course and current design, not addit
 | Compose starts the system with API, worker, persistence and GUI (A). | Deployment smoke test and OpenAPI contract check, followed by upload-to-review/posting workflow. | Separate units become ready, API matches its contract, and an uploaded receipt completes the pipeline. |
 | Model calls are traceable (A, T). | Capture telemetry during initial extraction, retries and category fallback; reconcile with recorded usage. | Every model call has model ID, tokens, cost, latency and retry index where applicable, linked to its receipt. |
 | Category and auto-post/review quality have independent labels (Q). | Two team members independently label at least 100 items using a written rubric; report Cohen's kappa before adjudication. If an LLM judge is used, calibrate it against those labels. | Preserve independent labels, agreement, adjudicated labels and judge calibration results; correctness is not defined by the model's own answer. |
+| Date, currency and other CORD-unlabelled fields follow F3 (F, Q). | Inspect each image in an independent label sample; record printed values or `not_present`; score only label-supported CORD fields and report field coverage. | No inferred date/currency is accepted. Missing CORD annotations are unscorable, not absent. Every field in an auto-post precision claim has independent ground truth. |
+| Cost, latency and auto-post targets are measurable (Q). | Evaluation harness records all provider charges and timestamps from accepted upload through terminal decision, plus independent auto-post labels. | Check mean model cost ≤ USD 0.01 per accepted receipt, p95 processing latency ≤30 seconds, auto-post precision ≥98% and auto-post rate ≥60%; report 95% CIs and fail/inconclusive/pass distinctly. Freeze the targets in the M2 contract before the first full `dev` run. |
+| F14 lifecycle and failure handling is covered (F, T). | Exercise each status transition and the model-timeout and worker-crash limits from EXT-07/EXT-08; verify that retries do not duplicate postings. Exercise monthly list and CSV, including a reversed posting, under LED-06. | Every state and failure route matches the receipt-extraction and ledger specs; the list, CSV and event-derived totals agree. |
 | Evaluation guards against regressions (Q). | Run deterministic checks and a fixed small evaluation slice in CI; run the full suite on demand. | Publish counts, uncertainty and the agreed statistical acceptance rule. A single stochastic success is not a regression guarantee; the numeric rule remains open below. |
 
 Scope exclusions remain exclusions: no verification claim is made for duplicate detection, merchant extraction, currency conversion or multi-user authentication. CLI/MCP conformance is deferred to M3. Injection detection/hardening is deferred to M4, but EXT-04 and a separately scored red-team set still apply.
@@ -395,9 +463,8 @@ These gaps must be resolved explicitly rather than hidden behind invented passin
 
 | Open definition | Effect on verification |
 |---|---|
-| Acceptable false-repair rate and minimum retry benefit. | Draft quality, cost and latency thresholds are set in design decision 9; these two retry-specific limits are still open. Agree them, and freeze all thresholds in M2 before implementation is finished and before test-set evaluation. |
+| Adequacy of the draft extraction-quality targets (90% total exact match and 85% field-level F1), acceptable false-repair rate and minimum retry benefit. | Treat the extraction-quality figures as draft targets and confirm any additional thresholds from the baseline and human agreement. The current specs separately define the cost, latency and auto-post target verdicts; freeze all targets before the full `dev` run and test-set evaluation. |
 | Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | Freeze the scoring contract before evaluation. Add independent labels where needed; never claim all-fields precision from partial CORD labels. |
-| Upload-date time zone and calendar-date interpretation. | Finalize before date-boundary tests; do not let local machine time define acceptance. |
 | Statistical CI regression rule and allowed degradation. | Define the sample, confidence method and acceptance rule before enabling a quality gate; report uncertainty alongside the draft 98%/60% targets. |
 | Failure criteria for item-map categorization from ADR-0003. | Report category accuracy and source shares, but do not claim a table-to-LLM switch criterion has been agreed. |
 

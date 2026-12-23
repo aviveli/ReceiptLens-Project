@@ -14,7 +14,7 @@ The system SHALL assign each receipt exactly one category from a fixed, versione
 - **THEN** that value is discarded and is not stored as the receipt's category
 
 ### Requirement: Item table first
-The system SHALL normalize each line-item name and look it up in the item table. If at least one item matches, the receipt's category SHALL be the matched category with the largest total spend among matched items, and its source SHALL be `item_table`. The LLM SHALL NOT be called.
+The system SHALL normalize each line-item name and look it up in the item table. If at least one item matches, the receipt's category SHALL be the matched category with the largest total spend among matched items; ties SHALL use the earlier category in the fixed category-list order. Its source SHALL be `item_table`. The LLM SHALL NOT be called.
 
 #### Scenario: Spend decides
 - **WHEN** a receipt has "latte" (Food & Dining, 30000) and "phone charger" (Shopping, 90000), both in the table
@@ -44,7 +44,7 @@ The category SHALL NOT be one of the auto-post gates. A receipt whose category c
 - **THEN** it is auto-posted and flagged for category confirmation
 
 ### Requirement: Learn from human confirmation
-When a human confirms or corrects a receipt's category, the system SHALL add that receipt's normalized line-item names that had no match in the item table to the table under the confirmed category. Names already in the table SHALL NOT be changed.
+When a human confirms or corrects a receipt's category, the system SHALL add its normalized line-item names that have no match in the item table under the confirmed category. Names already in the table SHALL NOT be changed; a name mapped to a different category SHALL be reported as a conflict. For a posted receipt, the confirmation SHALL also be recorded in the ledger (see expense-ledger, "Category confirmation event").
 
 #### Scenario: Table grows
 - **WHEN** a human confirms "Groceries" for a receipt with the unmatched item "beras 5kg"
@@ -58,7 +58,7 @@ When a human confirms or corrects a receipt's category, the system SHALL add tha
 
 #### Scenario: Existing mapping kept
 - **WHEN** "water" already maps to Groceries and a human confirms Food & Dining for a receipt containing "water"
-- **THEN** the mapping for "water" is not changed
+- **THEN** the mapping for "water" is not changed and the conflict is reported
 
 ### Requirement: Measure LLM usage
 The system SHALL report the share of receipts categorized by each source (`item_table`, `llm`, `none`) over a chosen period.

@@ -1,5 +1,9 @@
 # Team Journal: ReceiptLens
 
+## M2 work-record completeness
+
+For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
+
 ### 2026-12-08 — Verifiability review and M1 requirement fixes
 
 | Field   | Value                  |
