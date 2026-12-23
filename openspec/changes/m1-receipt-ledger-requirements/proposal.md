@@ -13,6 +13,7 @@ People who track their spending, personal or work, keep paper receipts but rarel
 - **Review queue:** a human approves, corrects or rejects every receipt that is not auto-posted. A result that passes only after a retry is never auto-posted at first. It becomes eligible for auto-post only once reviewers accept at least 90% of such results unchanged.
 - **Categorization:** a deterministic item-name table comes first. An LLM is used only when no item matches, and it must choose from a fixed list of categories. The table learns from human confirmations.
 - **Ledger:** event-sourced postings that can be reversed and audited. Each posting records how it was decided and where its category came from.
+- **Dataset:** CORD v2 is the dataset for developing and evaluating extraction. The category list does not depend on any dataset. Richer categorization data is a future extension.
 
 ### Scope decisions
 
@@ -28,7 +29,10 @@ People who track their spending, personal or work, keep paper receipts but rarel
   - Detecting prompt injection printed on receipts (M4)
   - Comparing retry strategies (M2 eval harness)
   - The CLI and MCP agent interfaces (M3)
-- **Dataset:** CORD v2 is the dataset for developing and evaluating extraction. The category list does not depend on any dataset. Richer categorization data is a future extension.
+
+### User stories
+
+The uploader, reviewer and auditor stories and their acceptance-criteria links to these capability requirements are in [docs/user-stories.md](../../../docs/user-stories.md).
 
 ### Where AI is used and where it is not
 
@@ -63,5 +67,5 @@ People who track their spending, personal or work, keep paper receipts but rarel
   - a VLM provider and an LLM provider, each behind a configuration switch
   - Tesseract OCR
   - a Next.js review UI
-- **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](../../../docs/adr/0002-merchant-not-used.md), [ADR-0003](../../../docs/adr/0003-categorization-item-table-with-llm-fallback.md) and [ADR-0004](../../../docs/adr/0004-second-reader-as-auto-post-signal.md). This work also feeds `docs/glossary.md` and `docs/verifiability.md`.
+- **Docs:** [ADR-0001](../../../docs/adr/0001-exclude-duplicate-detection-from-auto-post.md), [ADR-0002](../../../docs/adr/0002-merchant-not-used.md), [ADR-0003](../../../docs/adr/0003-categorization-item-table-with-llm-fallback.md) and [ADR-0004](../../../docs/adr/0004-second-reader-as-auto-post-signal.md). This work also feeds `docs/glossary.md`, `docs/verifiability.md` and [`docs/domain-model.md`](../../../docs/domain-model.md).
 - **Data:** a snapshot of CORD v2 with its fixed 800/100/100 split.

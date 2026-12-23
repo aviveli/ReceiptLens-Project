@@ -1,0 +1,197 @@
+{
+  "dataset_revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+  "dataset_sha256": "0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15",
+  "upstream_split": "validation",
+  "dev_receipts": 100,
+  "receipts_with_label": {
+    "menu.cnt": 94,
+    "menu.discountprice": 4,
+    "menu.nm": 100,
+    "menu.num": 2,
+    "menu.price": 99,
+    "menu.sub.cnt": 8,
+    "menu.sub.nm": 17,
+    "menu.sub.price": 9,
+    "menu.unitprice": 31,
+    "menu.vatyn": 1,
+    "sub_total.discount_price": 6,
+    "sub_total.etc": 1,
+    "sub_total.service_price": 13,
+    "sub_total.subtotal_price": 67,
+    "sub_total.tax_price": 47,
+    "total.cashprice": 64,
+    "total.changeprice": 64,
+    "total.creditcardprice": 14,
+    "total.emoneyprice": 4,
+    "total.menuqty_cnt": 26,
+    "total.menutype_cnt": 3,
+    "total.total_etc": 4,
+    "total.total_price": 98
+  },
+  "baseline": {
+    "model": "naver-clova-ix/donut-base-finetuned-cord-v2",
+    "model_revision": "8003d433113256b4ce3a0f5bf604b29ff78a7451",
+    "model_sha256": "31b78e3d3891072de8e2bf3553b71782242a1f3b589b914ec2b03feff7b14c54",
+    "prompt": "<s_cord-v2>",
+    "device": "cpu",
+    "dtype": "float32",
+    "python": "3.12.15",
+    "packages": {
+      "torch": "2.9.1+cpu",
+      "torchvision": "0.24.1",
+      "transformers": "4.57.3",
+      "sentencepiece": "0.2.1",
+      "huggingface-hub": "0.36.2",
+      "pyarrow": "22.0.0",
+      "pillow": "12.0.0",
+      "zss": "1.2.0"
+    },
+    "tree_accuracy": 0.9060775585336922,
+    "tp": 203,
+    "fp": 29,
+    "fn": 33,
+    "micro_f1": 0.8675213675213675,
+    "rows": [
+      {
+        "row": 0,
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 5,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1,
+        "tree_accuracy": 0.8936170212765957
+      },
+      {
+        "row": 10,
+        "tp": 8,
+        "fp": 1,
+        "fn": 1,
+        "tree_accuracy": 0.9692307692307692
+      },
+      {
+        "row": 15,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 20,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 25,
+        "tp": 19,
+        "fp": 8,
+        "fn": 8,
+        "tree_accuracy": 0.8634361233480177
+      },
+      {
+        "row": 30,
+        "tp": 7,
+        "fp": 2,
+        "fn": 2,
+        "tree_accuracy": 0.9746835443037974
+      },
+      {
+        "row": 35,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 40,
+        "tp": 6,
+        "fp": 5,
+        "fn": 8,
+        "tree_accuracy": 0.5407407407407407
+      },
+      {
+        "row": 45,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 50,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 55,
+        "tp": 8,
+        "fp": 2,
+        "fn": 1,
+        "tree_accuracy": 0.7027027027027026
+      },
+      {
+        "row": 60,
+        "tp": 2,
+        "fp": 3,
+        "fn": 3,
+        "tree_accuracy": 0.9433962264150944
+      },
+      {
+        "row": 65,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 70,
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 75,
+        "tp": 18,
+        "fp": 0,
+        "fn": 3,
+        "tree_accuracy": 0.851063829787234
+      },
+      {
+        "row": 80,
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "tree_accuracy": 0.9487179487179487
+      },
+      {
+        "row": 85,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      },
+      {
+        "row": 90,
+        "tp": 3,
+        "fp": 6,
+        "fn": 4,
+        "tree_accuracy": 0.4339622641509434
+      },
+      {
+        "row": 95,
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tree_accuracy": 1.0
+      }
+    ]
+  }
+}

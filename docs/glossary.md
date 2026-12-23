@@ -54,13 +54,13 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Category Confirmation
 
-**Definition:** A human accepts or corrects a receipt's expense category, allowing its normalized line-item names to be added to the item category map unless they conflict with existing mappings. Receipts categorized by the LLM or left uncategorized are flagged for this action without blocking amount posting.
+**Definition:** A human accepts or corrects a receipt's expense category, allowing its normalized line-item names to be added to the item category map unless they conflict with existing mappings. Receipts categorized by the LLM or left uncategorized are flagged for this action without blocking amount posting. For a posted receipt, the confirmation is appended to the ledger as a `category_confirmed` event, and reports by category use the confirmed category.
 
 **Not to be confused with:** Receipt approval in the Review Queue -- category confirmation does not authorize posting of the receipt's amounts and may occur after auto-posting.
 
 **Avoid:** receipt approval (for category confirmation), category auto-approval
 
-**Code name:** TBD
+**Code name:** `ledger_events` with event type `category_confirmed` (for a posted receipt); confirmation operation TBD
 
 **Example:** An auto-posted receipt has category Groceries from the LLM. A human confirms Groceries, and its previously unmapped item name is added to the map without posting the expense again.
 
@@ -118,13 +118,13 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Expense Ledger
 
-**Definition:** The append-only history of expense postings and reversals. Reported totals and balances derive from those events and can be rebuilt from the full history.
+**Definition:** The append-only history of expense postings, reversals and category confirmations. Reported totals, balances and reports by category derive from those events and can be rebuilt from the full history.
 
 **Not to be confused with:** Review Queue -- a receipt awaiting approval is not yet a posted expense.
 
 **Avoid:** receipt collection, mutable expense table
 
-**Code name:** `ledger_events` (event table)
+**Code name:** `ledger_events` (event table; event types `posted`, `reversed`, `category_confirmed`)
 
 **Example:** Rebuilding balances from all posting and reversal events produces the same balances currently reported.
 
@@ -134,7 +134,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Extraction
 
-**Definition:** Converting a receipt image into structured fields using the VLM and validating its response against the extraction schema before downstream use. Fields not printed on the receipt remain absent rather than being guessed.
+**Definition:** Converting a receipt image into structured fields using the VLM and validating its response against the extraction schema before downstream use. Fields not printed on the receipt remain absent rather than being guessed; date and currency are never inferred.
 
 **Not to be confused with:** Arithmetic Closure -- schema-valid output does not prove that its amounts add up.
 
@@ -146,7 +146,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Related:** [[Receipt]], [[Line Item]], [[Arithmetic Retry]], [[Second Reader]]
 
-**Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Structured extraction output" and "Validate extraction output at the model boundary"; [Design](../openspec/changes/m1-receipt-ledger-requirements/design.md), decision 2.
+**Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Structured extraction output" and "Validate extraction output at the model boundary"; [Domain model](domain-model.md#decisions-on-the-open-questions), D1.
 
 ### Gate
 
@@ -204,7 +204,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Avoid:** product record, expense entry
 
-**Code name:** `LineItem` (course domain-model name; implementation schema TBD)
+**Code name:** `LineItem` ([domain model](domain-model.md#lineitem-value-object-part-of-an-extraction) name; implementation schema TBD)
 
 **Example:** Two items at 15000 IDR each have quantity 2, unit price 15000 and line total 30000.
 
@@ -220,7 +220,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Avoid:** invoice, ledger entry (for an unposted receipt)
 
-**Code name:** `Receipt` (course domain-model name; implementation schema TBD)
+**Code name:** `Receipt` ([domain model](domain-model.md#receipt-aggregate-root) name; implementation schema TBD)
 
 **Example:** Uploading a JPEG creates a receipt identifier with status `pending`, before any extracted values or ledger posting exist.
 

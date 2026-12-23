@@ -47,12 +47,16 @@ The completeness gate SHALL pass only if the extraction has a date, a currency, 
 - **WHEN** an extraction has a date and line items but no total
 - **THEN** the completeness gate fails
 
+#### Scenario: Currency not printed
+- **WHEN** an extraction has a date, a total and line items, but the currency is absent because the receipt does not print it
+- **THEN** the completeness gate fails with the reason `incomplete`
+
 #### Scenario: No merchant
 - **WHEN** an extraction has a date, a currency, a total and line items but no merchant
 - **THEN** the completeness gate passes
 
 ### Requirement: No future date gate
-The date gate SHALL fail only if the receipt's date is later than the upload date plus one day. A receipt of any age SHALL pass.
+The date gate SHALL fail only if the printed receipt date is later than the upload date plus one calendar day in the configured evaluation time zone (`Asia/Jakarta` for the M1 CORD evaluation). A receipt of any age SHALL pass. The system SHALL NOT infer a missing receipt date; a missing date fails the field completeness gate.
 
 #### Scenario: Old receipt
 - **WHEN** a receipt dated two years ago is uploaded today
@@ -115,3 +119,28 @@ The system SHALL report how many retried results were reviewed and what share re
 - **WHEN** 200 retried results have been reviewed and 170 (85%) were approved unchanged
 - **THEN** the report shows promotion is not eligible
 - **AND** retried results continue to go to review
+
+### Requirement: Auto-post quality and coverage targets
+The evaluation SHALL report auto-post precision and rate with counts and 95% Wilson score intervals. The M1 draft targets are **at least 98% precision** and **at least 60% rate**. For each metric, the evaluation SHALL report `pass` if the lower bound meets the target. It SHALL report `fail` if the upper bound is below the target and `inconclusive` otherwise. M2 SHALL freeze the targets before the first full `dev` run.
+
+#### Scenario: Perfect precision on one CORD split is inconclusive
+- **WHEN** all 100 receipts in one CORD split are auto-posted
+- **AND** every posted extraction field matches its independent label
+- **THEN** the evaluation reports precision of 100/100 and a 95% Wilson lower bound of 96.30%
+- **AND** the precision verdict is `inconclusive`
+
+#### Scenario: Precision is below target
+- **WHEN** all posted extraction fields match independent labels on 90 of 100 auto-posts
+- **AND** at least one posted extraction field differs from its label on each of the other 10
+- **THEN** the evaluation reports precision of 90/100
+- **AND** the precision verdict is `fail` because the 95% Wilson upper bound is below 98%
+
+#### Scenario: Precision lacks complete verification
+- **WHEN** no receipts are auto-posted or an auto-posted receipt lacks independent labels for any posted extraction field
+- **THEN** the evaluation reports label coverage and an `inconclusive` precision verdict
+- **AND** precision is undefined if there are no auto-posts
+
+#### Scenario: Auto-post rate includes extraction failures
+- **WHEN** 75 of 100 accepted uploads auto-post and the rest go to review, including some extraction failures
+- **THEN** the evaluation reports an auto-post rate of 75/100
+- **AND** the rate verdict is `pass` because the 95% Wilson lower bound exceeds 60%

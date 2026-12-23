@@ -7,6 +7,9 @@ Rules:
 - Be concrete: link the issues, PRs, commits and spec changes you touched.
 - "Achieved" reports what actually happened, not what was planned. If something was planned and not done, say so and say why.
 - Every "Next" item has an owner and a target date. The next session starts by reviewing these items.
+- Record each participant's active work time in minutes, including solo work. For a group session, record each member separately if their start/end times differ.
+- Export every member's AI-assistant sessions verbatim. Link each export from the journal entry; write `none` when that member used no AI assistant. Do not replace an export with a summary.
+- Name exports `history/YYYY-MM-DD-<member>.md`; add a sequence suffix if one member has multiple exports on the same day.
 
 ---
 
@@ -23,6 +26,8 @@ Copy this block for each new session.
 | Start      | HH:MM                                  |
 | End        | HH:MM                                  |
 | Members    | Name1, Name2, Name3 (absent: Name4)    |
+| Member time (minutes) | Name1: __; Name2: __; Name3: __ |
+| AI session exports | Name1: `history/YYYY-MM-DD-name1.md`; Name2: `none` |
 | Type       | meeting / pairing / review / demo prep |
 
 #### Planned

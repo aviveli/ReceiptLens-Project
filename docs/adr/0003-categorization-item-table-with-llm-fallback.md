@@ -18,13 +18,13 @@ Options considered:
 
 We use **option 2**:
 
-1. Normalize each line item's name (lowercase, strip punctuation and quantities).
-2. Look up each normalized name in the item table.
-3. The receipt's category is the category with the **largest share of spend** among the matched items.
-4. If no item matches, call the LLM with the item names only, never the image. The LLM must return one category from the fixed list, validated against a schema. An invalid answer gives `UNCATEGORIZED`, and the receipt goes to review.
-5. When a human confirms or corrects a category, the item names on that receipt are added to the table.
+1. Normalize each line item's name: lowercase it, strip punctuation, size and quantity markers (such as `(L)` and `2x`), and collapse whitespace.
+2. Look up each normalized name in the item category map.
+3. If at least one item matches, choose the category with the **largest summed spend among matched items**; break ties by the fixed category-list order. Do not call the LLM in this case.
+4. If no item matches, call the LLM with the item names and fixed category list only, never the image. Validate the response against the category schema. An invalid response or failed call gives `UNCATEGORIZED` with source `none`; it flags the category for confirmation but does not block amount posting.
+5. When a human confirms or corrects a category, add normalized names only when they are not already mapped. Leave conflicting mappings unchanged and report the conflict.
 
-Every posting records `category_source` as `item_table`, `llm` or `none`.
+Every assignment and posting records `category_source` as `item_table`, `llm` or `none`. The behavior matches the [expense-categorization spec](../../openspec/changes/m1-receipt-ledger-requirements/specs/expense-categorization/spec.md).
 
 ## Consequences
 
