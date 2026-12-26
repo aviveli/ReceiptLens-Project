@@ -42,7 +42,7 @@ The dataset is CORD v2, split 800/100/100. Its receipt IDs and merchant names ar
                                            v                     v
                                       ledger events <---- human approve/edit
                                            |
-                                       categorizer (item table -> LLM fallback)
+                                       categorizer (Item Category Map -> LLM fallback)
 ```
 
 - **Why:** this follows the course's P1 architecture. The queue makes uploads non-blocking and lets retries run without holding an HTTP request open.
@@ -51,6 +51,8 @@ The dataset is CORD v2, split 800/100/100. Its receipt IDs and merchant names ar
 ### 2. Ports and adapters around models
 
 The domain core defines interfaces: `ReceiptExtractor`, `CategoryClassifier` and `BaselineReader`. Adapters implement them, for example a VLM adapter, an LLM adapter and a Tesseract adapter, and configuration selects the adapter.
+
+The extraction adapter uses OpenAI `gpt-6-luna` through LiteLLM. See [ADR-0006](../../../docs/adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) for the selection results.
 
 - **Why:** this satisfies the rule that the core has no LLM SDK, makes switching provider a configuration change, and lets tests use fake adapters.
 - **Alternative:** calling the SDKs directly. Rejected, because it breaks the course rule and makes tests depend on a model.
@@ -117,7 +119,7 @@ These are configuration defaults. They are calibrated on the dev split in M2 and
 | Target auto-post rate | ≥ 60% | Share of receipts auto-posted |
 | Target total exact match | ≥ 90% | Draft target for final extraction on scorable totals in the CORD test split |
 | Target field-level F1 | ≥ 85% | Draft target for final extraction on the CORD test split |
-| Mean model/API cost per accepted receipt | ≤ USD 0.01 | Includes extraction, arithmetic retries and category fallback; excludes fixed infrastructure. The three-call extraction estimate is up to USD 0.009 (ADR-0006) |
+| Mean model/API cost per accepted receipt | ≤ USD 0.01 | Includes extraction, arithmetic retries and category fallback. Excludes fixed infrastructure. The selection run measured one extraction call per receipt, not the full pipeline. |
 | p95 upload-to-terminal-decision latency | ≤ 30 seconds | Initial operational target; measure from accepted upload through `auto_posted` or `in_review`, excluding human review |
 | Category list (v1) | Food & Dining, Groceries, Transport, Shopping, Health, Entertainment, Bills & Utilities, Other | Independent of the dataset |
 
@@ -129,12 +131,12 @@ Every model call is wrapped in an OpenTelemetry span carrying the model, token c
 
 - **[Retry fudging]** The re-prompted VLM may change numbers just to make the sum close. → Retry results go to review until promotion is enabled, and the reviewer sees both extractions side by side.
 - **[CORD categories are skewed]** Most CORD receipts are food. → The category list is independent of the dataset, and categorization is evaluated as a secondary metric. A richer dataset comes later.
-- **[Cold item table]** At first most receipts fall back to the LLM. → The share by source is reported, and the trend shows whether the table is learning (ADR-0003 fallback plan).
+- **[Limited initial map coverage]** At first, most receipts use the LLM fallback. The share by source shows how Item Category Map coverage changes (ADR-0003).
 - **[Weak second reader]** Tesseract often fails on CORD photos. → Not finding a value never blocks, so only real disagreements reduce the auto-post rate.
 - **[The amount gate excludes other currencies]** Receipts in a foreign currency always go to review. → Accepted for M1. Currency conversion is out of scope.
 - **[Strict tolerance]** Rounding printed on receipts could fail the exact arithmetic check. → The tolerance is configurable and calibrated on the dev split.
 
 ## Open Questions
 
-- The criteria for when the item-table approach counts as failed (ADR-0003). This doesn't change the specs. It only triggers a switch of adapter.
-- The exact VLM model. [ADR-0006](../../../docs/adr/0006-model-provider-low-cost-hosted-vlm.md) selects a low-cost hosted model through LiteLLM. A 20-receipt dev comparison selects the model before the `m2-contract` tag.
+- The criteria for switching from the Item Category Map to LLM-only categorization (ADR-0003). This changes the adapter, not the specs.
+- The model for text-only category fallback. Validate `openai/gpt-6-luna` on labeled category cases before the `m2-contract` tag.

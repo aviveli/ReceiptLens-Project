@@ -4,7 +4,7 @@
 
 - [x] 1.1 Write ADR-0004 (second reader as an auto-post signal) in `docs/adr/` and verify that it is linked from proposal.md and design.md
 - [ ] 1.2 Write an ADR for the stack (Python backend, Next.js review UI, Postgres) and verify that it follows the format of ADRs 0001–0003
-- [ ] 1.3 Create `docs/glossary.md` in the course format, with Receipt, Line item, Extraction, Gate, Auto-post, Review, Retry, Second reader, Posting, Reversal, Category source and Item table. Verify the entries are alphabetical and each has a code name
+- [ ] 1.3 Create `docs/glossary.md` in the course format, with Receipt, Line item, Extraction, Gate, Auto-post, Review, Retry, Second reader, Posting, Reversal, Category source and Item Category Map. Verify the entries are alphabetical and each has a code name
 - [ ] 1.4 Create `docs/verifiability.md` with each spec requirement's claim and validation method (unit test, eval metric or manual check). Verify that every `### Requirement` in the five specs has a row
 - [ ] 1.5 Snapshot CORD v2 with its fixed 800/100/100 split and record its checksum. Verify the split counts and that the test split is sealed (not read by any dev script)
 
@@ -30,9 +30,9 @@
 
 ## 5. Categorization
 
-- [ ] 5.1 Implement item-name normalization and the item-table lookup with spend weighting and the tie-break rule. Verify with unit tests for the "latte vs. phone charger" and "LATTE  (L)" scenarios
+- [ ] 5.1 Implement item-name normalization and the Item Category Map lookup with spend weighting and the tie-break rule. Verify with unit tests for the "latte vs. phone charger" and "LATTE  (L)" scenarios
 - [ ] 5.2 Implement the LLM fallback adapter behind `CategoryClassifier` (item names only, enum output). Verify that an invalid output gives `UNCATEGORIZED` with source `none`
-- [ ] 5.3 Implement learning from confirmations, with conflict reporting. Verify with tests for table growth and for conflicting mappings
+- [ ] 5.3 Implement learning from confirmations, with conflict reporting. Test new and conflicting mappings in the Item Category Map
 - [ ] 5.4 Implement the report of category share by source. Verify the report on a fixture of 100 receipts
 
 ## 6. Ledger

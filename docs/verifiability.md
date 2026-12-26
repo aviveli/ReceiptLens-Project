@@ -4,7 +4,7 @@
 
 This document defines how to verify every requirement in the current [OpenSpec change](../openspec/changes/m1-receipt-ledger-requirements/proposal.md) and how to measure the project's arithmetic-retry hook. It follows the [M1 instructions](../Instructions/Milestone_1.md) and the [project description](../Instructions/Project%20description.md).
 
-**Status: M1 verification plan, not completed verification.** The checks, experiments and evidence below are planned; no implementation, passing tests or measured results are claimed.
+**Status: M1 verification plan, not completed verification.** The [model selection run](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) informs the extraction model decision. It does not establish that any pipeline requirement passed.
 
 The inventory contains **35 requirements**: 9 extraction, 10 auto-post decision, 4 review, 6 ledger and 6 categorization requirements. Each entry below uses the exact OpenSpec requirement title. IDs are local traceability labels, not changes to the specs. Each entry names its spec scenarios; together the entries cover all 72 WHEN/THEN scenarios in the merged specs, along with the boundary cases identified here.
 
@@ -343,7 +343,7 @@ Source: [expense-categorization/spec.md](../openspec/changes/m1-receipt-ledger-r
 
 **Pass criterion:** A stored assignment is a single permitted value. Invalid values never become stored categories; invalid LLM output follows CAT-03. The list and its version are identifiable for reproducing assignments.
 
-### CAT-02: Item table first
+### CAT-02: Item Category Map first
 
 **Spec scenarios:** *Spend decides*; *Name variants normalize*.
 
@@ -375,7 +375,7 @@ Source: [expense-categorization/spec.md](../openspec/changes/m1-receipt-ledger-r
 
 ### CAT-05: Learn from human confirmation
 
-**Spec scenarios:** *Table grows*; *Mixed receipt*; *Existing mapping kept*.
+**Spec scenarios:** *New mapping learned*; *Mixed receipt*; *Existing mapping kept*.
 
 **Class:** F, T. **Claim:** Human confirmation or correction adds the receipt's unmatched normalized item names under the confirmed category and never changes existing mappings.
 
@@ -413,13 +413,15 @@ Arithmetic closure is a runtime contract, **not proof that extracted numbers are
 - CORD has no dedicated date or currency labels. Do not report CORD accuracy for these fields. Independently label a separate image-verified sample, recording each field's printed value or `not_present`; the system does not infer a missing date or currency.
 - An all-fields posting-correctness claim requires ground truth for every posted extraction field. A receipt with any unknown posted field is not evidence of correctness; report fully verified sample size and coverage separately.
 - Compare no retry with the configured arithmetic-guided retry on the same receipts. Reuse each receipt's first extraction across the paired comparison so the measured change isolates the retry loop.
-- In the M2 harness, extend this comparison to blind retries and hint-only retries (the retry-strategy comparison deferred to M2 in the [proposal's scope decisions](../openspec/changes/m1-receipt-ledger-requirements/proposal.md#scope-decisions)). Keep the model/provider version, initial prompt, settings, maximum retry count and evaluation inputs fixed. Freeze/reset the item category map across runs if categorization is included.
+- In the M2 harness, extend this comparison to blind retries and hint-only retries (the retry-strategy comparison deferred to M2 in the [proposal's scope decisions](../openspec/changes/m1-receipt-ledger-requirements/proposal.md#scope-decisions)). Keep the model/provider version, initial prompt, settings, maximum retry count and evaluation inputs fixed. If the run includes categorization, start each run with the same Item Category Map.
 - Record configuration, prompt versions, initial/final extractions, schema failures, violated constraints, each attempt's tokens/cost/latency, baseline output, gate results and final route. Report retry promotion disabled for the initial policy; any enabled-policy experiment must be separately labelled.
 - Evaluate adversarial receipts separately; do not mix the red-team set into ordinary extraction quality results.
 
 ### Measures and acceptance
 
 The existing draft values below come from [design.md, decision 9](../openspec/changes/m1-receipt-ledger-requirements/design.md). They are targets/settings, not observed results.
+
+On 20 CORD validation receipts, OpenAI `gpt-6-luna` matched every labeled total. One extraction call per receipt cost an estimated USD 0.000637 on average, with a p95 API latency of 9.87 seconds. The [selection run](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) did not measure retries, category fallback, or upload-to-decision latency.
 
 | Measure | Calculation / evidence | Acceptance or interpretation |
 |---|---|---|
@@ -428,7 +430,7 @@ The existing draft values below come from [design.md, decision 9](../openspec/ch
 | Tree-edit-distance accuracy | Apply a documented, versioned CORD/Donut-compatible scorer to supported structured fields. | Secondary course metric; report scorer and field coverage, with no invented acceptance target. |
 | Correct repair share | Retried receipts that initially failed arithmetic and finish with independently verified correct extraction / retried receipts with complete verification labels. | Report count, denominator and change in exact-match quality, not just closure success. |
 | False repair share | Retried receipts that initially failed arithmetic, finish arithmetically closed, but remain wrong against complete labels / retried receipts with complete verification labels. | Report separately, including the conditional share among closed retry results; acceptable maximum is not yet set. |
-| Model/API and retry cost | Sum provider charges per accepted receipt across extraction, arithmetic retries and category fallback, including failed calls; report the mean and its 95% confidence interval. Also report tokens and incremental retry cost, including extra tokens per additional correct total when there is one. | Draft mean ceiling: **USD 0.01 per accepted receipt**, excluding fixed infrastructure; apply the extraction spec's confidence-interval verdict. ADR-0006 estimates up to USD 0.009 for three low-cost extraction calls (the initial call plus up to 2 retries). No additional correct totals means no measured cost-effectiveness benefit. |
+| Model/API and retry cost | Sum provider charges per accepted receipt across extraction, arithmetic retries and category fallback, including failed calls. Report the mean and its 95% confidence interval. Record tokens and retry cost. If retries improve total accuracy, report the extra tokens per additional correct total. | Draft mean ceiling: **USD 0.01 per accepted receipt**, excluding fixed infrastructure. Apply the extraction spec's confidence-interval verdict. Do not use the one-call selection result to evaluate this ceiling. No additional correct totals means no measured cost-effectiveness benefit. |
 | Processing latency | Measure from accepted upload through terminal processing decision (`auto_posted` or `in_review`); report median, p95, model-attempt latency and retry-related increase. Exclude human review time. | Draft p95 ceiling: **30 seconds**; apply the extraction spec's confidence-interval verdict. Validate on the selected model and fixed dev environment before the M2 contract is frozen. |
 | Auto-post precision | Auto-posted receipts whose posted extraction fields all match independent ground truth / all auto-posts. Score category accuracy separately. | Draft target: **at least 98%**. Report counts and the 95% Wilson interval; pass only if its lower bound meets the target, fail only if its upper bound is below it, otherwise inconclusive. Missing labels for any posted field are inconclusive; zero auto-posts means undefined precision. Follow [DEC-10](#dec-10-auto-post-quality-and-coverage-targets). |
 | Auto-post rate | Auto-posts / all accepted receipts in the evaluation cohort, including receipts routed to review because extraction failed. | Draft target: **at least 60%**. Report counts and the 95% Wilson interval; apply the [DEC-10](#dec-10-auto-post-quality-and-coverage-targets) decision rule and report the result beside precision. |
@@ -466,6 +468,6 @@ These gaps must be resolved explicitly rather than hidden behind invented passin
 | Adequacy of the draft extraction-quality targets (90% total exact match and 85% field-level F1), acceptable false-repair rate and minimum retry benefit. | Treat the extraction-quality figures as draft targets and confirm any additional thresholds from the baseline and human agreement. The current specs separately define the cost, latency and auto-post target verdicts; freeze all targets before the full `dev` run and test-set evaluation. |
 | Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | Freeze the scoring contract before evaluation. Add independent labels where needed; never claim all-fields precision from partial CORD labels. |
 | Statistical CI regression rule and allowed degradation. | Define the sample, confidence method and acceptance rule before enabling a quality gate; report uncertainty alongside the draft 98%/60% targets. |
-| Failure criteria for item-map categorization from ADR-0003. | Report category accuracy and source shares, but do not claim a table-to-LLM switch criterion has been agreed. |
+| Failure criteria for Item Category Map categorization from ADR-0003. | Report category accuracy and source shares. The team has not agreed on a criterion for switching to LLM-only categorization. |
 
 When implementation is available, attach test identifiers, evaluation-run references, measured values and pass/fail/blocked status to the corresponding IDs above. Until then, all entries remain planned verification.

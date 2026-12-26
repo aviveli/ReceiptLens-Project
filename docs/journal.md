@@ -4,6 +4,48 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-26 — M1 corrections F4 and F13
+
+| Field      | Value |
+| ---------- | ----- |
+| Date       | 2026-12-26 |
+| Start      | 18:50 |
+| End        | 19:40 |
+| Members    | Aviv (solo session) |
+| Member time (minutes) | Aviv: 50 (from AI session timestamps); Gal: not reported; Ido: not reported |
+| AI session exports | Aviv: [`history/2026-12-26-aviv.md`](../history/2026-12-26-aviv.md); Gal: not reported; Ido: not reported |
+| Type       | solo work |
+
+#### Planned
+- Close M1 feedback F4 (model choice) and F13 (one term for the item table).
+
+#### Achieved
+- [x] Compared OpenAI `gpt-6-luna` and `gpt-6.1-terra` on the 20-receipt CORD validation slice ([run](../eval/runs/model-selection-openai-dev-2026-12-26/metrics.json)). Both matched 20 of 20 totals. Luna cost about one eighth as much, so [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) selects Luna for extraction (commit `1e10381`).
+- [x] Used "Item Category Map" in the categorization spec, glossary, design, proposal, tasks, ADR-0003, domain model and verifiability plan (commit `1e10381`). `openspec validate m1-receipt-ledger-requirements --strict` passes.
+- [x] Added 20 unlabeled [category fallback cases](../eval/category-fallback/README.md) and a runner that refuses to run until every case has an adjudicated label.
+- [ ] Category fallback check — not done: the cases have no human labels yet.
+- [ ] Snapshot rule — not confirmed: `gpt-6-luna` has no dated snapshot ID. The question for the instructor is in [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#snapshot-pinning-for-m2).
+
+#### Blockers / Decisions
+- Decision: `openai/gpt-6-luna` is the extraction model ([ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md)).
+- Decision: "Item Category Map" is the one term. The source code `item_table` does not change.
+- Blocker: M2 rule 4 requires a dated snapshot ID. Luna has none.
+- Note: the selection run had no written prediction, because this rule started after the run.
+
+#### Next
+| Task | Owner | Target date |
+| ---- | ----- | ----------- |
+| Send the snapshot question to the instructor and record the answer in ADR-0006 | Aviv | 2026-12-28 |
+| Label the 20 category cases independently (`label_a`, `label_b`) | Two members, team to assign | 2026-12-29 |
+| Settle disagreements in `adjudicated_label` and record them here | Both labelers | 2026-12-30 |
+| Write the prediction below, then run the category fallback check | Team to assign | 2026-12-30 |
+| Add every member's minutes and AI export to each new entry | Each member | Every session |
+
+**Prediction** (written before the run, <date> <time>, <member>):
+Category fallback on 20 cases: correct ≈ __. Minimum to keep Luna (`--min-correct`): __. The most common mistakes will be: __, __.
+
+**Observed** (after the run, link to eval/runs/...): not run yet.
+
 ### 2026-12-08 — Verifiability review and M1 requirement fixes
 
 | Field   | Value                  |

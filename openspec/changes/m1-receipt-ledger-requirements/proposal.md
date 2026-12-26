@@ -11,7 +11,7 @@ People who track their spending, personal or work, keep paper receipts but rarel
 - **Second reader:** a non-AI OCR baseline (Tesseract + regex) independently reads the total and date. If it disagrees with the VLM, the receipt goes to review.
 - **Auto-post decision:** deterministic gates decide whether a receipt is posted automatically or sent to review. The gates are arithmetic closure, field completeness, no future date, an amount below the user's threshold, and agreement with the second reader.
 - **Review queue:** a human approves, corrects or rejects every receipt that is not auto-posted. A result that passes only after a retry is never auto-posted at first. It becomes eligible for auto-post only once reviewers accept at least 90% of such results unchanged.
-- **Categorization:** a deterministic item-name table comes first. An LLM is used only when no item matches, and it must choose from a fixed list of categories. The table learns from human confirmations.
+- **Categorization:** the system checks the Item Category Map first. If no item matches, the LLM must choose from a fixed category list. Human confirmations add mappings.
 - **Ledger:** event-sourced postings that can be reversed and audited. Each posting records how it was decided and where its category came from.
 - **Dataset:** CORD v2 is the dataset for developing and evaluating extraction. The category list does not depend on any dataset. Richer categorization data is a future extension.
 
@@ -39,11 +39,11 @@ The uploader, reviewer and auditor stories and their acceptance-criteria links t
 | Area | AI? | Notes |
 |------|-----|-------|
 | Field extraction from the image | **Yes (VLM)** | Output validated against a schema. Bounded retries on arithmetic failure |
-| Category when the item table has no match | **Yes (LLM)** | Text only, never the image. Output restricted to the fixed category list |
+| Category when the Item Category Map has no match | **Yes (LLM)** | Text only, never the image. Output restricted to the fixed category list |
 | Second reader (total and date) | No | Tesseract + regex baseline |
 | Arithmetic, completeness, date and amount gates | No | Deterministic code |
 | Auto-post vs. review decision | No | Deterministic rule, never a confidence score from the model |
-| Item-table categorization | No | Lookup plus spend weighting |
+| Item Category Map lookup | No | Lookup plus spend weighting |
 | Ledger posting, reversal and audit | No | Event-sourced |
 | Currency and number normalization | No | Deterministic parsing |
 
@@ -53,7 +53,7 @@ The uploader, reviewer and auditor stories and their acceptance-criteria links t
 - `receipt-extraction`: accepting a receipt image, extracting validated structured fields with the VLM, the arithmetic retry loop, and the second reader.
 - `auto-post-decision`: the deterministic gates that decide between auto-post and review, the user's amount threshold, and the rule that promotes retry results to auto-post.
 - `review-queue`: how receipts that need a human are presented and resolved, and which outcomes are recorded.
-- `expense-categorization`: assigning an expense category, first from the item table and then from the LLM fallback, and learning from confirmations.
+- `expense-categorization`: assigns a category from the Item Category Map or the LLM fallback. Human confirmations add mappings.
 - `expense-ledger`: event-sourced postings, reversals, and the audit trail.
 
 ### Modified Capabilities
