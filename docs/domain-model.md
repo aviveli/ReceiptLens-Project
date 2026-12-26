@@ -146,7 +146,7 @@ These are needed to state the invariants. They are defined in the glossary and a
 | SecondReaderResult | Tesseract-plus-regex total and date, each a value or "not found" | [Second Reader](glossary.md#second-reader) |
 | Decision | The gate evaluator's output: one result (pass, fail, not applicable) per gate, and the outcome | [Gate](glossary.md#gate) |
 | CategoryAssignment | One expense category (or `UNCATEGORIZED`) and its category source | [Expense Category](glossary.md#expense-category), [Category Source](glossary.md#category-source) |
-| ItemCategoryMapping | One row of the item category map: normalized name to category | [Item Category Map](glossary.md#item-category-map) |
+| ItemCategoryMapping | One entry in the Item Category Map: normalized name to category | [Item Category Map](glossary.md#item-category-map) |
 | User settings | Base currency and auto-post amount threshold. M1 has one user | [Gate](glossary.md#gate) |
 
 ## Relationships
@@ -230,10 +230,10 @@ For an extraction with line items `i`, using the configured tolerance:
 | ID | Invariant | Source |
 |----|-----------|--------|
 | INV-K1 | A receipt has exactly one category from the versioned category list, or `UNCATEGORIZED`. No component creates a category outside the list. | Spec: expense-categorization, "Fixed category list" |
-| INV-K2 | `source = item_table` if and only if at least one line item matched the item category map. In that case the LLM was not called. | Spec: expense-categorization, "Item table first" |
+| INV-K2 | `source = item_table` if and only if at least one line item matched the Item Category Map. In that case the LLM was not called. | Spec: expense-categorization, "Item Category Map first" |
 | INV-K3 | `source = llm` only with a valid category from the list. `UNCATEGORIZED` always has `source = none`, and `source = none` always means `UNCATEGORIZED`. | Spec: expense-categorization, "LLM fallback when no item matches" |
 | INV-K4 | A receipt with `source = llm` or `source = none` is flagged for category confirmation. The flag never blocks posting. | Spec: expense-categorization, "Categorization does not block posting" |
-| INV-K5 | A normalized name maps to at most one category in the item category map. A confirmation never overwrites an existing mapping to a different category; the conflict is reported. | Spec: expense-categorization, "Learn from human confirmation" |
+| INV-K5 | A normalized name maps to at most one category in the Item Category Map. A confirmation never overwrites an existing mapping to a different category. The system reports the conflict. | Spec: expense-categorization, "Learn from human confirmation" |
 | INV-K6 | The LLM receives only line-item names and the category list, never the image. | Spec: expense-categorization, "LLM fallback when no item matches" |
 
 ## Receipt status

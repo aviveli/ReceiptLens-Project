@@ -70,7 +70,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Category Confirmation
 
-**Definition:** A human accepts or corrects a receipt's expense category, adding its unmatched normalized line-item names to the item category map; existing mappings are never changed. Receipts categorized by the LLM or left uncategorized are flagged for this action without blocking amount posting. For a posted receipt, the confirmation is appended to the ledger as a `category_confirmed` event, and reports by category use the latest confirmed category.
+**Definition:** A human accepts or corrects a receipt's expense category. The system adds unmatched normalized line-item names to the Item Category Map without changing existing mappings. The system flags receipts for confirmation if the LLM assigns the category or the receipt has no category. This flag does not block posting. For a posted receipt, the system appends a `category_confirmed` event to the ledger. Reports by category use the latest confirmed category.
 
 **Not to be confused with:** Receipt approval in the Review Queue -- category confirmation does not authorize posting of the receipt's amounts and may occur after auto-posting.
 
@@ -86,7 +86,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Category Source
 
-**Definition:** The recorded origin of a receipt's category assignment: `item_table` for a deterministic item-map decision, `llm` for a valid model fallback, or `none` when no valid category was assigned. It supports posting provenance and reports of the share of receipts categorized by each source.
+**Definition:** The origin of a receipt's category assignment. The system records `item_table` for the Item Category Map, `llm` for a valid model fallback, or `none` if no valid category exists. This value supports posting provenance and reports by source.
 
 **Not to be confused with:** Expense Category -- Groceries is a classification, while `llm` describes how it was obtained; source alone does not indicate human confirmation or correctness.
 
@@ -98,7 +98,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Related:** [[Expense Category]], [[Category Confirmation]], [[Item Category Map]], [[Ledger Entry]]
 
-**Source / decision:** [Expense categorization spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-categorization/spec.md), "Item table first", "LLM fallback when no item matches" and "Measure LLM usage"; [Expense ledger spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-ledger/spec.md), "Posting provenance".
+**Source / decision:** [Expense categorization spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-categorization/spec.md), "Item Category Map first", "LLM fallback when no item matches" and "Measure LLM usage"; [Expense ledger spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-ledger/spec.md), "Posting provenance".
 
 ### Correction
 
@@ -194,7 +194,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Related:** [[Expense Category]], [[Line Item]], [[Category Confirmation]], [[Category Source]]
 
-**Source / decision:** [Expense categorization spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-categorization/spec.md), "Item table first" and "Learn from human confirmation"; [Design](../openspec/changes/m1-receipt-ledger-requirements/design.md), decision 8.
+**Source / decision:** [Expense categorization spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-categorization/spec.md), "Item Category Map first" and "Learn from human confirmation"; [Design](../openspec/changes/m1-receipt-ledger-requirements/design.md), decision 8.
 
 ### Ledger Entry
 
