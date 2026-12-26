@@ -1,6 +1,6 @@
 # ADR-0006: Use a low-cost hosted vision model through a provider gateway
 
-- **Status:** Accepted. The selection run chose OpenAI `gpt-6-luna` for extraction. Validation of the text-only category fallback is pending.
+- **Status:** Accepted. The selection run chose OpenAI `gpt-6-luna` for extraction. Two items are open: the [category fallback check](#category-fallback-check) and [instructor confirmation of the snapshot rule](#snapshot-pinning-for-m2).
 - **Date:** 2026-12-23
 - **Milestone:** M1 correction (feedback F4)
 
@@ -87,6 +87,29 @@ The [OpenAI comparison](../../eval/runs/model-selection-openai-dev-2026-12-26/me
 | `openai/gpt-6.1-terra` | 20/20 | 95.05% | $0.005089 | 4.00 s | 7.47 s |
 
 The selection rule chose `openai/gpt-6-luna` for extraction. Both models matched all 20 totals, and Luna cost about one eighth as much. Terra had higher field micro-F1 and lower API latency. The run compared models within OpenAI only. It did not measure auto-post precision or full pipeline latency.
+
+#### Category fallback check
+
+Status: **not run**. The [category fallback check](../../eval/category-fallback/README.md) has 20 text-only cases. Two members must label them independently before the run. The team sets the minimum number of correct cases in a journal prediction before the run. If Luna reaches that minimum, it stays as `category_model`. If not, run the same check on another model and record the choice here.
+
+#### Snapshot pinning for M2
+
+[Milestone 2](../../Instructions/Milestone_2.md), rule 4, requires "a dated snapshot ID, not an alias". On 2026-12-26 the provider pages showed these IDs:
+
+| Model | Snapshot IDs on the provider page |
+| --- | --- |
+| [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | `gpt-6-luna` only |
+| [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) | `gpt-6.1-terra` only |
+| [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) | Stable: `gemini-3.5-flash-lite` |
+| [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) | `claude-haiku-5-5` |
+
+The selection run requested `gpt-6-luna`, and the API returned `gpt-6-luna` for all 20 receipts. Thus `gpt-6-luna` does not meet the written rule. The low-cost candidates checked here have no dated ID either. A dated OpenAI ID exists for `gpt-5.4-nano-2026-03-17`, but OpenAI marks it deprecated.
+
+Status: **waiting for instructor confirmation**. Send this question before the `m2-contract` tag:
+
+> Our M2 extraction model is OpenAI `gpt-6-luna`. OpenAI publishes no dated snapshot for it, and the API returns `gpt-6-luna` as the model ID. Is that ID acceptable as pinned if every run records the returned model ID, the run date and the git SHA? Or must we use a model that has a dated snapshot ID?
+
+If the instructor accepts the ID, record the answer and its date here. If not, select a model with a dated snapshot ID, run the selection again, and record the change in this ADR.
 
 ## Consequences
 
