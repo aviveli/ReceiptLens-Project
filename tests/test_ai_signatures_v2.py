@@ -14,6 +14,7 @@ if dspy is not None:
     from services.ai.signatures_v2 import (
         ArithmeticRetrySignature,
         CategorySuggestionSignature,
+        FormatRepairSignature,
         ReceiptExtractionSignature,
     )
 
@@ -44,6 +45,7 @@ class SignaturesV2Tests(unittest.TestCase):
         for signature, extra in (
             (ReceiptExtractionSignature, {}),
             (ArithmeticRetrySignature, {"violated_constraints": "line totals sum to 80000; subtotal reads 85000"}),
+            (FormatRepairSignature, {"validation_errors": "total: expected a decimal string"}),
         ):
             result = self._predict(
                 signature, {"extraction": json.dumps(EXTRACTION)}, receipt_image=dspy.Image(PIXEL), **extra
