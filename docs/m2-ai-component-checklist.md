@@ -7,9 +7,9 @@ The AI reads receipt images and suggests an expense category when the Item Categ
 ### 1. Define the contracts
 
 - [x] Define typed Pydantic models for receipts, line items, categories and decisions. Use exact decimals for amounts and distinguish missing values from zero.
-- [ ] Write the first DSPy prompt signatures as a team, without AI assistance.
-- [ ] Write the first retry and fallback policy without AI assistance.
-- [ ] Commit both first versions before AI critique. Link the commits, critique and accepted or rejected changes in `docs/m2-first-versions.md`.
+- [x] Write the first DSPy prompt signatures as a team, without AI assistance.
+- [x] Write the first retry and fallback policy without AI assistance.
+- [x] Commit both first versions before AI critique. Link the commits, critique and accepted or rejected changes in `docs/m2-first-versions.md`.
 
 ### 2. Build the pipeline
 
