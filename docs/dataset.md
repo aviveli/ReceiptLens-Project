@@ -25,7 +25,7 @@ Use Python 3.12. Create the environment outside the repository if the repository
 $venv = Join-Path $env:LOCALAPPDATA 'ReceiptLens\baseline-venv'
 py -3.12 -m venv $venv
 $py = Join-Path $venv 'Scripts\python.exe'
-& $py -m pip install -r .\eval\baseline\requirements.txt
+& $py -m pip install -r .\eval\baseline\requirements.txt -r .\services\ai\requirements.txt
 & $py -m scripts.fetch_cord_v2
 & $py -m scripts.run_cord_baseline --audit-only
 & $py -m scripts.run_cord_baseline
