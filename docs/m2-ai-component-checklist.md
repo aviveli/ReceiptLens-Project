@@ -13,13 +13,13 @@ The AI reads receipt images and suggests an expense category when the Item Categ
 
 ### 2. Build the pipeline
 
-- [ ] Implement image extraction with a vision-language model. Validate every response and never guess unprinted fields.
-- [ ] Implement deterministic arithmetic checks for line items, subtotal, tax, service charge, discount and total.
-- [ ] Implement bounded arithmetic retries. Send the image and the exact mismatch, and preserve the original and revised extractions for comparison.
-- [ ] Run Tesseract OCR with regex independently to read the total and date.
-- [ ] Implement all five auto-post checks: arithmetic, completeness, date, amount and currency, and agreement with the second reader. Record every failed check and its reason.
-- [ ] Implement categorization. Check the Item Category Map first. Only if no item matches, send the item names and allowed categories to the text model.
-- [ ] Connect the steps into a pipeline. Keep model SDKs out of the deterministic domain code.
+- [x] Implement image extraction with a vision-language model. Validate every response and never guess unprinted fields.
+- [x] Implement deterministic arithmetic checks for line items, subtotal, tax, service charge, discount and total.
+- [x] Implement bounded arithmetic retries. Send the image and the exact mismatch, and preserve the original and revised extractions for comparison.
+- [x] Run Tesseract OCR with regex independently to read the total and date.
+- [x] Implement all five auto-post checks: arithmetic, completeness, date, amount and currency, and agreement with the second reader. Record every failed check and its reason.
+- [x] Implement categorization. Check the Item Category Map first. Only if no item matches, send the item names and allowed categories to the text model.
+- [x] Connect the steps into a pipeline. Keep model SDKs out of the deterministic domain code.
 
 ### 3. Test, measure and document
 
