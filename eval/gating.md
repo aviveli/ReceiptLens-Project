@@ -28,6 +28,21 @@ How each claim is checked, and what blocks a merge. Thresholds are in [contract.
 - **Live is manual and statistical.** A single live success proves little, because the model is stochastic. The live job runs each case 3 times and decides on the pooled Wilson interval. With 8 cases × 5 trials, 40/40 gives a lower bound of 91.2% (pass). With 8 × 3 = 24 trials, even 24/24 gives a lower bound of 86.2%, so the CI live gate can only pass or be inconclusive. That is acceptable for an advisory check.
 - **Three results.** The step summary prints pass, fail or inconclusive. Only fail exits non-zero. Inconclusive prints a warning and is **never retried**: re-running until green would turn a statistical gate into a coin toss.
 
+## How `must_pass_rate: 0.90` is applied (pending team review)
+
+Implemented in `gate()` in [`eval/harness/regression.py`](harness/regression.py). A trial fails if the decision differs from the case's expected outcome, if an expected review reason is missing, or, for expected auto-posts, if the total, date or currency differs from the printed value. So an expected-review case that is auto-posted is a failed trial.
+
+| Mode | What 0.90 is compared with | 8/8 trials pass | 7/8 (RG07, the future-date case, auto-posted) |
+|---|---|---|---|
+| **Replay (CI)** | Not used. Replay is deterministic: any failed trial is a fail | **pass** | **fail** |
+| **Live**, n = 1 per case (8 trials) | The **lower bound of the 95% Wilson interval** of the pooled pass rate | **inconclusive** (CI 67.6%–100%) | **fail**, by the separate rule "a case that never passes fails" (CI 52.9%–97.8% alone would only be inconclusive) |
+| **Live**, n = 5 per case (40 trials) | same | 40/40: **pass** (lower bound 91.2%) | RG07 auto-posted in 1 of its 5 trials, all others pass, 39/40: **inconclusive** (CI 87.1%–99.6%) |
+
+Consequences the team should decide on:
+
+- In live mode, 0.90 is a bound on a pooled rate, not the observed rate. With 8 trials it can never pass, so the live gate needs n ≥ 5 per case to be able to pass.
+- An expected-review case that is auto-posted has **no failure rule of its own** in live mode. It counts as one failed trial, and it fails the gate only if that case fails in every trial. Option: make any auto-post of an expected-review case an immediate fail (the same strictness as the red-team rule C10).
+
 ## Recording the cassettes
 
 After the `m2-contract` tag, with Tesseract and `OPENAI_API_KEY` set:

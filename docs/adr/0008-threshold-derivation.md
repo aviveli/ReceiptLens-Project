@@ -35,10 +35,9 @@ The agent offered three options for the precision problem: keep 98% and accept "
 
 | Option | Why not chosen | When it would win |
 |---|---|---|
-| Keep Must = 98% precision | It can never pass on 100 receipts, so it is a contract the system cannot meet. The verdict would carry no information. | With a labelled cohort of ≥ 189 verified auto-posts (e.g. CORD train with full human labels) |
+| **Considered by the team:** keep the M1 auto-post precision target of 98% as the Must | With the 100-receipt `dev` split, even 100 correct auto-posts out of 100 give a 95% Wilson lower bound of about 96.3%, so a 98% Must could never pass. The team kept 98% as Plan and used the lower Must recorded in [contract.yaml](../../eval/contract.yaml) (0.90). | With a sufficiently large, representative sample of independently verified auto-posts. If every one is correct, at least 189 are needed for the lower bound to reach 98% |
 | Use point estimates instead of bounds | Rule-breaking for M2. A 20-receipt point estimate of 100% says little. | Never for acceptance; fine for Plan/Wish reporting |
 | Leave all numbers to measurement after the first run | Violates rule 1: the thresholds would be fitted to the results | Never |
-| _TODO (team): add one alternative you discussed yourselves, with your reason_ | | |
 
 ## Consequences
 

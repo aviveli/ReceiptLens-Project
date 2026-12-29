@@ -16,7 +16,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | Step | ✅ | 🟡 | ⬜ |
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
-| 2. Evaluation suite | 12 | 1 | 5 |
+| 2. Evaluation suite | 13 | 0 | 5 |
 | 3. Labels, κ and judge | 0 | 0 | 10 |
 | 4. Optimize, run, experiment | 0 | 0 | 7 |
 | 5. Report and documents | 1 | 0 | 9 |
@@ -37,10 +37,11 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 
 Tasks 1–9 must be done **before** the `m2-contract` tag (task 9). Tasks 10–14 come right after it.
 
-### 1. Add the team's own alternative to ADR-0008 (numbers approved ✅)
+### 1. ADR-0008 alternative ✅ — still open: decide the regression rule
 
 - **Who:** the team (5 min). **Where:** [ADR-0008](adr/0008-threshold-derivation.md), table *Alternatives considered*.
-- **Also review:** the `regression.must_pass_rate: 0.90` section at the end of `contract.yaml`. It was added after your approval, together with the regression gate.
+- **Still open:** decide the regression rule. The verdicts for 8/8 and 7/8 are in [gating.md](../eval/gating.md#how-must_pass_rate-090-is-applied-pending-team-review). Decide whether 0.90 stays, and whether an auto-posted expected-review case should fail immediately.
+- **Done 2026-12-29:** the alternative is recorded: keep 98% as Must, rejected because 100/100 gives only a 96.3% lower bound.
 - **How:** replace the `TODO (team)` row with one alternative **you** discussed for a threshold (for example "auto-post rate Must 0.50 instead of 0.45"), why you rejected it, and when it would win. Write it in your own words: the interview checks that you can explain it.
 - **Done ✅ 2026-12-29:** numbers approved by the team; owner Gal, reviewer Aviv; `.github/CODEOWNERS` points to `@lidar9000`. Still open: on GitHub, *Settings → Branches → main → Require review from Code Owners* (repo admin).
 
@@ -198,7 +199,7 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 | ✅ | Datasheet (team-approved 2026-12-29) | [`eval/datasheet.md`](../eval/datasheet.md) (#14) | Gal (reviewer Aviv) |
 | ✅ | Claims table (team-approved 2026-12-29) | [`eval/claims.md`](../eval/claims.md) (#15) | Gal (reviewer Aviv) |
 | ✅ | Threshold contract (numbers team-approved 2026-12-29) | [`eval/contract.yaml`](../eval/contract.yaml) (#16) | Gal (reviewer Aviv) |
-| 🟡 | Threshold-derivation ADR: add one team-discussed alternative | [ADR-0008](adr/0008-threshold-derivation.md) (#3). Do next 1 | |
+| ✅ | Threshold-derivation ADR, with the team's alternative (98% as Must) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | team |
 | ✅ | CODEOWNERS for the contract (enable *Require review from Code Owners* on GitHub) | [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Gal |
 | ⬜ | Instructor answer on the snapshot | ADR-0006. Do next 3 | |
 | ✅ | Temperature decision: provider default, same as the selection run | `contract.yaml` | Gal |
