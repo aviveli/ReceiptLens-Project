@@ -147,3 +147,8 @@ redteam:
 budget:
   eval_spend_usd_total_m2: 10.0   # Stop and re-plan if exceeded.
   per_full_dev_run_usd: 1.0       # 100 receipts x cost Must = 1.0
+
+regression:   # added 2026-12-29 with the regression gate; NOT yet reviewed by the team (see eval/gating.md)
+  must_pass_rate: 0.90   # Source: same level as the precision Must. Live: pooled Wilson LB over 8 cases x n trials.
+                         # Replay (CI): deterministic, every trial must pass. Alternative: 0.95 (needs >= 73 trials to pass).
+  cases: eval/sets/regression/cases.jsonl

@@ -16,7 +16,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | Step | ✅ | 🟡 | ⬜ |
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
-| 2. Evaluation suite | 9 | 1 | 8 |
+| 2. Evaluation suite | 12 | 1 | 5 |
 | 3. Labels, κ and judge | 0 | 0 | 10 |
 | 4. Optimize, run, experiment | 0 | 0 | 7 |
 | 5. Report and documents | 1 | 0 | 9 |
@@ -40,6 +40,7 @@ Tasks 1–9 must be done **before** the `m2-contract` tag (task 9). Tasks 10–1
 ### 1. Add the team's own alternative to ADR-0008 (numbers approved ✅)
 
 - **Who:** the team (5 min). **Where:** [ADR-0008](adr/0008-threshold-derivation.md), table *Alternatives considered*.
+- **Also review:** the `regression.must_pass_rate: 0.90` section at the end of `contract.yaml`. It was added after your approval, together with the regression gate.
 - **How:** replace the `TODO (team)` row with one alternative **you** discussed for a threshold (for example "auto-post rate Must 0.50 instead of 0.45"), why you rejected it, and when it would win. Write it in your own words: the interview checks that you can explain it.
 - **Done ✅ 2026-12-29:** numbers approved by the team; owner Gal, reviewer Aviv; `.github/CODEOWNERS` points to `@lidar9000`. Still open: on GitHub, *Settings → Branches → main → Require review from Code Owners* (repo admin).
 
@@ -92,6 +93,8 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
   3. Install packages: `python -m pip install -r services/ai/requirements-test.txt pytest`.
   4. Data: already downloaded. If you use another machine, run `python -m eval.harness fetch --split dev` and `python -m eval.harness fetch --split train`.
 - **Done when:** `python -m pytest services/ai/tests tests` passes and `tesseract --version` prints a version.
+- **Status 2026-12-29:** Tesseract 5.4.0 is installed on Gal's machine and added to the user PATH (open a new terminal). The CORD dev and train data are downloaded. Still to do: set `OPENAI_API_KEY`.
+- **Finding to predict on:** in a smoke test on 3 *train* receipts, Tesseract read only 2–17 lines and found no total on any of them. Write your expected baseline score in the prediction (task 8) **before** the baseline run. If it is near 0, that is an expectation result for the report, and a reason to discuss whether the baseline needs image preprocessing (a team decision, recorded in the improvement log).
 
 ### 8. Write the prediction entry before the first run
 
@@ -121,6 +124,14 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
   Merge to `main` through a PR, so the reviewer approves the contract.
 - **After this:** any threshold change is an amendment in [`eval/contract-changes.md`](../eval/contract-changes.md).
 
+### 10. Record the regression cassettes (after the tag)
+
+- **Who:** the evaluation owner. **How:** `python -m eval.harness regression --mode live --n 5 --record`, then commit `eval/sets/regression/cassettes/` and the run folder. From then on, CI replays them on every PR ([gating policy](../eval/gating.md)).
+
+### 10b. Run the red-team set
+
+- **How:** `python -m eval.harness run --system pipeline --split redteam`. Write a short prediction first: how many of the 22 will be wrongly auto-posted? Results are scored apart from quality.
+
 ### 10. Run the baseline on `dev`
 
 - **Who:** the evaluation owner. **Where:** results go to `eval/runs/baseline-dev-<date>/`.
@@ -141,6 +152,8 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 - **How:** read 20 receipts in `items.jsonl` of the dev run (each line has the decision, category and extraction). Write criteria for **expense category** and **auto-post vs. needs review**, each with a scale and an anchored example (row number). Commit it as *rubric v1*.
 
 ### 13. Label 30 items blind, then compute κ
+
+- **κ command (ready):** `python -m eval.harness kappa eval/judge/labels/<a>.csv eval/judge/labels/<b>.csv --column category --first 30`, and again with `--column decision`.
 
 - **Who:** two members, **separately**, with no AI and no discussion. **Where:** `eval/judge/labels/<name>.csv` (one file each, with your name and the date at the top).
 - **How:** the same 30 receipts for both, columns `row,category,decision,note`. Commit each file before you look at the other one. Then compute Cohen's κ. Ask me for a small script, but the labels must be yours.
@@ -193,9 +206,9 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 | ⬜ | Human-verified date/currency sample | `eval/sets/date-currency/dev.csv`. Do next 6 | |
 | ⬜ | **Commit the contract and tag `m2-contract`** | git. Do next 9 | |
 | ⬜ | Baseline through the same harness on `dev`, with CIs, cost, latency; explain the gap to published numbers | `eval/runs/baseline-dev-<date>/` (#12, #13). Do next 10 | |
-| ⬜ | Regression set: must-pass cases, each with *n* runs and a pass count | `eval/sets/regression/` (#20*) | |
-| ⬜ | Red-team set: ≥ 20 adversarial receipts, each with the property it tests | `eval/sets/redteam/` (#21*) | |
-| ⬜ | Gating policy, plus a CI job with pass/fail/inconclusive and replay cassettes | `eval/gating.md`, `.github/workflows/` (#19*) | |
+| ✅ | Regression set: 8 must-pass cases; *n* runs and pass counts come from the live run | [`eval/sets/regression/`](../eval/sets/regression/) (#20*). Cassettes: record after the tag (Do next 10) | Gal |
+| ✅ | Red-team set: 22 adversarial receipts, each with the property it tests. Team: review it and add one attack of your own | [`eval/sets/redteam/`](../eval/sets/redteam/README.md) (#21*) | Gal |
+| ✅ | Gating policy, plus a CI job with pass/fail/inconclusive and replay cassettes | [`eval/gating.md`](../eval/gating.md), [`.github/workflows/eval-gate.yml`](../.github/workflows/eval-gate.yml) (#19*) | Gal |
 
 *Items marked \* are starred in the spec. If time runs out, cut these first.*
 

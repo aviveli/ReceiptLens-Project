@@ -124,6 +124,77 @@ def _date_currency(row: Row, labels: dict[int, DateCurrencyLabel]) -> DateCurren
     return labels.get(row.index)
 
 
+def _regression(args: argparse.Namespace) -> int:
+    """Run the must-pass cases; exit 1 only on fail (inconclusive is reported, never retried)."""
+    import os
+
+    from eval.harness import regression as rg
+
+    cases = rg.load_cases()
+    upload_time = datetime.fromisoformat(DEFAULT_UPLOAD_TIME)
+    results: dict[str, list[dict[str, Any]]] = {}
+    path: Path | None = None
+    if args.mode == "replay":
+        for case in cases:
+            cassette = rg.CASSETTE_DIR / f"{case.id}.json"
+            if not cassette.exists():
+                continue
+            results[case.id] = []
+            for data in json.loads(cassette.read_text(encoding="utf-8")):
+                tape = rg.Tape(data)
+                try:
+                    trial = rg.run_trial(case, rg.ReplayExtractor(tape), rg.ReplayReader(tape), rg.ReplayClassifier(tape), upload_time)
+                except (LookupError, AssertionError) as error:
+                    trial = {"outcome": "error", "reasons": [], "problems": [str(error)]}
+                results[case.id].append(trial)
+    else:
+        env = environment()
+        if env["git_dirty"] and not args.allow_dirty:
+            sys.exit("Commit first, so the live regression run names its program version.")
+        from services.ai.ocr import TesseractReader
+        from services.ai.vlm import DEFAULT_MODEL, LiteLLMCategoryClassifier, LiteLLMReceiptExtractor
+
+        model = args.model or DEFAULT_MODEL
+        extractor, classifier, reader = LiteLLMReceiptExtractor(model), LiteLLMCategoryClassifier(model), TesseractReader()
+        tapes: dict[str, list[dict[str, Any]]] = {}
+        for case in cases:
+            results[case.id], tapes[case.id] = [], []
+            for _ in range(args.n):
+                tape = rg.Tape()
+                results[case.id].append(rg.run_trial(
+                    case, rg.RecordingExtractor(extractor, tape), rg.RecordingReader(reader, tape),
+                    rg.RecordingClassifier(classifier, tape), upload_time,
+                ))
+                tapes[case.id].append(tape.data)
+                progress(f"{case.id}: {results[case.id][-1]['problems'] or 'pass'}")
+        if args.record:
+            rg.CASSETTE_DIR.mkdir(exist_ok=True)
+            for case_id, data in tapes.items():
+                (rg.CASSETTE_DIR / f"{case_id}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        config = RunConfig(system="regression", split="regression", dataset_sha256="", upload_time=DEFAULT_UPLOAD_TIME, model=model)
+        path = new_run_dir(config)
+        (path / "results.json").write_text(json.dumps({"env": env, "n": args.n, "results": results}, indent=2), encoding="utf-8")
+    summary = rg.gate(results, mode=args.mode)
+    report = rg.markdown(summary, results)
+    print(report)
+    if step_summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(step_summary, "a", encoding="utf-8") as target:
+            target.write(report)
+    if path is not None:
+        (path / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if summary["verdict"] == "inconclusive":
+        print("::warning::Regression gate inconclusive (no cassettes or too few trials). Not retried.")
+    return 1 if summary["verdict"] == "fail" else 0
+
+
+def _kappa(args: argparse.Namespace) -> int:
+    from eval.harness.agreement import compare, read_labels
+
+    result = compare(read_labels(args.file_a, args.column), read_labels(args.file_b, args.column), args.first)
+    print(json.dumps({"column": args.column, "file_a": str(args.file_a), "file_b": str(args.file_b), **result}, indent=2))
+    return 0
+
+
 def _run(args: argparse.Namespace) -> int:
     if args.split == "test" and not args.confirm_test:
         sys.exit("Refusing to score test without --confirm-test. Test is scored once, after the prediction entry.")
@@ -241,6 +312,21 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--out", type=Path, default=Path("data/images"))
     export.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
     export.set_defaults(handler=_export_images)
+
+    regression = commands.add_parser("regression", help="must-pass regression gate (live, or replayed from cassettes)")
+    regression.add_argument("--mode", choices=["live", "replay"], default="replay")
+    regression.add_argument("--n", type=int, default=5, help="live trials per case")
+    regression.add_argument("--record", action="store_true", help="save live answers as replay cassettes")
+    regression.add_argument("--model")
+    regression.add_argument("--allow-dirty", action="store_true")
+    regression.set_defaults(handler=_regression)
+
+    kappa = commands.add_parser("kappa", help="Cohen's kappa between two labellers' CSV files")
+    kappa.add_argument("file_a", type=Path)
+    kappa.add_argument("file_b", type=Path)
+    kappa.add_argument("--column", default="category")
+    kappa.add_argument("--first", type=int, help="compare only the first N shared rows (e.g. 30 for the blind round)")
+    kappa.set_defaults(handler=_kappa)
 
     args = parser.parse_args(argv)
     return args.handler(args)

@@ -233,3 +233,67 @@ class ItemMapTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RegressionGateTests(unittest.TestCase):
+    def fakes(self, case):
+        from services.ai.contracts import CategorySuggestion
+
+        extraction = ReceiptExtraction.model_validate(case.truth)
+        extractor = Mock(read=Mock(return_value=ModelReading(extraction)))
+        reader = Mock(read=Mock(return_value=SecondReading(total=extraction.total)))
+        classifier = Mock(classify=Mock(return_value=ModelReading(CategorySuggestion(category="Food & Dining"))))
+        return extractor, reader, classifier
+
+    def test_record_then_replay_reproduces_every_expected_route(self):
+        from eval.harness import regression as rg
+
+        results = {}
+        for case in rg.load_cases():
+            tape = rg.Tape()
+            extractor, reader, classifier = self.fakes(case)
+            live = rg.run_trial(case, rg.RecordingExtractor(extractor, tape), rg.RecordingReader(reader, tape),
+                                rg.RecordingClassifier(classifier, tape), UPLOAD)
+            replay_tape = rg.Tape(json.loads(json.dumps(tape.data)))
+            replayed = rg.run_trial(case, rg.ReplayExtractor(replay_tape), rg.ReplayReader(replay_tape),
+                                    rg.ReplayClassifier(replay_tape), UPLOAD)
+            self.assertEqual(live, replayed, case.id)
+            results[case.id] = [replayed]
+        self.assertEqual(rg.gate(results, mode="replay")["verdict"], "pass", results)
+
+    def test_replay_fails_on_a_changed_expectation_and_is_inconclusive_without_cassettes(self):
+        from eval.harness import regression as rg
+
+        self.assertEqual(rg.gate({"RG01": [{"problems": ["total 1 != printed 2"]}]}, mode="replay")["verdict"], "fail")
+        self.assertEqual(rg.gate({}, mode="replay")["verdict"], "inconclusive")
+
+    def test_live_gate_pools_trials_and_fails_a_case_that_never_passes(self):
+        from eval.harness import regression as rg
+
+        ok = {f"RG{i:02d}": [{"problems": []}] * 5 for i in range(8)}
+        self.assertEqual(rg.gate(ok, mode="live")["verdict"], "pass")  # 40/40 -> LB 91.2%
+        one_bad = dict(ok, RG07=[{"problems": ["x"]}] * 5)
+        self.assertEqual(rg.gate(one_bad, mode="live")["verdict"], "fail")
+
+
+class KappaTests(unittest.TestCase):
+    def test_kappa_matches_a_hand_computed_example(self):
+        from eval.harness.agreement import cohen_kappa
+
+        # 10 items: agree on 7. A: 6 Food, 4 Groceries. B: 5 Food, 5 Groceries.
+        a = ["F"] * 6 + ["G"] * 4
+        b = ["F"] * 4 + ["G"] * 2 + ["G"] * 3 + ["F"]
+        # observed 0.7; expected (6*5 + 4*5)/100 = 0.5; kappa = 0.2/0.5 = 0.4
+        self.assertAlmostEqual(cohen_kappa(a, b), 0.4)
+        self.assertIsNone(cohen_kappa(["F", "F"], ["F", "F"]))
+
+    def test_compare_uses_shared_rows_and_lists_disagreements(self):
+        from eval.harness.agreement import compare, read_labels
+
+        with tempfile.TemporaryDirectory() as folder:
+            a, b = Path(folder) / "a.csv", Path(folder) / "b.csv"
+            a.write_text("# labeller: A, date: 2026-12-30\nrow,category\n0,Food & Dining\n1,Groceries\n2,Other\n", encoding="utf-8")
+            b.write_text("row,category\n0,Food & Dining\n1,Food & Dining\n3,Other\n", encoding="utf-8")
+            result = compare(read_labels(a, "category"), read_labels(b, "category"), first=30)
+        self.assertEqual(result["items"], 2)
+        self.assertEqual(result["disagreements"], [{"row": "1", "a": "Groceries", "b": "Food & Dining"}])
