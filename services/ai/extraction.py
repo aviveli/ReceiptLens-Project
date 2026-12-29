@@ -1,6 +1,7 @@
 """Receipt-reading ports, attempt records, and bounded recovery."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date as CalendarDate
 from decimal import Decimal
@@ -18,6 +19,20 @@ class CallKind(StrEnum):
     EXTRACT = "extract"
     REPAIR = "repair"
     RETRY = "retry"
+
+
+@dataclass(frozen=True)
+class CallAttempt:
+    retry_index: int = 0
+    repair_index: int = 0
+    call_attempt: int = 1
+
+
+_CALL_ATTEMPT = ContextVar("receiptlens_call_attempt", default=CallAttempt())
+
+
+def current_call_attempt() -> CallAttempt:
+    return _CALL_ATTEMPT.get()
 
 
 @dataclass(frozen=True)
@@ -83,12 +98,18 @@ def call_with_attempts(
     *,
     max_call_attempts: int,
     wait: Callable[[float], None],
+    retry_index: int = 0,
+    repair_index: int = 0,
 ) -> tuple[ModelReading[_Value], ...]:
     if type(max_call_attempts) is not int or max_call_attempts < 1:
         raise ValueError("max_call_attempts must be a positive integer")
     readings = []
     for attempt in range(1, max_call_attempts + 1):
-        reading = request()
+        token = _CALL_ATTEMPT.set(CallAttempt(retry_index, repair_index, attempt))
+        try:
+            reading = request()
+        finally:
+            _CALL_ATTEMPT.reset(token)
         readings.append(reading)
         failure = reading.result
         if not isinstance(failure, ReadingFailure) or failure.retry_delay is None or attempt == max_call_attempts:
@@ -123,6 +144,7 @@ def extract_with_retries(
     def call(kind: CallKind, hint: str | None) -> ReceiptExtraction | ReadingFailure:
         readings = call_with_attempts(
             lambda: extractor.read(image, kind, hint), max_call_attempts=max_call_attempts, wait=wait,
+            retry_index=retry_count, repair_index=repair_count if kind is CallKind.REPAIR else 0,
         )
         attempts.extend(
             ExtractionAttempt(kind, retry_count, index, reading=reading, hint=hint)

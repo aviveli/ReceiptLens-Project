@@ -1,2 +1,4 @@
 -r requirements.txt
 dspy==3.4.1
+litellm==1.105.1
+opentelemetry-api==1.46.2

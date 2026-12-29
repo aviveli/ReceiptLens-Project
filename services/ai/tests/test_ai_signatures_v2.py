@@ -2,21 +2,17 @@ import json
 import unittest
 from decimal import Decimal
 
-try:
-    import dspy
-    from dspy.utils import DummyLM
-    from dspy.utils.exceptions import AdapterParseError
-except ImportError:  # pragma: no cover - dspy is an optional dependency
-    dspy = None
+import dspy
+from dspy.utils import DummyLM
+from dspy.utils.exceptions import AdapterParseError
 
-if dspy is not None:
-    from services.ai.contracts import ExpenseCategory
-    from services.ai.signatures_v2 import (
-        ArithmeticRetrySignature,
-        CategorySuggestionSignature,
-        FormatRepairSignature,
-        ReceiptExtractionSignature,
-    )
+from services.ai.contracts import ExpenseCategory
+from services.ai.signatures_v2 import (
+    ArithmeticRetrySignature,
+    CategorySuggestionSignature,
+    FormatRepairSignature,
+    ReceiptExtractionSignature,
+)
 
 PIXEL = (
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk"
@@ -34,7 +30,6 @@ EXTRACTION = {
 }
 
 
-@unittest.skipIf(dspy is None, "requires services/ai/requirements-dspy.txt")
 class SignaturesV2Tests(unittest.TestCase):
     def _predict(self, signature, answer, **inputs):
         adapter = dspy.JSONAdapter()

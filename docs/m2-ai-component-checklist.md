@@ -34,14 +34,14 @@ This checklist lists everything required before the M2 submission, in the order 
 
 ### 3. Test, measure and document
 
-- [ ] Trace every model call with OpenTelemetry. Record the model ID, token counts, cost, latency and retry index (#11).
-- [ ] Test every deterministic step and every degraded mode in `services/ai/tests/` with stubbed or replayed model responses. Never call a live model in unit tests (#10). Use the offline test cases below.
-- [ ] Make `pyright` clean. Confirm that the domain core imports no LLM SDK (#5).
-- [ ] Write `docs/m2-decomposition.md` (#6, #7):
-  - [ ] Diagram of the steps, each marked deterministic (D) or model-based (L).
-  - [ ] For every L step: signature, semantic postconditions (at least vocabulary membership and grounding) and failure policy.
-  - [ ] Why the split falls where it does: where the evidence or the verification changes.
-  - [ ] Degradation table: failure mode, trigger, record produced, downstream consequence. Retries must change something, and fallbacks honour the same contract.
+- [x] Trace every model call with OpenTelemetry. Record the model ID, token counts, cost, latency and retry index (#11).
+- [x] Test every deterministic step and every degraded mode in `services/ai/tests/` with stubbed or replayed model responses. Never call a live model in unit tests (#10). Use the offline test cases below.
+- [x] Make `pyright` clean. Confirm that the domain core imports no LLM SDK (#5).
+- [x] Write [`docs/m2-decomposition.md`](m2-decomposition.md) (#6, #7):
+  - [x] Diagram of the steps, each marked deterministic (D) or model-based (L).
+  - [x] For every L step: signature, semantic postconditions (at least vocabulary membership and grounding) and failure policy.
+  - [x] Why the split falls where it does: where the evidence or the verification changes.
+  - [x] Degradation table: failure mode, trigger, record produced, downstream consequence. Retries must change something, and fallbacks honour the same contract.
 
 ## Step 2: Evaluation suite (before the first full `dev` run)
 

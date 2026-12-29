@@ -23,7 +23,7 @@ The team must record in `docs/m2-first-versions.md` which items it accepted and 
 | S10 | Category: `allowed_categories` is an input and the output is `str`. The `ExpenseCategory` enum already holds the versioned list. | `contracts.py` `ExpenseCategory` | Output type is `ExpenseCategory`. A value outside the list raises `AdapterParseError`, which maps to `UNCATEGORIZED`. The list is still sent, as the enum values in the output schema. |
 | S11 | Category: "best describes the purchase" has no rule for mixed receipts. The model sees no amounts (INV-K6). | domain model INV-K6 | "The category that fits most of the items." |
 
-Verified with a stub LM (`tests/test_ai_signatures_v2.py`): both adapters parse the typed outputs; a JSON-number amount and the category "Travel" both raise `AdapterParseError`.
+Verified with a stub LM (`services/ai/tests/test_ai_signatures_v2.py`): both adapters parse the typed outputs; a JSON-number amount and the category "Travel" both raise `AdapterParseError`.
 
 ## Retry and fallback policy
 

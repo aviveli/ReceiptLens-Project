@@ -6,16 +6,19 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from math import isfinite
-from typing import Any, TypeVar
+from time import perf_counter_ns
+from typing import Any, Literal, TypeVar
 
 import dspy
-from litellm import completion
+from litellm import completion, completion_cost
 from litellm.types.utils import ModelResponse
 from openai import APIConnectionError, APIError, APITimeoutError
+from opentelemetry import trace
+from opentelemetry.trace import Span, SpanKind, StatusCode, Tracer
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from services.ai.contracts import CategorySuggestion, LineItem, ReceiptExtraction, ReviewReason
-from services.ai.extraction import CallKind, ModelReading, ReadingFailure
+from services.ai.extraction import CallKind, ModelReading, ReadingFailure, current_call_attempt
 from services.ai.signatures_v2 import (
     ArithmeticRetrySignature,
     CategorySuggestionSignature,
@@ -25,6 +28,7 @@ from services.ai.signatures_v2 import (
 
 DEFAULT_MODEL = "openai/gpt-6-luna"
 _LOGGER = logging.getLogger(__name__)
+_TRACER = trace.get_tracer(__name__)
 _Parsed = TypeVar("_Parsed")
 _PROMPTS: dict[CallKind, tuple[type[dspy.Signature], str | None]] = {
     CallKind.EXTRACT: (ReceiptExtractionSignature, None),
@@ -141,6 +145,37 @@ def _provider_failure(error: APIError | TimeoutError | ConnectionError) -> Readi
     return ReadingFailure(reason, f"Model call failed (HTTP {status})" if status else "Model call failed")
 
 
+def _span_failure(span: Span, error_type: str) -> None:
+    span.set_attribute("error.type", error_type)
+    span.set_status(StatusCode.ERROR)
+
+
+def _token_count(value: object) -> int | None:
+    return value if type(value) is int and value >= 0 else None
+
+
+def _record_usage(span: Span, response: ModelResponse, requested_model: str) -> None:
+    if not span.is_recording():
+        return
+    if response.model:
+        span.set_attribute("gen_ai.response.model", response.model)
+    usage = getattr(response, "usage", None)
+    input_tokens = _token_count(getattr(usage, "prompt_tokens", None))
+    output_tokens = _token_count(getattr(usage, "completion_tokens", None))
+    for name, count in (("input", input_tokens), ("output", output_tokens)):
+        if count is not None:
+            span.set_attribute(f"gen_ai.usage.{name}_tokens", count)
+    try:
+        cost = response._hidden_params.get("response_cost")
+        if cost is None and input_tokens is not None and output_tokens is not None:
+            cost = completion_cost(completion_response=response, model=requested_model)
+        if isinstance(cost, (int, float)) and not isinstance(cost, bool) and isfinite(cost) and cost >= 0:
+            span.set_attribute("receiptlens.model.cost_usd", cost)
+    except Exception:
+        # Missing pricing must not change the receipt decision.
+        _LOGGER.debug("No cost available for the model response")
+
+
 class _ModelAdapter:
     _default_timeout: float
 
@@ -150,17 +185,20 @@ class _ModelAdapter:
         *,
         timeout: float | None = None,
         complete: Callable[..., object] = completion,
+        tracer: Tracer | None = None,
     ) -> None:
         self.model = model
         self.timeout = self._default_timeout if timeout is None else timeout
         self._complete = complete
         self._adapter = dspy.JSONAdapter()
+        self._tracer = _TRACER if tracer is None else tracer
 
     def _request(
         self,
         signature: type[dspy.Signature],
         inputs: dict[str, Any],
         *,
+        kind: CallKind | Literal["category"],
         contract: type[BaseModel],
         schema_name: str,
         parse: Callable[[str], _Parsed],
@@ -168,39 +206,84 @@ class _ModelAdapter:
         repair_hint: Callable[[ValidationError], str] | None = None,
     ) -> ModelReading[_Parsed]:
         messages = self._adapter.format(signature, demos=[], inputs=inputs)
-        try:
-            response = self._complete(
-                model=self.model, messages=messages, timeout=self.timeout,
-                max_tokens=max_tokens, num_retries=0, caching=False, fallbacks=[], stream=False,
-                response_format=_response_schema(contract, schema_name),
-            )
-        except (APIError, TimeoutError, ConnectionError) as error:
-            return ModelReading(_provider_failure(error), model=self.model)
+        schema = _response_schema(contract, schema_name)
+        attempt = current_call_attempt()
+        with self._tracer.start_as_current_span(
+            "receiptlens.model_call",
+            kind=SpanKind.CLIENT,
+            attributes={
+                "gen_ai.request.model": self.model,
+                "receiptlens.model.call_kind": str(kind),
+                "receiptlens.model.retry_index": attempt.retry_index,
+                "receiptlens.model.repair_index": attempt.repair_index,
+                "receiptlens.model.call_attempt": attempt.call_attempt,
+            },
+            record_exception=False,
+            set_status_on_exception=False,
+        ) as span:
+            try:
+                started = perf_counter_ns()
+                try:
+                    response = self._complete(
+                        model=self.model, messages=messages, timeout=self.timeout,
+                        max_tokens=max_tokens, num_retries=0, caching=False, fallbacks=[], stream=False,
+                        response_format=schema,
+                    )
+                finally:
+                    span.set_attribute("receiptlens.model.latency_ms", (perf_counter_ns() - started) / 1_000_000)
+            except (APIError, TimeoutError, ConnectionError) as error:
+                _span_failure(span, type(error).__name__)
+                if type(status := getattr(error, "status_code", None)) is int:
+                    span.set_attribute("http.response.status_code", status)
+                return ModelReading(_provider_failure(error), model=self.model)
+            except Exception as error:
+                _span_failure(span, type(error).__name__)
+                raise
 
+            try:
+                return self._read_response(response, span, parse, repair_hint)
+            except Exception as error:
+                _span_failure(span, type(error).__name__)
+                raise
+
+    def _read_response(
+        self,
+        response: object,
+        span: Span,
+        parse: Callable[[str], _Parsed],
+        repair_hint: Callable[[ValidationError], str] | None,
+    ) -> ModelReading[_Parsed]:
         if not isinstance(response, ModelResponse):
+            _span_failure(span, "unexpected_response")
             return ModelReading(
                 ReadingFailure(ReviewReason.EXTRACTION_FAILED, "Unexpected provider response type"), model=self.model,
             )
+        _record_usage(span, response, self.model)
         choice = response.choices[0] if response.choices else None
         raw = choice.message.content if choice is not None else None
         provider_fields = (choice.message.provider_specific_fields or {}) if choice is not None else {}
         result: _Parsed | ReadingFailure
         if choice is not None and choice.finish_reason == "length":
+            _span_failure(span, "truncated")
             result = ReadingFailure(ReviewReason.VALIDATION_FAILED, "Model output was truncated")
         elif choice is not None and (
             choice.finish_reason in ("content_filter", "guardrail_intervened")
             or provider_fields.get("refusal")
             or getattr(choice.message, "refusal", None)
         ):
+            _span_failure(span, "refusal")
             result = ReadingFailure(ReviewReason.EXTRACTION_FAILED, "Model refused the request")
         else:
             try:
                 result = parse(raw or "")
             except ValidationError as error:
+                _span_failure(span, "validation_failed")
                 result = ReadingFailure(
                     ReviewReason.VALIDATION_FAILED, "Invalid model output",
                     validation_errors=repair_hint(error) if repair_hint is not None else None,
                 )
+            else:
+                span.set_status(StatusCode.OK)
         usage = getattr(response, "usage", None)
         return ModelReading(
             result, raw, response.model or self.model,
@@ -224,7 +307,7 @@ class LiteLLMReceiptExtractor(_ModelAdapter):
         if hint_field is not None:
             inputs[hint_field] = hint
         return self._request(
-            signature, inputs, contract=_ExtractionResponse, schema_name="receipt_extraction",
+            signature, inputs, kind=kind, contract=_ExtractionResponse, schema_name="receipt_extraction",
             parse=_parse_extraction, max_tokens=4096, repair_hint=_validation_hint,
         )
 
@@ -235,6 +318,6 @@ class LiteLLMCategoryClassifier(_ModelAdapter):
     def classify(self, item_names: tuple[str, ...]) -> ModelReading[CategorySuggestion]:
         return self._request(
             CategorySuggestionSignature, {"item_names": list(item_names)},
-            contract=CategorySuggestion, schema_name="category_suggestion",
+            kind="category", contract=CategorySuggestion, schema_name="category_suggestion",
             parse=CategorySuggestion.model_validate_json, max_tokens=1024,
         )

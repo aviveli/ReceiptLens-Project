@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import unittest
 from dataclasses import replace
 from datetime import date, datetime, timezone
@@ -62,6 +64,7 @@ class PipelineTests(unittest.TestCase):
         self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
         self.assertEqual(set(result.decision.gate_results.model_dump().values()), {GateStatus.PASS})
         self.assertEqual(result.decision, evaluate(result.readings, settings, upload_time=UPLOAD))
+        self.assertEqual(result, process(receipt(), classifier=classifier, settings=settings))
         self.assertIs(result.categorization.assignment.source, CategorySource.ITEM_TABLE)
         self.assertFalse(result.categorization.assignment.needs_confirmation)
         classifier.classify.assert_not_called()
@@ -104,9 +107,11 @@ class PipelineTests(unittest.TestCase):
         ))
 
     def test_absent_ocr_does_not_block_but_a_single_found_mismatch_does(self):
-        result = process(receipt(), baseline=SecondReading(ocr_error="TimeoutExpired"))
-        self.assertIs(result.decision.gate_results.second_reader, GateStatus.NOT_APPLICABLE)
-        self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
+        for reading in (SecondReading(), SecondReading(ocr_error="TimeoutExpired")):
+            with self.subTest(reading=reading):
+                result = process(receipt(), baseline=reading)
+                self.assertIs(result.decision.gate_results.second_reader, GateStatus.NOT_APPLICABLE)
+                self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
         result = process(receipt(), baseline=SecondReading(date=date(2026, 12, 25)))
         self.assertEqual(result.decision.reasons, (ReviewReason.SECOND_READER_MISMATCH,))
 
@@ -145,6 +150,32 @@ class PipelineTests(unittest.TestCase):
         result = process(receipt(total="85000"), failure)
         self.assertEqual(result.decision.reasons, (ReviewReason.ARITHMETIC_FAILED, ReviewReason.SECOND_READER_MISMATCH))
         self.assertEqual(result.decision.retry_count, 1)
+
+    def test_exhausted_arithmetic_retries_route_the_last_reading_to_review(self):
+        first, last = receipt(total="85000"), receipt(total="87000")
+        result = process(first, receipt(total="86000"), last, baseline=SecondReading(total=last.total))
+
+        self.assertIs(result.decision.outcome, DecisionOutcome.REVIEW)
+        self.assertEqual(result.decision.reasons, (ReviewReason.ARITHMETIC_FAILED,))
+        self.assertEqual(result.decision.retry_count, 2)
+        self.assertIs(result.readings.extraction.original, first)
+        self.assertIs(result.readings.extraction.final, last)
+
+    def test_domain_pipeline_imports_without_model_or_telemetry_sdks(self):
+        program = """
+import sys
+
+class BlockSDKImports:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'dspy', 'litellm', 'openai', 'opentelemetry'}:
+            raise AssertionError(f'Domain imports {fullname}')
+
+sys.meta_path.insert(0, BlockSDKImports())
+from services.ai.pipeline import process_receipt
+from services.ai.ocr import TesseractReader
+"""
+        result = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class CategorizationTests(unittest.TestCase):
