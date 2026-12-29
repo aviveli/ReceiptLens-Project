@@ -25,7 +25,7 @@ How each claim is checked, and what blocks a merge. Thresholds are in [contract.
 ## Why the CI gate looks like this
 
 - **Replay, not live, on every PR.** The cassettes hold the model and OCR answers of one recorded live run. Replaying them tests every deterministic step (validation, arithmetic, retries, gates, categorization) with no network, no cost, and the same result every time. A replay failure therefore means *our code* changed behaviour, not the model.
-- **Live is manual and statistical.** A single live success proves little, because the model is stochastic. The live job runs each case 3 times and decides on the pooled Wilson interval. With 8 cases × 5 trials, 40/40 gives a lower bound of 91.2% (pass). With 8 × 3 = 24 trials, even 24/24 gives a lower bound of 86.2%, so the CI live gate can only pass or be inconclusive. That is acceptable for an advisory check.
+- **Live is manual and statistical.** A single live success proves little, because the model is stochastic. The live job runs each case 3 times and decides on the pooled Wilson interval. With 8 cases × 5 trials, 40/40 gives a lower bound of 91.2% (pass). With 8 × 3 = 24 trials, as the CI live job is set today, even 24/24 gives a lower bound of only 86.2%. That job can therefore **never pass**, only fail or be inconclusive. Raising it to `--n 5` (40 trials) lets it pass; this is part of the pending regression decision below.
 - **Three results.** The step summary prints pass, fail or inconclusive. Only fail exits non-zero. Inconclusive prints a warning and is **never retried**: re-running until green would turn a statistical gate into a coin toss.
 
 ## How `must_pass_rate: 0.90` is applied (pending team review)
