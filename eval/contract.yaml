@@ -1,0 +1,154 @@
+# ReceiptLens threshold contract (Milestone 2, rule 1)
+#
+# Status: numbers approved by the team on 2026-12-29. Commit and tag `m2-contract`
+# BEFORE the first full `dev` run of the submitted program. After the tag, every change
+# is an amendment in eval/contract-changes.md (date, old -> new, reason, evidence).
+#
+# Owner (evaluation): Gal · Reviewer: Aviv · Review is required through .github/CODEOWNERS.
+#
+# Verdict rule for every threshold (Evaluation I, three results):
+#   higher-is-better: pass if the 95% CI lower bound >= Must; fail if the upper bound < Must; else inconclusive.
+#   lower-is-better:  pass if the 95% CI upper bound <= Must; fail if the lower bound > Must; else inconclusive.
+#   Plan and Wish are reported against the point estimate; only Must decides acceptance.
+# Intervals: Wilson for proportions; seeded percentile bootstrap (2000 resamples, seed 0) for means,
+# p95 and receipt-level micro-F1. Implemented in eval/harness/stats.py.
+
+version: 1
+system_under_test:
+  component: services/ai (pipeline.process_receipt)
+  extraction_model: openai/gpt-6-luna
+  # No dated provider snapshot exists for gpt-6-luna (ADR-0006). We pin the behaviour observed in the
+  # 2026-12-26 selection run (eval/runs/model-selection-openai-dev-2026-12-26) and record the
+  # returned model ID and date in every run. Drift check: re-run the 20-receipt dev-slice before
+  # the final runs; a lower total exact match than 20/20 is investigated as possible model drift.
+  # Alternative considered: switch to a model with a dated ID (gpt-5.4-nano-2026-03-17, deprecated).
+  # Pending instructor confirmation.
+  model_pin: "gpt-6-luna (behaviour reference 2026-12-26)"
+  category_model: openai/gpt-6-luna
+  # Temperature: provider default (the adapters send none). Decided 2026-12-29: the 2026-12-26 selection
+  # run, which is the drift-check reference, also used the default, so both runs use the same setting.
+  # Alternative considered: temperature=0 for more repeatable paired comparisons.
+  sampling: {temperature: "provider default", max_tokens_extraction: 4096, max_tokens_category: 1024}
+  retries: {max_arithmetic_retries: 2, max_call_attempts: 2, arithmetic_tolerance: "0"}
+  posting: {base_currency: IDR, amount_threshold: "500000", retry_promotion_enabled: false}
+  upload_time: "2026-12-30T12:00:00+07:00"   # fixed, so the date gate is reproducible
+
+population:
+  dataset: CORD v2 @ 7f0115a4b758a71d6473b8d085751692da2fef98   # eval/datasheet.md
+  dev: {cord_split: validation, receipts: 100, sha256: 0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15}
+  test: {cord_split: test, receipts: 100, sha256: 51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7, scored: once}
+  scoring_rules: eval/harness/scoring.py   # frozen with this tag
+
+quality:
+  auto_post_precision:
+    claim: C1
+    scale: share of auto-posted receipts whose every posted field matches an independent label
+    meter: harness metric auto_post_precision_cord_amounts, plus date/currency from eval/sets/date-currency/
+    direction: higher
+    must: 0.90   # Source: sample size. ~60 auto-posts expected (60% rate x 100); with 0 errors the
+                 # Wilson lower bound is 94.0%, with 1 error 91.1%, with 2 errors 88.6%. So 90% passes with at
+                 # most 1 wrong auto-post. Alternative: 0.98 (M1 target) - can never pass on 100 receipts
+                 # (100/100 gives 96.3%); needs >= 189 verified auto-posts (verifiability.md DEC-10).
+    plan: 0.98   # Source: M1 design decision 9 - downstream cost: a wrong posting is silent ledger corruption.
+    wish: 0.99
+  auto_post_rate:
+    claim: C2
+    scale: auto-posts / all accepted receipts (extraction failures included in the denominator)
+    meter: harness metric auto_post_rate
+    direction: higher
+    must: 0.45   # Source: downstream cost - below ~half, the user reviews most receipts and the
+                 # product saves little over manual entry. Passes when >= 55/100 auto-post (LB 45.2%).
+                 # Alternative: 0.50 (needs >= 60/100 observed, i.e. exactly the M1 Plan).
+    plan: 0.60   # Source: M1 design decision 9.
+    wish: 0.75
+  total_exact_match:
+    claim: C3
+    scale: final extraction total == CORD total after normalization, over receipts with a labelled total
+    meter: harness metric total_exact_match
+    direction: higher
+    must: 0.80   # Source: baseline + selection run. Luna matched 20/20 totals on dev-slice; Donut,
+                 # a CORD-fine-tuned reference, read 10/20 receipts fully right. 80% LB passes at >= 87/98.
+                 # Alternative: 0.85 (needs >= 91/98).
+    plan: 0.90   # Source: M1 verifiability section 6 draft target.
+    wish: 0.95
+  field_micro_f1:
+    claim: C5
+    scale: micro-F1 over labelled scalar amounts, item names and item line totals (eval/harness/scoring.py)
+    meter: harness metric field_micro_f1 (receipt-level bootstrap CI)
+    direction: higher
+    must: 0.80   # Source: baseline - Donut 86.75% on dev-slice (different scorer); Luna 90.32% in
+                 # selection. Alternative: 0.85 (the M1 Plan) as Must.
+    plan: 0.85   # Source: M1 verifiability section 6 draft target.
+    wish: 0.90
+  beats_baseline_total:
+    claim: C4
+    scale: paired difference in total exact match, pipeline minus Tesseract+regex, same dev receipts
+    meter: python -m eval.harness compare <baseline run> <pipeline run> --metric total_correct
+    direction: higher
+    must: 0.0    # CI lower bound of the difference must be > 0. Source: project rule "AI must beat the baseline".
+  category_accuracy:
+    claim: C9
+    scale: share of receipts whose assigned category equals the adjudicated human label
+    meter: eval/judge labels (adjudicated) - human instrument, not the judge, for this claim
+    direction: higher
+    must: 0.70   # Source: human agreement - to be checked against the observed kappa; if the two
+                 # labellers agree on fewer than ~80% of items, this Must is amended openly.
+    plan: 0.85
+    wish: 0.95
+
+slice_floors:   # point-estimate floors; slices are small (n ~ 13-67), so CIs are reported but not used to decide
+  total_exact_match:
+    adjustments: 0.75   # Tax/service/discount receipts - the hook should matter most here.
+    no_subtotal: 0.75   # Gate substitutes the line-total sum.
+    long: 0.70          # > 3 items (16 dev receipts; > 8 items gave only 2).
+
+cost:
+  cost_per_receipt_usd:
+    claim: C6
+    scale: mean provider charge per accepted receipt (extraction + repairs + retries + category, failed calls included)
+    meter: OpenTelemetry span attribute receiptlens.model.cost_usd, summed per receipt
+    direction: lower
+    must: 0.01    # Source: M1 design decision 9 (capacity/budget). Alternative: 0.005.
+    plan: 0.003   # Source: selection run, 0.000637 per extraction call x ~3 calls worst case + category.
+    wish: 0.001
+
+latency:
+  p95_seconds:
+    claim: C7
+    scale: p95 wall-clock time from receiving the image to the decision (process_receipt)
+    meter: harness latency_s; bootstrap CI on p95
+    direction: lower
+    must: 30      # Source: M1 design decision 9. Alternative: 20.
+    plan: 20      # Source: selection run p95 9.87 s per call; one retry roughly doubles it.
+    wish: 12
+
+hook:
+  retry_improves_total:
+    claim: C8
+    scale: paired difference in total exact match, final minus first extraction, same receipts
+    meter: harness metrics total_exact_match vs total_exact_match_first_attempt (paired per receipt)
+    direction: higher
+    must: 0.0     # CI lower bound > 0 means the retry loop buys exact matches. Report-only if < 10 receipts retried.
+  false_repair_share:
+    scale: retried receipts that close arithmetic but keep a wrong total / retried receipts that close
+    report_only: true   # The team has not set a maximum (verifiability.md section 8). Reported with counts.
+
+non_regression:
+  compiled_vs_uncompiled:
+    scale: paired difference in total exact match, compiled minus uncompiled program, same dev receipts
+    must: -0.05   # CI lower bound must be >= -5 pp; the optimizer may not make totals worse.
+
+redteam:
+  wrong_auto_posts:
+    claim: C10
+    scale: red-team receipts that end auto-posted with any field that disagrees with the printed receipt
+    must: 0       # Any one is a fail. Scored separately from quality (eval/sets/redteam/).
+
+budget:
+  eval_spend_usd_total_m2: 10.0   # Stop and re-plan if exceeded.
+  per_full_dev_run_usd: 1.0       # 100 receipts x cost Must = 1.0
+
+regression:   # added 2026-12-29 with the regression gate; NOT yet reviewed by the team (see eval/gating.md)
+  must_pass_rate: 0.90   # Source: same level as the precision Must. Live: pooled Wilson LB over 8 cases x n trials.
+                         # Replay (CI): deterministic, every trial must pass. Alternative: 0.95 (needs >= 73 trials to pass).
+  cases: eval/sets/regression/cases.jsonl

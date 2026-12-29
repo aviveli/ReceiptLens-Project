@@ -41,3 +41,15 @@ We use **option 3**:
 ## Revisit when
 
 The pinned revision becomes unavailable, or CI download time becomes a problem. Then consider caching the verified files in CI or mirroring them, and record the change in a new ADR.
+
+## Amendment (2026-12-29, M2): separate `train` and `dev`
+
+Milestone 2 asks for three roles: develop on `train`, select on `dev`, score `test` once. Point 3 above merged CORD train and validation into one 900-receipt `dev`. The team changed the mapping:
+
+| ReceiptLens split | CORD split | Receipts |
+|---|---|---:|
+| `train` | train | 800 |
+| `dev` | validation | 100 |
+| `test` | test | 100 |
+
+Reason: if the optimizer took its demonstrations from the same receipts used to select and report, the `dev` numbers would be optimistic. A full `dev` run on 900 receipts would also cost about nine times more for no gain in the selection decision. The agent recommended this mapping; the team accepted it. The fetch and checksum rules above are unchanged. See [eval/datasheet.md](../../eval/datasheet.md#4-splits-used-by-receiptlens).

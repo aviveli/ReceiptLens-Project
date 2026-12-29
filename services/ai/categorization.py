@@ -34,6 +34,15 @@ def normalize_item_name(name: str) -> str:
     return " ".join(re.sub(r"[\W_]+", " ", name).split())
 
 
+# Bags and Fees describe extra lines, not what the receipt was for (category list v2, M2).
+# They decide a receipt only when every named item maps to one of them.
+SECONDARY_CATEGORIES = frozenset({ExpenseCategory.BAGS, ExpenseCategory.FEES})
+
+
+def _largest(spend: dict[ExpenseCategory, Fraction]) -> ExpenseCategory:
+    return max((category for category in ExpenseCategory if category in spend), key=spend.__getitem__)
+
+
 def categorize(
     receipt: ReceiptExtraction | None,
     item_category_map: Mapping[str, ExpenseCategory],
@@ -42,37 +51,44 @@ def categorize(
     max_call_attempts: int = 2,
     wait: Callable[[float], None] = sleep,
 ) -> CategorizationResult:
-    """Use normalized map keys and send only original, nonblank names on a miss."""
-    names = []
-    spend: dict[ExpenseCategory, Fraction] = {}
+    """Use normalized map keys and send only original, nonblank names on a miss.
+
+    Bags and Fees never outweigh other items: the largest-spend rule runs over the other matched
+    categories, and the model sees only the names not mapped to Bags or Fees.
+    """
+    unmapped: list[str] = []
+    primary: dict[ExpenseCategory, Fraction] = {}
+    secondary: dict[ExpenseCategory, Fraction] = {}
     invalid_mapping = False
     for item in receipt.line_items if receipt is not None else ():
         if item.name is None or not item.name.strip():
             continue
-        names.append(item.name)
         normalized = normalize_item_name(item.name)
         mapped = item_category_map.get(normalized) if normalized else None
         if mapped is None:
+            unmapped.append(item.name)
             continue
         try:
             category = ExpenseCategory(mapped)
         except ValueError:
             invalid_mapping = True
             continue
+        spend = secondary if category in SECONDARY_CATEGORIES else primary
         spend.setdefault(category, Fraction())
         if item.line_total is not None:
             spend[category] += Fraction(item.line_total)
 
     if invalid_mapping:
         _LOGGER.warning("Item Category Map contains an invalid category for a matched item")
-    if spend:
-        chosen = max((category for category in ExpenseCategory if category in spend), key=spend.__getitem__)
-        return CategorizationResult(CategoryAssignment(category=chosen, source=CategorySource.ITEM_TABLE))
+    if primary:
+        return CategorizationResult(CategoryAssignment(category=_largest(primary), source=CategorySource.ITEM_TABLE))
+    if secondary and not unmapped and not invalid_mapping:
+        return CategorizationResult(CategoryAssignment(category=_largest(secondary), source=CategorySource.ITEM_TABLE))
 
     attempts = ()
-    if names and not invalid_mapping:
+    if unmapped and not invalid_mapping:
         attempts = call_with_attempts(
-            lambda: classifier.classify(tuple(names)), max_call_attempts=max_call_attempts, wait=wait,
+            lambda: classifier.classify(tuple(unmapped)), max_call_attempts=max_call_attempts, wait=wait,
         )
         suggestion = attempts[-1].result
         if isinstance(suggestion, CategorySuggestion):

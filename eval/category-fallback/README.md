@@ -8,7 +8,7 @@ This check tests whether `openai/gpt-6-luna` can stay as the text-only category 
 
 ## Procedure
 
-1. Two members label every case independently in `label_a` and `label_b`. Use one category from the v1 list: Food & Dining, Groceries, Transport, Shopping, Health, Entertainment, Bills & Utilities, Other. Do not look at the other member's labels or at model output.
+1. Two members label every case independently in `label_a` and `label_b`. Use one category from the v2 list: Food & Dining, Groceries, Transport, Shopping, Health, Entertainment, Bills & Utilities, Other, Bags, Fees. Do not look at the other member's labels or at model output.
 2. Commit the labels. Compare the two columns together, settle each disagreement, and write the result in `adjudicated_label`. Record each disagreement and its resolution in the journal.
 3. Before the run, a member writes a prediction entry in [the journal](../../docs/journal.md). The entry states the expected number of correct cases and the minimum number of correct cases that keeps Luna as the fallback.
 4. Run the check with that minimum:

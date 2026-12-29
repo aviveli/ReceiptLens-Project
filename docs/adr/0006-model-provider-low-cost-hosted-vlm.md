@@ -88,6 +88,8 @@ The [OpenAI comparison](../../eval/runs/model-selection-openai-dev-2026-12-26/me
 
 The selection rule chose `openai/gpt-6-luna` for extraction. Both models matched all 20 totals, and Luna cost about one eighth as much. Terra had higher field micro-F1 and lower API latency. The run compared models within OpenAI only. It did not measure auto-post precision or full pipeline latency.
 
+**Selection record.** On 2026-12-26 (run started 17:08 UTC) the team ran [`scripts/compare_cord_models.py`](../../scripts/compare_cord_models.py) on the 20-receipt CORD validation slice (dataset SHA-256 `0d0f6dac…0c15`). The run requested `openai/gpt-6-luna` and `openai/gpt-6.1-terra`. The API returned the model IDs `gpt-6-luna` and `gpt-6.1-terra` on every one of the 20 responses for each model (`response_model` in the [run record](../../eval/runs/model-selection-openai-dev-2026-12-26/metrics.json)). Luna was selected over Terra because both read 20/20 totals exactly, the selection rule's primary metric, and Luna's mean estimated cost was about one eighth of Terra's (USD 0.000637 vs 0.005089 per receipt). The team accepted Terra's higher field micro-F1 (95.05% vs 90.32%) and lower latency as the price of that cost difference. The run date records *when* Luna was tested. It is not a snapshot ID, and it does not fix which model version a later request receives (see [Snapshot pinning](#snapshot-pinning-for-m2)).
+
 #### Category fallback check
 
 Status: **not run**. The [category fallback check](../../eval/category-fallback/README.md) has 20 text-only cases. Two members must label them independently before the run. The team sets the minimum number of correct cases in a journal prediction before the run. If Luna reaches that minimum, it stays as `category_model`. If not, run the same check on another model and record the choice here.
@@ -110,6 +112,14 @@ Status: **waiting for instructor confirmation**. Send this question before the `
 > Our M2 extraction model is OpenAI `gpt-6-luna`. OpenAI publishes no dated snapshot for it, and the API returns `gpt-6-luna` as the model ID. Is that ID acceptable as pinned if every run records the returned model ID, the run date and the git SHA? Or must we use a model that has a dated snapshot ID?
 
 If the instructor accepts the ID, record the answer and its date here. If not, select a model with a dated snapshot ID, run the selection again, and record the change in this ADR.
+
+**Team decision (2026-12-29), until the instructor answers.** A snapshot ID is assigned by the provider, so the team cannot create one. Instead, the team pins the *behaviour* observed on the selection date:
+
+1. The reference is the [2026-12-26 selection run](../../eval/runs/model-selection-openai-dev-2026-12-26/metrics.json): `gpt-6-luna`, 20/20 exact totals on the dev-slice.
+2. Every harness run records the requested model, the model ID the API returns, the run date and the git SHA (`config.json` in the run folder).
+3. Before the final `dev` run and before the single `test` run, the team re-runs the 20-receipt dev-slice. If total exact match falls below 20/20, or the returned model ID changes, the team treats it as possible model drift and records it in the improvement log before going on.
+
+The contract names this pin as `gpt-6-luna (behaviour reference 2026-12-26)` ([eval/contract.yaml](../../eval/contract.yaml)). It does not claim a dated provider snapshot.
 
 ## Consequences
 
