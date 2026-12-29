@@ -221,6 +221,33 @@ class CategorizationTests(unittest.TestCase):
         self.assertIs(result.categorization.assignment.source, CategorySource.LLM)
         self.assertTrue(result.categorization.assignment.needs_confirmation)
 
+    def test_bags_and_fees_never_outweigh_other_items(self):
+        classifier = Mock()
+        table = {**TABLE, "plastic bag": ExpenseCategory.BAGS, "take away charge": ExpenseCategory.FEES}
+        items = [{"name": "LATTE", "line_total": "20000"}, {"name": "Plastic Bag", "line_total": "90000"}]
+        result = categorize(receipt(line_items=items), table, classifier)
+        self.assertIs(result.assignment.category, ExpenseCategory.FOOD_AND_DINING)
+        classifier.classify.assert_not_called()
+
+    def test_unmapped_items_beside_a_bag_go_to_the_model_without_the_bag(self):
+        classifier = Mock()
+        classifier.classify.return_value = ModelReading(CategorySuggestion(category=ExpenseCategory.FOOD_AND_DINING))
+        table = {"plastik 25": ExpenseCategory.BAGS}
+        items = [{"name": "Vandoolen", "line_total": "30000"}, {"name": "PLASTIK 25", "line_total": "500"}]
+        result = categorize(receipt(line_items=items), table, classifier)
+        classifier.classify.assert_called_once_with(("Vandoolen",))
+        self.assertIs(result.assignment.source, CategorySource.LLM)
+        self.assertTrue(result.assignment.needs_confirmation)
+
+    def test_only_bags_and_fees_decide_by_spend_then_list_order(self):
+        classifier = Mock()
+        table = {"plastic bag": ExpenseCategory.BAGS, "take away charge": ExpenseCategory.FEES}
+        items = [{"name": "plastic bag", "line_total": "1000"}, {"name": "take away charge", "line_total": "1000"}]
+        result = categorize(receipt(line_items=items), table, classifier)
+        self.assertIs(result.assignment.category, ExpenseCategory.BAGS)  # tie: Bags comes first in v2
+        self.assertIs(result.assignment.source, CategorySource.ITEM_TABLE)
+        classifier.classify.assert_not_called()
+
     def test_exhausted_category_transport_calls_do_not_block_posting(self):
         classifier = Mock()
         timeout = ReadingFailure(ReviewReason.EXTRACTION_FAILED, "Model call timed out", retry_delay=2.0)

@@ -16,7 +16,7 @@ MODEL = "luna"
 MAX_TOKENS = 1024
 CATEGORIES = (
     "Food & Dining", "Groceries", "Transport", "Shopping",
-    "Health", "Entertainment", "Bills & Utilities", "Other",
+    "Health", "Entertainment", "Bills & Utilities", "Other", "Bags", "Fees",
 )
 CASES = Path(__file__).resolve().parents[1] / "eval" / "category-fallback" / "cases.csv"
 PROMPT = (

@@ -83,7 +83,7 @@ class ReceiptExtraction(_Contract):
 
 
 class ExpenseCategory(StrEnum):
-    """Version 1 in tie-break order."""
+    """Version 2 in tie-break order. v2 (M2) appends Bags and Fees after Other, so v1 tie-breaks are unchanged."""
 
     FOOD_AND_DINING = "Food & Dining"
     GROCERIES = "Groceries"
@@ -93,6 +93,8 @@ class ExpenseCategory(StrEnum):
     ENTERTAINMENT = "Entertainment"
     BILLS_AND_UTILITIES = "Bills & Utilities"
     OTHER = "Other"
+    BAGS = "Bags"
+    FEES = "Fees"
 
 
 class CategorySuggestion(_Contract):

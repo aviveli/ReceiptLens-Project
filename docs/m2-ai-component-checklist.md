@@ -16,7 +16,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | Step | ✅ | 🟡 | ⬜ |
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
-| 2. Evaluation suite | 13 | 0 | 5 |
+| 2. Evaluation suite | 14 | 0 | 4 |
 | 3. Labels, κ and judge | 0 | 0 | 10 |
 | 4. Optimize, run, experiment | 0 | 0 | 7 |
 | 5. Report and documents | 1 | 0 | 9 |
@@ -64,12 +64,15 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
   - Keep the provider default and write the reason in the contract comment.
 - **Done when:** the contract states the value, and the code matches it.
 
-### 5. Seed the Item Category Map from `train`
+### 5. Seed the Item Category Map from `train` ✅ (2026-12-29)
+
+- **Done:** 111 names mapped, 39 left blank. Bags and Fees became categories (list v2), and they never outweigh other items ([OpenSpec change `m2-category-list-v2`](../openspec/changes/m2-category-list-v2/proposal.md)). Still open from that change: glossary entries (task 1.5).
+
 
 - **Who:** one member (≈ 30 min). **Where:** [`eval/config/item-category-map.csv`](../eval/config/item-category-map.csv) (150 most frequent item names in CORD train, already generated).
 - **How:**
   1. Open the CSV in VS Code or Excel. Keep the columns `name,count,category`.
-  2. In `category`, write exactly one of: `Food & Dining`, `Groceries`, `Transport`, `Shopping`, `Health`, `Entertainment`, `Bills & Utilities`, `Other`. The spelling must be exact.
+  2. In `category`, write exactly one of: `Food & Dining`, `Groceries`, `Transport`, `Shopping`, `Health`, `Entertainment`, `Bills & Utilities`, `Other`, `Bags`, `Fees` (v2 list, [OpenSpec change](../openspec/changes/m2-category-list-v2/proposal.md)). The spelling must be exact.
   3. Leave `category` empty when you are not sure. An empty row stays unmapped, and the LLM fallback decides.
   4. Do **not** add names from `dev` receipts: that would leak dev into the configuration.
   5. Commit: `git commit -m "Seed the Item Category Map from train (<name>)"`.
@@ -203,7 +206,7 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 | ✅ | CODEOWNERS for the contract (enable *Require review from Code Owners* on GitHub) | [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Gal |
 | ⬜ | Instructor answer on the snapshot | ADR-0006. Do next 3 | |
 | ✅ | Temperature decision: provider default, same as the selection run | `contract.yaml` | Gal |
-| ⬜ | Seed the Item Category Map from train | `eval/config/item-category-map.csv`. Do next 5 | |
+| ✅ | Seed the Item Category Map from train: 111 mapped, 39 left blank; Bags and Fees added as list v2 | [`eval/config/item-category-map.csv`](../eval/config/item-category-map.csv), [OpenSpec change](../openspec/changes/m2-category-list-v2/proposal.md) | team |
 | ⬜ | Human-verified date/currency sample | `eval/sets/date-currency/dev.csv`. Do next 6 | |
 | ⬜ | **Commit the contract and tag `m2-contract`** | git. Do next 9 | |
 | ⬜ | Baseline through the same harness on `dev`, with CIs, cost, latency; explain the gap to published numbers | `eval/runs/baseline-dev-<date>/` (#12, #13). Do next 10 | |
