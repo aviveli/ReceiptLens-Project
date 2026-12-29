@@ -111,6 +111,14 @@ Status: **waiting for instructor confirmation**. Send this question before the `
 
 If the instructor accepts the ID, record the answer and its date here. If not, select a model with a dated snapshot ID, run the selection again, and record the change in this ADR.
 
+**Team decision (2026-12-29), until the instructor answers.** A snapshot ID is assigned by the provider, so the team cannot create one. Instead, the team pins the *behaviour* observed on the selection date:
+
+1. The reference is the [2026-12-26 selection run](../../eval/runs/model-selection-openai-dev-2026-12-26/metrics.json): `gpt-6-luna`, 20/20 exact totals on the dev-slice.
+2. Every harness run records the requested model, the model ID the API returns, the run date and the git SHA (`config.json` in the run folder).
+3. Before the final `dev` run and before the single `test` run, the team re-runs the 20-receipt dev-slice. If total exact match falls below 20/20, or the returned model ID changes, the team treats it as possible model drift and records it in the improvement log before going on.
+
+The contract names this pin as `gpt-6-luna (behaviour reference 2026-12-26)` ([eval/contract.yaml](../../eval/contract.yaml)). It does not claim a dated provider snapshot.
+
 ## Consequences
 
 - **Positive:** Luna's mean estimated cost was USD 0.000637 for one extraction call. The full pipeline cost, including retries and category fallback, still needs measurement.

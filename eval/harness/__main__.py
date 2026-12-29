@@ -1,0 +1,244 @@
+"""ReceiptLens evaluation harness.
+
+    python -m eval.harness run --system pipeline --split dev-slice
+    python -m eval.harness run --system baseline --split dev
+    python -m eval.harness compare eval/runs/<A> eval/runs/<B> --metric total_correct
+    python -m eval.harness fetch --split train
+    python -m eval.harness top-items --split train --n 150 > eval/config/item-category-map.csv
+"""
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from collections.abc import Mapping
+from typing import Any
+
+from eval.harness.cord import SPLITS, fetch_split, load_rows
+from eval.harness.run import (
+    PromptRecorder,
+    RunConfig,
+    baseline_record,
+    environment,
+    new_run_dir,
+    pipeline_record,
+    progress,
+    write_run,
+)
+from eval.harness.scoring import load_date_currency
+from eval.harness.stats import paired_bootstrap_diff
+from scripts.fetch_cord_v2 import DEFAULT_DIR
+from services.ai.contracts import ExpenseCategory
+from services.ai.gates import PostingSettings
+
+EVAL_DIR = Path(__file__).resolve().parents[1]
+DEFAULT_MAP = EVAL_DIR / "config" / "item-category-map.csv"
+# Fixed so that the future-date gate gives the same answer on every rerun.
+DEFAULT_UPLOAD_TIME = "2026-12-30T12:00:00+07:00"
+
+
+class _MemorySpans:
+    def __init__(self) -> None:
+        from opentelemetry import trace
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+        from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+        self._exporter = InMemorySpanExporter()
+        provider = TracerProvider()
+        provider.add_span_processor(SimpleSpanProcessor(self._exporter))
+        trace.set_tracer_provider(provider)
+        self.returned_models: set[str] = set()
+
+    def drain(self) -> list[Mapping[str, Any]]:
+        spans: list[Mapping[str, Any]] = [dict(span.attributes or {}) for span in self._exporter.get_finished_spans()]
+        self._exporter.clear()
+        self.returned_models.update(str(s["gen_ai.response.model"]) for s in spans if "gen_ai.response.model" in s)
+        return spans
+
+
+def load_item_map(path: Path) -> dict[str, ExpenseCategory]:
+    """Item Category Map from CSV (columns name,category; blank category = not mapped) or JSON {name: category}.
+
+    Keys are normalized with the same function the categorizer uses, so a CSV row matches at runtime.
+    """
+    from services.ai.categorization import normalize_item_name
+
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".json":
+        pairs = list(json.loads(text).items())
+    else:
+        import csv
+
+        pairs = [(line["name"], line["category"]) for line in csv.DictReader(text.splitlines()) if line["category"].strip()]
+    return {normalize_item_name(name): ExpenseCategory(category.strip()) for name, category in pairs}
+
+
+def _fetch(args: argparse.Namespace) -> int:
+    if args.split == "test" and not args.confirm_test:
+        sys.exit("Refusing to fetch test without --confirm-test.")
+    for path in fetch_split(args.split, args.data_dir):
+        print(f"Verified {path}")
+    return 0
+
+
+def _top_items(args: argparse.Namespace) -> int:
+    """Print the most frequent item names of a split as a CSV for the team to categorize by hand."""
+    import csv
+    from collections import Counter
+
+    from services.ai.categorization import normalize_item_name
+
+    if args.split not in ("train",):
+        sys.exit("Seed the Item Category Map from train only, so dev and test stay unseen.")
+    rows, _ = load_rows(args.split, args.data_dir)
+    counts = Counter(normalize_item_name(item.name) for row in rows for item in row.gold.items)
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(["name", "count", "category"])
+    for name, count in counts.most_common(args.n):
+        if name:
+            writer.writerow([name, count, ""])
+    return 0
+
+
+def _export_images(args: argparse.Namespace) -> int:
+    """Write the images of a split to a local folder for human labelling (never commit them)."""
+    if args.split == "test":
+        sys.exit("test images stay sealed.")
+    args.out.mkdir(parents=True, exist_ok=True)
+    rows, _ = load_rows(args.split, args.data_dir)
+    for row in rows:
+        suffix = ".png" if row.image.startswith(b"\x89PNG") else ".jpg"
+        (args.out / f"{args.split}-{row.index:03d}{suffix}").write_bytes(row.image)
+    print(f"Wrote images to {args.out}")
+    return 0
+
+
+def _run(args: argparse.Namespace) -> int:
+    if args.split == "test" and not args.confirm_test:
+        sys.exit("Refusing to score test without --confirm-test. Test is scored once, after the prediction entry.")
+    env = environment()
+    if env["git_dirty"] and not args.allow_dirty:
+        sys.exit("services/ or eval/harness has uncommitted changes. Commit first, so the run names its program version.")
+    rows, dataset_sha = load_rows(args.split, args.data_dir, args.limit)
+    labels = load_date_currency(EVAL_DIR / "sets" / "date-currency" / f"{args.split}.csv")
+    config = RunConfig(
+        system=args.system, split=args.split, dataset_sha256=dataset_sha, upload_time=args.upload_time,
+        label=args.label, max_retries=args.max_retries,
+    )
+    upload_time = datetime.fromisoformat(args.upload_time)
+
+    from services.ai.ocr import TesseractReader
+
+    baseline = TesseractReader()
+    records = []
+    spans = None
+    if args.system == "pipeline":
+        from litellm import completion
+
+        from services.ai.vlm import DEFAULT_MODEL, LiteLLMCategoryClassifier, LiteLLMReceiptExtractor
+
+        spans = _MemorySpans()
+        prompts = PromptRecorder(completion)
+        model = args.model or DEFAULT_MODEL
+        category_model = args.category_model or model
+        config.model, config.category_model = model, category_model
+        map_text = args.map.read_text(encoding="utf-8") if args.map.exists() else ""
+        config.item_category_map = str(args.map.relative_to(EVAL_DIR.parent)) if args.map.is_relative_to(EVAL_DIR.parent) else str(args.map)
+        config.item_category_map_sha256 = hashlib.sha256(map_text.encode()).hexdigest()
+        item_map = load_item_map(args.map)
+        extractor = LiteLLMReceiptExtractor(model, complete=prompts)
+        classifier = LiteLLMCategoryClassifier(category_model, complete=prompts)
+        for row in rows:
+            records.append(pipeline_record(
+                row, extractor=extractor, baseline=baseline, classifier=classifier, item_category_map=item_map,
+                settings=PostingSettings(), upload_time=upload_time, config=config, spans=spans, prompts=prompts,
+                date_currency=labels.get(row.index),
+            ))
+            progress(f"row {row.index}: {records[-1]['decision']['outcome']} total_correct={records[-1]['score']['total_correct']}")
+    else:
+        for row in rows:
+            records.append(baseline_record(row, baseline=baseline, date_currency=labels.get(row.index)))
+            progress(f"row {row.index}: total_correct={records[-1]['score']['total_correct']}")
+
+    path = new_run_dir(config)
+    metrics = write_run(path, config, records, spans.returned_models if spans else set(), env)
+    print(json.dumps({"run": str(path), "total_exact_match": metrics["total_exact_match"]}, indent=2))
+    return 0
+
+
+def _load_items(run: Path) -> dict[int, dict[str, Any]]:
+    with (run / "items.jsonl").open(encoding="utf-8") as source:
+        return {record["row"]: record for record in map(json.loads, source)}
+
+
+def _compare(args: argparse.Namespace) -> int:
+    a, b = _load_items(args.run_a), _load_items(args.run_b)
+    rows = sorted(row for row in a.keys() & b.keys() if a[row]["score"].get(args.metric) is not None and b[row]["score"].get(args.metric) is not None)
+    first = [float(a[row]["score"][args.metric]) for row in rows]
+    second = [float(b[row]["score"][args.metric]) for row in rows]
+    only_b = sum(1 for x, y in zip(first, second) if y > x)
+    only_a = sum(1 for x, y in zip(first, second) if x > y)
+    result = {
+        "metric": args.metric, "paired_items": len(rows),
+        "mean_a": sum(first) / len(rows) if rows else None, "mean_b": sum(second) / len(rows) if rows else None,
+        "diff_b_minus_a_ci95": paired_bootstrap_diff(first, second) if rows else None,
+        "b_right_a_wrong": only_b, "a_right_b_wrong": only_a,
+    }
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m eval.harness", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    run = commands.add_parser("run", help="run a system on a split and write eval/runs/<name>/")
+    run.add_argument("--system", choices=["pipeline", "baseline"], required=True)
+    run.add_argument("--split", choices=list(SPLITS), required=True)
+    run.add_argument("--limit", type=int)
+    run.add_argument("--model", help="extraction model ID (default: services.ai.vlm.DEFAULT_MODEL)")
+    run.add_argument("--category-model", help="category model ID (default: the extraction model)")
+    run.add_argument("--map", type=Path, default=DEFAULT_MAP, help="Item Category Map, CSV (name,category) or JSON")
+    run.add_argument("--max-retries", type=int, default=2)
+    run.add_argument("--upload-time", default=DEFAULT_UPLOAD_TIME)
+    run.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
+    run.add_argument("--label", help="suffix for the run folder, e.g. uncompiled")
+    run.add_argument("--allow-dirty", action="store_true", help="allow uncommitted changes (never for reported runs)")
+    run.add_argument("--confirm-test", action="store_true")
+    run.set_defaults(handler=_run)
+
+    compare = commands.add_parser("compare", help="paired comparison of two runs on the same rows")
+    compare.add_argument("run_a", type=Path)
+    compare.add_argument("run_b", type=Path)
+    compare.add_argument("--metric", default="total_correct")
+    compare.set_defaults(handler=_compare)
+
+    fetch = commands.add_parser("fetch", help="download and verify a CORD split")
+    fetch.add_argument("--split", choices=list(SPLITS), required=True)
+    fetch.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
+    fetch.add_argument("--confirm-test", action="store_true")
+    fetch.set_defaults(handler=_fetch)
+
+    top = commands.add_parser("top-items", help="most frequent item names in train, as a CSV to categorize")
+    top.add_argument("--split", default="train")
+    top.add_argument("--n", type=int, default=150)
+    top.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
+    top.set_defaults(handler=_top_items)
+
+    export = commands.add_parser("export-images", help="write split images to a git-ignored folder for labelling")
+    export.add_argument("--split", choices=["train", "dev", "dev-slice"], required=True)
+    export.add_argument("--out", type=Path, default=Path("data/images"))
+    export.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
+    export.set_defaults(handler=_export_images)
+
+    args = parser.parse_args(argv)
+    return args.handler(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

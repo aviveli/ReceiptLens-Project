@@ -1,112 +1,274 @@
-# Milestone 2 checklist: ReceiptLens AI component and evaluation suite
+# Milestone 2 tracker: ReceiptLens AI component and evaluation suite
 
 The AI reads receipt images and suggests an expense category when the Item Category Map has no match. Deterministic code validates the amounts and decides whether to auto-post or send the receipt to human review.
 
-This checklist lists everything required before the M2 submission, in the order it must happen. Deliverable numbers (#) refer to [Milestone 2 requirements](../Instructions/Milestone_2.md) §3. Due: Wed 30 Dec, evening.
+This file is the team's single list of M2 tasks: what is done, what is left, and who does it. Deliverable numbers (#) refer to [Milestone 2 requirements](../Instructions/Milestone_2.md) §3. **Due: Wed 30 Dec, evening.**
 
-**Rules that apply throughout**
+## How to use this file
 
-- Write a prediction entry in `docs/journal.md` **before** every eval run, spike and hook experiment (§4.6). Never edit a prediction after the run.
-- Export every agent session verbatim to `history/`, named by date and member, and link it from the journal (#32).
+- **Status:** ✅ done · 🟡 drafted, needs team review · ⬜ to do · ⛔ blocked (the blocker is named).
+- When you finish a task, change its status in the same commit as the work, and put your name in **Owner**.
+- [Do next](#do-next) explains *what, where and how* for the open tasks, in the order they must happen. The [full tracker](#full-tracker) lists every task.
+- Some steps are graded by the **order in git history**. Never reorder them: the contract tag comes before the first full `dev` run, the 30 blind labels come before the rubric is final, and the judge comes after κ.
+
+## Status at a glance (2026-12-29)
+
+| Step | ✅ | 🟡 | ⬜ |
+|---|---:|---:|---:|
+| 1. AI component | 15 | 0 | 0 |
+| 2. Evaluation suite | 4 | 4 | 10 |
+| 3. Labels, κ and judge | 0 | 0 | 10 |
+| 4. Optimize, run, experiment | 0 | 0 | 7 |
+| 5. Report and documents | 1 | 0 | 9 |
+| 6. Process records and submission | 0 | 0 | 9 |
+
+## Rules that apply throughout
+
+- Write a **prediction entry** in `docs/journal.md` **before** every eval run, spike and hook experiment (§4.6). Never edit a prediction after the run. The template is in [Do next, task 8](#8-write-the-prediction-entry-before-the-first-run).
+- Export every agent session verbatim with `/export` to `history/YYYY-MM-DD-<name>.md` and link it from the journal (#32).
 - Record every failure of the component, the agent or the plan in `improvement-log.md`, with the measurement before and after (#30).
 - Record each time the team overruled the agent: *"The agent proposed X; we chose Y because Z."*
 - Never use gold labels or answer-bearing fields as input to the AI component.
-- Pin the model to a dated snapshot ID. Record git SHA, dataset hash and sampling parameters in every run.
+- Commit before every reported run: the harness refuses to run with uncommitted changes in `services/` or `eval/harness/`.
 
-## Step 1: Build the AI component
+---
 
-### 1. Define the contracts
+## Do next
 
-- [x] Define typed Pydantic models for receipts, line items, categories and decisions. Use exact decimals for amounts and distinguish missing values from zero.
-- [x] Write the first DSPy prompt signatures as a team, without AI assistance.
-- [x] Write the first retry and fallback policy without AI assistance.
-- [x] Commit both first versions before AI critique. Link the commits, critique and accepted or rejected changes in `docs/m2-first-versions.md`.
+Tasks 1–9 must be done **before** the `m2-contract` tag (task 9). Tasks 10–14 come right after it.
 
-### 2. Build the pipeline
+### 1. Review the threshold numbers
 
-- [x] Implement image extraction with a vision-language model. Validate every response and never guess unprinted fields.
-- [x] Implement deterministic arithmetic checks for line items, subtotal, tax, service charge, discount and total.
-- [x] Implement bounded arithmetic retries. Send the image and the exact mismatch, and preserve the original and revised extractions for comparison.
-- [x] Run Tesseract OCR with regex independently to read the total and date.
-- [x] Implement all five auto-post checks: arithmetic, completeness, date, amount and currency, and agreement with the second reader. Record every failed check and its reason.
-- [x] Implement categorization. Check the Item Category Map first. Only if no item matches, send the item names and allowed categories to the text model.
-- [x] Connect the steps into a pipeline. Keep model SDKs out of the deterministic domain code.
+- **Who:** the whole team (15 min together). **Where:** [`eval/contract.yaml`](../eval/contract.yaml).
+- **How:**
+  1. Search the file for `PROPOSED`. Each one has a number, its source, and an alternative.
+  2. For each, keep it or change it. If you change a number, also change it in [`eval/claims.md`](../eval/claims.md) (the decision-rule column) and in the table of [ADR-0008](adr/0008-threshold-derivation.md).
+  3. In ADR-0008, *Alternatives considered*, replace the `TODO (team)` row with one alternative **you** discussed and why you rejected it.
+  4. Delete the word `PROPOSED` from each comment you accept.
+  5. Fill the `Owner:` and `Reviewer:` lines at the top of `contract.yaml`, `claims.md` and `datasheet.md` (two different people).
+- **Done when:** no `PROPOSED` and no `TODO` is left in the three files.
 
-### 3. Test, measure and document
+### 2. Name the evaluation owner in CODEOWNERS
 
-- [x] Trace every model call with OpenTelemetry. Record the model ID, token counts, cost, latency and retry index (#11).
-- [x] Test every deterministic step and every degraded mode in `services/ai/tests/` with stubbed or replayed model responses. Never call a live model in unit tests (#10). Use the offline test cases below.
-- [x] Make `pyright` clean. Confirm that the domain core imports no LLM SDK (#5).
-- [x] Write [`docs/m2-decomposition.md`](m2-decomposition.md) (#6, #7):
-  - [x] Diagram of the steps, each marked deterministic (D) or model-based (L).
-  - [x] For every L step: signature, semantic postconditions (at least vocabulary membership and grounding) and failure policy.
-  - [x] Why the split falls where it does: where the evidence or the verification changes.
-  - [x] Degradation table: failure mode, trigger, record produced, downstream consequence. Retries must change something, and fallbacks honour the same contract.
+- **Who:** the evaluation owner. **Where:** a new file `.github/CODEOWNERS`.
+- **How:** create the file with one line, using the owner's GitHub username:
+  ```
+  /eval/contract.yaml @<github-username>
+  ```
+  Then, on GitHub: *Settings → Branches → main → Require review from Code Owners* (needs repo admin, Aviv).
+- **Done when:** a PR that changes `eval/contract.yaml` asks the owner for review.
 
-## Step 2: Evaluation suite (before the first full `dev` run)
+### 3. Send the snapshot question to the instructor
 
-The contract must be committed and tagged **before** the first full `dev` run of the submitted program (Rule 1). Git history is the evidence.
+- **Who:** Aviv (or whoever emails the instructor). **Where:** the question is ready in [ADR-0006, Snapshot pinning](adr/0006-model-provider-low-cost-hosted-vlm.md#snapshot-pinning-for-m2).
+- **How:** copy the quoted question into an email or forum post. When the answer arrives, write it and its date under *Status* in ADR-0006.
+- **Until then:** the team pin (behaviour reference 2026-12-26 plus a drift check) is already in the contract. Nothing is blocked.
 
-- [ ] Write `eval/datasheet.md` from the datasheet template: source, sampling, time window, label provenance, version and hash, split sizes, missing labels, known leakage and the slices you report on, with reasons (#14).
-- [ ] Build the human-verified date and currency sample. Inspect each image and record the printed value or `not_present`. CORD has no labels for these fields (see [dataset.md](dataset.md#scoring-policy-for-unlabelled-fields)).
-- [ ] Write `eval/claims.md`. One row per claim with property, population, instrument, sample and aggregation, and a decision rule that can fail. State the sample size the rule needs and the difference it can detect (#15, §4.3).
-- [ ] Write `eval/contract.yaml` for quality, cost per item and latency: scale, meter, Must (lower confidence bound), Plan, Wish, conditions, slice floors, non-regression and budget. Comment each number with its source and the alternative value considered (#16, §4.2). Require review by the evaluation owner in CODEOWNERS.
-- [ ] Write the threshold-derivation ADR (#3).
-- [ ] **Commit `eval/contract.yaml` and tag the commit `m2-contract`.**
-- [ ] Create `eval/contract-changes.md`. Record every later change with date, old → new, reason and evidence, or write "none" (#17).
-- [ ] Build the harness: one CLI command (for example `receiptlens eval --split dev`) that logs every input, output and assembled context and writes a run folder with metrics, CIs, slices, cost and latency (#18).
-- [ ] Run the baseline through the same harness and metric. Record `dev` scores with CIs, cost and latency in `eval/runs/baseline-dev-<date>/`. Reproduce the published numbers or explain the gap (#12, #13).
-- [ ] Build `eval/sets/regression/`: must-pass cases, separate from the representative sample, each with *n* runs and a pass count (#20).
-- [ ] Build `eval/sets/redteam/`: at least 20 receipts with injected instructions or adversarial content. Record the property each one tests and score them separately from quality (#21).
-- [ ] Write `eval/gating.md`: instrument and decision rule for each claim (#19).
-- [ ] Add a CI job in `.github/workflows/` that runs the regression gate on a small slice with statistical acceptance and three results (pass, fail, inconclusive). Test deterministic code with replay cassettes. CI never retries until green (#19).
+### 4. Decide the sampling temperature
 
-## Step 3: Team-labelled dimension and judge
+- **Who:** the AI-component owner. **Where:** `services/ai/vlm.py`, method `_request` (the `self._complete(...)` call), and `system_under_test.sampling` in `contract.yaml`.
+- **Why:** rule 4 asks you to record the sampling parameters. Today the adapters send no temperature, so the provider default is used.
+- **How:** choose one:
+  - Add `temperature=0` to the `self._complete(...)` call. Results are more repeatable. Run `python -m pytest services/ai/tests` afterwards.
+  - Keep the provider default and write the reason in the contract comment.
+- **Done when:** the contract states the value, and the code matches it.
 
-The team-labelled dimension is **expense category** and the **auto-post vs. needs review** decision. Grading checks the order of these steps through the commit history (§4.4).
+### 5. Seed the Item Category Map from `train`
 
-- [ ] Run the pipeline on about 20 `dev` receipts and draft `eval/judge/rubric.md`. Each criterion has a scale and anchored examples taken from real outputs (#23). Commit this first version.
-- [ ] Two members each label the same 30 items **alone**: no AI help and no discussion. One file per labeller in `eval/judge/labels/`, with labeller and date (#24).
-- [ ] Compute κ on the 30 items.
-- [ ] Review the disagreements together. For each one, find the rubric clause that allowed both readings. Revise the rubric and commit the revised version (#23).
-- [ ] Update `docs/glossary.md` with the terms the disagreements settled, linked to the disagreement (#2).
-- [ ] Label the remaining items, up to at least 100 per labeller. Compute κ again.
-- [ ] Write `eval/judge/agreement.md`: κ on the first 30, the disagreements and rubric clauses, the rubric changes and κ on the remaining items (#25).
-- [ ] **Only then** write the judge program in `eval/judge/`. Use a judge model different from the generator, or explain in the ADR why that is acceptable (#26).
-- [ ] Tune the judge on part of the labels. Measure it on the rest in `eval/judge/calibration.md`: agreement, κ, error rates per class, and which claims it is and is not good enough for (#27).
-- [ ] Write the judge-design ADR (#3).
+- **Who:** one member (≈ 30 min). **Where:** [`eval/config/item-category-map.csv`](../eval/config/item-category-map.csv) (150 most frequent item names in CORD train, already generated).
+- **How:**
+  1. Open the CSV in VS Code or Excel. Keep the columns `name,count,category`.
+  2. In `category`, write exactly one of: `Food & Dining`, `Groceries`, `Transport`, `Shopping`, `Health`, `Entertainment`, `Bills & Utilities`, `Other`. The spelling must be exact.
+  3. Leave `category` empty when you are not sure. An empty row stays unmapped, and the LLM fallback decides.
+  4. Do **not** add names from `dev` receipts: that would leak dev into the configuration.
+  5. Commit: `git commit -m "Seed the Item Category Map from train (<name>)"`.
+- **Done when:** the file is committed. The harness loads it automatically.
 
-## Step 4: Optimize, run and experiment
+### 6. Label date and currency on the 100 dev receipts
 
-- [ ] Optimize the DSPy program (BootstrapFewShot, MIPROv2 or GEPA). Save the compiled artifact in `artifacts/` with its optimization cost. Read the generated instructions and log any that contradict the spec in the improvement log (#9).
-- [ ] Run the paired comparison of the compiled and uncompiled programs on the same `dev` receipts. Commit the runs to `eval/runs/` (#22).
-- [ ] Run the full `dev` evaluation of the submission candidate. Commit every `dev` run that supports a reported number (#22).
-- [ ] Categorize the first failures yourselves before any agent does. Start the failure taxonomy in the improvement log.
-- [ ] Run the hook experiment on arithmetic-guided retry. Write the hypothesis and prediction first, then report the result with a confidence interval and what it changed, in `docs/m2-hook-experiment.md` (#31).
-- [ ] Write the prediction, then run `test` **once** with the submitted program. Commit the run as it is, even if it fails a threshold. Never change a threshold after seeing `test` (Rule 2).
+- **Who:** one member, or two who then adjudicate (≈ 1–1.5 h). **Where:** [`eval/sets/date-currency/dev.csv`](../eval/sets/date-currency/dev.csv). The rules are in [its README](../eval/sets/date-currency/README.md).
+- **How:**
+  1. `python -m eval.harness export-images --split dev`. The images go to `data/images/`, which git ignores.
+  2. For row `N`, open `data/images/dev-00N.jpg` (zero-padded, e.g. `dev-007.jpg`).
+  3. `date`: the printed date as `YYYY-MM-DD`, or `not_present`. `currency`: `IDR` if `Rp`/`IDR` is printed, or `not_present`. Never guess.
+  4. Write hard cases in the *Notes* table of the README.
+- **Done when:** every row is filled and committed. Without it, the precision claim (C1) is "inconclusive".
 
-## Step 5: Report and update documents
+### 7. Set up this machine for live runs
 
-- [ ] Write `docs/m2-eval-report.md` with all 11 sections of §4.5: system under test, results against the contract, baseline comparison, optimization, `dev` against `test`, predictions against observations, failure analysis, red-team results, judge, threats to validity and specification changes (#28).
-- [ ] Update `openspec/` for the AI component and evaluation. Update or mark as unchanged on purpose every M1 requirement that M2 touches (#1).
-- [ ] Write the remaining required ADRs, each with *Alternatives considered* and a switch condition (#3):
-  - [x] Provider and model choice ([0006](adr/0006-model-provider-low-cost-hosted-vlm.md))
-  - [ ] Decomposition of the AI component
-  - [ ] Threshold derivation (Step 2)
-  - [ ] Judge design (Step 3)
-- [ ] Update `docs/verifiability.md`: each AI requirement mapped to its claim, rung on the verification ladder and eval artifact (#4).
-- [ ] Update `docs/glossary.md` with degraded modes, rubric labels and failure categories (#2).
-- [ ] Complete `docs/m2-first-versions.md` with the agent critique link and the accepted and rejected changes (#8).
+- **Who:** whoever runs the evaluations. **Where:** your terminal (PowerShell).
+- **How:**
+  1. Install Tesseract: `winget install UB-Mannheim.TesseractOCR`. Add `C:\Program Files\Tesseract-OCR` to `PATH`, open a new terminal, and check with `tesseract --version`.
+  2. Set the API key for the session only, never in a file: `$env:OPENAI_API_KEY = "<key>"`.
+  3. Install packages: `python -m pip install -r services/ai/requirements-test.txt pytest`.
+  4. Data: already downloaded. If you use another machine, run `python -m eval.harness fetch --split dev` and `python -m eval.harness fetch --split train`.
+- **Done when:** `python -m pytest services/ai/tests tests` passes and `tesseract --version` prints a version.
 
-## Step 6: Process records and submission
+### 8. Write the prediction entry before the first run
 
-- [ ] Check `docs/journal.md`: one entry per session, including team sessions, and a prediction entry before every run (#29).
-- [ ] Check `improvement-log.md` and `history/` are complete (#30, #32).
-- [ ] Write `docs/m2-ownership.md`: owners in M1 and M2, the area that rotated, and the handover questions and answers (#33).
-- [ ] Each student writes `docs/reflections/m2-<name>.md` with all seven parts of §4.7, each claim linked to a commit, journal entry, run or improvement-log entry (#34).
-- [ ] Write `docs/m2-index.md` linking every document, with one owner and a different reviewer for each.
-- [ ] Go through the submission checklist in [Milestone_2.md §7](../Instructions/Milestone_2.md#7-submission-checklist).
-- [ ] Push and tag the submitted commit `m2`.
+- **Who:** each member who runs something (your own prediction, your own words). **Where:** [`docs/journal.md`](journal.md), in the entry for the session in which you run it.
+- **How:** paste and fill in, **before** running:
+  ```markdown
+  **Prediction** (written before the run, 2026-12-30 HH:MM, <name>):
+  `dev` total exact match ≈ __. Auto-post rate ≈ __. The 3 most common review reasons will be: __, __, __.
+  The baseline (Tesseract + regex) will reach total exact match ≈ __. Cost per receipt ≈ $__; p95 latency ≈ __ s.
+
+  **Observed** (after the run, link to eval/runs/...): ...
+
+  **What I believed that was wrong:** ...
+  ```
+  Commit the prediction **before** the run (`git commit -m "Prediction before dev run (<name>)"`). The commit time is your evidence.
+
+### 9. Commit and tag the contract (`m2-contract`)
+
+- **Who:** the evaluation owner, after tasks 1–8. **Where:** git.
+- **How:**
+  ```bash
+  git add eval/ docs/adr/0008-threshold-derivation.md .github/CODEOWNERS
+  git commit -m "Freeze the M2 threshold contract"
+  git tag m2-contract
+  git push origin gal-branch --tags
+  ```
+  Merge to `main` through a PR, so the reviewer approves the contract.
+- **After this:** any threshold change is an amendment in [`eval/contract-changes.md`](../eval/contract-changes.md).
+
+### 10. Run the baseline on `dev`
+
+- **Who:** the evaluation owner. **Where:** results go to `eval/runs/baseline-dev-<date>/`.
+- **How:** `python -m eval.harness run --system baseline --split dev`, then commit the run folder.
+
+### 11. Run the full `dev` evaluation of the pipeline
+
+- **Who:** the evaluation owner, after the prediction (task 8) and the tag (task 9).
+- **How:**
+  1. Drift check first: `python -m eval.harness run --system pipeline --split dev-slice --label drift-check`. Compare it with the 2026-12-26 selection run (20/20 totals).
+  2. `python -m eval.harness run --system pipeline --split dev --label uncompiled` (100 receipts, ≈ 15–20 min, less than $1).
+  3. `python -m eval.harness compare eval/runs/baseline-dev-<date> eval/runs/pipeline-dev-<date>-uncompiled` gives the paired difference for claim C4.
+  4. Commit the run folders, then fill *Observed* and *What I believed that was wrong* in the journal.
+
+### 12. Draft the rubric from about 20 real outputs
+
+- **Who:** the two labellers together. **Where:** `eval/judge/rubric.md` (new).
+- **How:** read 20 receipts in `items.jsonl` of the dev run (each line has the decision, category and extraction). Write criteria for **expense category** and **auto-post vs. needs review**, each with a scale and an anchored example (row number). Commit it as *rubric v1*.
+
+### 13. Label 30 items blind, then compute κ
+
+- **Who:** two members, **separately**, with no AI and no discussion. **Where:** `eval/judge/labels/<name>.csv` (one file each, with your name and the date at the top).
+- **How:** the same 30 receipts for both, columns `row,category,decision,note`. Commit each file before you look at the other one. Then compute Cohen's κ. Ask me for a small script, but the labels must be yours.
+
+### 14. Resolve disagreements, revise the rubric, label to 100
+
+- **Who:** both labellers together. **Where:** `eval/judge/agreement.md`, `eval/judge/rubric.md` (v2), `docs/glossary.md`.
+- **How:** for each disagreement, find the rubric sentence that allowed both readings, and fix it. Add the settled terms to the glossary with a link. Then each labeller continues alone to 100 items, and you compute κ again.
+
+---
+
+## Full tracker
+
+### Step 1: Build the AI component
+
+| Status | Task | Deliverable / where | Owner |
+|---|---|---|---|
+| ✅ | Typed Pydantic contracts for receipts, line items, categories and decisions; exact decimals; missing ≠ zero | `services/ai/contracts.py` (#5) | Aviv, Ido |
+| ✅ | First DSPy signatures written as a team, without AI | `services/ai/signatures.py`, commit `90c8d17` (#8) | Aviv, Ido |
+| ✅ | First retry and fallback policy, without AI | `docs/m2-retry-fallback-policy.md`, commit `6b70139` (#8) | Aviv, Ido |
+| ✅ | Agent critique and the revised v2 versions | `docs/m2-signatures-policy-critique.md`, `signatures_v2.py`, `m2-retry-fallback-policy-v2.md` (#8) | Aviv, Ido |
+| ✅ | Image extraction with a VLM; every response validated | `services/ai/vlm.py`, `extraction.py` | |
+| ✅ | Deterministic arithmetic checks | `services/ai/arithmetic.py` | |
+| ✅ | Bounded arithmetic retries with the exact mismatch | `services/ai/extraction.py` | |
+| ✅ | Tesseract + regex second reader (total, date) | `services/ai/ocr.py` | |
+| ✅ | All five auto-post checks, with every failed reason | `services/ai/gates.py` | |
+| ✅ | Categorization: map first, LLM only on no match | `services/ai/categorization.py` | |
+| ✅ | Pipeline; no model SDK in domain code | `services/ai/pipeline.py` | |
+| ✅ | OpenTelemetry span per model call (model, tokens, cost, latency, retry index) | `services/ai/vlm.py` (#11) | |
+| ✅ | Tests for every deterministic step and degraded mode, stub LM | `services/ai/tests/` (#10). Verified 2026-12-29: all pass | |
+| ✅ | `pyright` clean | Verified 2026-12-29: 0 errors (#5) | |
+| ✅ | Decomposition document and degradation table | [`m2-decomposition.md`](m2-decomposition.md) (#6, #7) | |
+
+### Step 2: Evaluation suite (before the first full `dev` run)
+
+| Status | Task | Deliverable / where | Owner |
+|---|---|---|---|
+| ✅ | Decide the split mapping: train 800 / dev 100 / test 100 | [ADR-0005 amendment](adr/0005-dataset-fetch-instead-of-repo-snapshot.md) | Gal |
+| ✅ | Decide the model pin while no dated snapshot exists | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#snapshot-pinning-for-m2) | Gal |
+| ✅ | Harness: one command, logs inputs/outputs/context, writes metrics, CIs, slices, cost, latency | [`eval/harness/`](../eval/harness/), `tests/test_eval_harness.py` (#18) | Gal |
+| ✅ | Contract amendments file | [`eval/contract-changes.md`](../eval/contract-changes.md) (#17) | Gal |
+| 🟡 | Datasheet | [`eval/datasheet.md`](../eval/datasheet.md) (#14). Review the slices | |
+| 🟡 | Claims table | [`eval/claims.md`](../eval/claims.md) (#15). Do next 1 | |
+| 🟡 | Threshold contract | [`eval/contract.yaml`](../eval/contract.yaml) (#16). Do next 1 | |
+| 🟡 | Threshold-derivation ADR | [ADR-0008](adr/0008-threshold-derivation.md) (#3). Do next 1 | |
+| ⬜ | CODEOWNERS for the contract | `.github/CODEOWNERS`. Do next 2 | |
+| ⬜ | Instructor answer on the snapshot | ADR-0006. Do next 3 | |
+| ⬜ | Temperature decision | `vlm.py`, contract. Do next 4 | |
+| ⬜ | Seed the Item Category Map from train | `eval/config/item-category-map.csv`. Do next 5 | |
+| ⬜ | Human-verified date/currency sample | `eval/sets/date-currency/dev.csv`. Do next 6 | |
+| ⬜ | **Commit the contract and tag `m2-contract`** | git. Do next 9 | |
+| ⬜ | Baseline through the same harness on `dev`, with CIs, cost, latency; explain the gap to published numbers | `eval/runs/baseline-dev-<date>/` (#12, #13). Do next 10 | |
+| ⬜ | Regression set: must-pass cases, each with *n* runs and a pass count | `eval/sets/regression/` (#20*) | |
+| ⬜ | Red-team set: ≥ 20 adversarial receipts, each with the property it tests | `eval/sets/redteam/` (#21*) | |
+| ⬜ | Gating policy, plus a CI job with pass/fail/inconclusive and replay cassettes | `eval/gating.md`, `.github/workflows/` (#19*) | |
+
+*Items marked \* are starred in the spec. If time runs out, cut these first.*
+
+### Step 3: Team-labelled dimension and judge
+
+The dimension is **expense category** and the **auto-post vs. needs review** decision. The order below is graded through commit history (§4.4).
+
+| Status | Task | Deliverable / where | Owner |
+|---|---|---|---|
+| ⬜ | Draft the rubric from ~20 real outputs; commit v1 | `eval/judge/rubric.md` (#23). Do next 12 | |
+| ⬜ | Two members label the same 30 items **alone** | `eval/judge/labels/<name>.csv` (#24). Do next 13 | |
+| ⬜ | κ on the first 30 | `eval/judge/agreement.md` | |
+| ⬜ | Resolve disagreements; revise the rubric; commit v2 | `eval/judge/rubric.md` (#23). Do next 14 | |
+| ⬜ | Glossary terms settled by the disagreements, with links | `docs/glossary.md` (#2) | |
+| ⬜ | Label up to ≥ 100 items each; κ again | `eval/judge/labels/` (#24) | |
+| ⬜ | Agreement report | `eval/judge/agreement.md` (#25) | |
+| ⬜ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
+| ⬜ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
+| ⬜ | Judge-design ADR | `docs/adr/0009-judge-design.md` (#3) | |
+
+### Step 4: Optimize, run and experiment
+
+| Status | Task | Deliverable / where | Owner |
+|---|---|---|---|
+| ⬜ | Drift check: re-run the 20-receipt `dev-slice` | `eval/runs/pipeline-dev-slice-<date>-drift-check/`. Do next 11 | |
+| ⬜ | Full `dev` run, uncompiled program (prediction first) | `eval/runs/pipeline-dev-<date>-uncompiled/` (#22). Do next 11 | |
+| ⬜ | Categorize the first failures yourselves, before any agent | `improvement-log.md` (failure taxonomy) | |
+| ⬜ | Optimize the DSPy program (BootstrapFewShot) on `train`; save the artifact and its cost; note instructions that contradict the spec | `artifacts/` (#9) | |
+| ⬜ | Paired comparison: compiled vs uncompiled on the same `dev` receipts | `eval/runs/`, `python -m eval.harness compare` (#22) | |
+| ⬜ | Hook experiment: no retry vs arithmetic retry (hypothesis and prediction first) | `docs/m2-hook-experiment.md` (#31). Use `--max-retries 0` vs `2` | |
+| ⬜ | Prediction, then `test` **once** with the submitted program | `python -m eval.harness fetch --split test --confirm-test`, then `run ... --split test --confirm-test` | |
+
+### Step 5: Report and update documents
+
+| Status | Task | Deliverable / where | Owner |
+|---|---|---|---|
+| ⬜ | Evaluation report, all 11 sections of §4.5 | `docs/m2-eval-report.md` (#28) | |
+| ⬜ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
+| ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
+| ⬜ | ADR: decomposition of the AI component | `docs/adr/0010-ai-decomposition.md` (#3) | |
+| ⬜ | ADR: threshold derivation (finalize the draft) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | |
+| ⬜ | ADR: judge design | Step 3 (#3) | |
+| ⬜ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
+| ⬜ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
+| ⬜ | First versions: critique link, accepted **and rejected** changes | `docs/m2-first-versions.md` (#8) | |
+| ⬜ | Datasheet: train and test label audits | `eval/datasheet.md` | |
+
+### Step 6: Process records and submission
+
+| Status | Task | Deliverable / where | Owner |
+|---|---|---|---|
+| ⬜ | Journal entry for the 2026-12-29 session (Gal), with minutes and the history link | `docs/journal.md` (#29) | Gal |
+| ⬜ | Export every agent session verbatim | `history/YYYY-MM-DD-<name>.md` (#32) | Everyone |
+| ⬜ | Journal: one entry per session, team sessions included; a prediction before every run | `docs/journal.md` (#29) | |
+| ⬜ | Improvement log | `improvement-log.md` (#30) | |
+| ⬜ | Ownership and handover: who owned what in M1 and M2, the rotated area, handover Q&A | `docs/m2-ownership.md` (#33) | |
+| ⬜ | One reflection per student, all 7 parts, every claim linked | `docs/reflections/m2-<name>.md` (#34) | Each student |
+| ⬜ | Index: every document, with an owner and a different reviewer | `docs/m2-index.md` | |
+| ⬜ | Walk through [Milestone_2.md §7](../Instructions/Milestone_2.md#7-submission-checklist) | | |
+| ⬜ | Push, merge, and tag the submitted commit `m2` | git | |
+
+---
 
 ## Example: why arithmetic alone is not enough
 
@@ -118,7 +280,7 @@ Suppose a receipt shows a latte for 30,000 IDR, a sandwich for 50,000 IDR, tax o
 | Retry corrects the total | 80,000 + 8,000 = 88,000 | Genuine repair: the amounts match the image. |
 | Retry changes the tax | 80,000 + 5,000 = 85,000 | False repair: the numbers add up but the receipt is still wrong. |
 
-Compare retry results against independently verified values, not just the arithmetic check.
+Compare retry results against independently verified values, not just the arithmetic check. The harness reports both (`genuine_repair`, `false_repair`).
 
 ## Offline test cases
 
@@ -142,3 +304,4 @@ Compare retry results against independently verified values, not just the arithm
 - [Milestone 2 requirements](../Instructions/Milestone_2.md)
 - [ReceiptLens design](../openspec/changes/m1-receipt-ledger-requirements/design.md)
 - [Arithmetic retry experiment](verifiability.md#6-project-hook-arithmetic-guided-retry)
+- Harness help: `python -m eval.harness --help`
