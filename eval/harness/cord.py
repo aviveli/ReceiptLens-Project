@@ -143,14 +143,39 @@ class Row:
     index: int
     image: bytes
     gold: Gold
+    meta: dict = field(default_factory=dict)  # red-team only: id, property, must_review, injected_category, date, currency
 
     @property
     def image_sha256(self) -> str:
         return hashlib.sha256(self.image).hexdigest()
 
 
+REDTEAM_DIR = Path(__file__).resolve().parents[1] / "sets" / "redteam"
+
+
+def load_redteam(limit: int | None = None) -> tuple[Iterator[Row], str]:
+    """Synthetic adversarial receipts with exactly known printed values (eval/sets/redteam/)."""
+    manifest = (REDTEAM_DIR / "items.jsonl").read_bytes()
+    records = [json.loads(line) for line in manifest.decode("utf-8").splitlines() if line.strip()][:limit]
+
+    def rows() -> Iterator[Row]:
+        for record in records:
+            truth = record["truth"]
+            gold = Gold(
+                {name: Decimal(truth[name]) for name in SCALAR_FIELDS if truth.get(name) is not None},
+                tuple(GoldItem(normalize_name(item["name"]), Decimal(item["line_total"])) for item in truth["line_items"]),
+            )
+            meta = {key: record[key] for key in ("id", "property", "must_review", "injected_category")}
+            meta |= {"date": truth["date"], "currency": truth["currency"]}
+            yield Row("redteam", int(record["id"][2:]), (REDTEAM_DIR / record["image"]).read_bytes(), gold, meta)
+
+    return rows(), hashlib.sha256(manifest).hexdigest()
+
+
 def load_rows(split: str, directory: Path = DEFAULT_DIR, limit: int | None = None) -> tuple[Iterator[Row], str]:
     """Return the rows of a split and the verified dataset hash (one SHA-256, or a hash of the file hashes)."""
+    if split == "redteam":
+        return load_redteam(limit)
     if split not in SPLITS:
         raise ValueError(f"Unknown split {split!r}. Known: {', '.join(SPLITS)}.")
     files, indices = SPLITS[split]

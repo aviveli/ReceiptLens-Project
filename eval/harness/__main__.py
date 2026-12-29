@@ -11,12 +11,12 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from collections.abc import Mapping
 from typing import Any
 
-from eval.harness.cord import SPLITS, fetch_split, load_rows
+from eval.harness.cord import SPLITS, Row, fetch_split, load_rows
 from eval.harness.run import (
     PromptRecorder,
     RunConfig,
@@ -27,7 +27,7 @@ from eval.harness.run import (
     progress,
     write_run,
 )
-from eval.harness.scoring import load_date_currency
+from eval.harness.scoring import DateCurrencyLabel, load_date_currency
 from eval.harness.stats import paired_bootstrap_diff
 from scripts.fetch_cord_v2 import DEFAULT_DIR
 from services.ai.contracts import ExpenseCategory
@@ -118,6 +118,12 @@ def _export_images(args: argparse.Namespace) -> int:
     return 0
 
 
+def _date_currency(row: Row, labels: dict[int, DateCurrencyLabel]) -> DateCurrencyLabel | None:
+    if row.meta:  # red-team items carry their printed date and currency
+        return DateCurrencyLabel(date.fromisoformat(row.meta["date"]), row.meta["currency"])
+    return labels.get(row.index)
+
+
 def _run(args: argparse.Namespace) -> int:
     if args.split == "test" and not args.confirm_test:
         sys.exit("Refusing to score test without --confirm-test. Test is scored once, after the prediction entry.")
@@ -157,12 +163,12 @@ def _run(args: argparse.Namespace) -> int:
             records.append(pipeline_record(
                 row, extractor=extractor, baseline=baseline, classifier=classifier, item_category_map=item_map,
                 settings=PostingSettings(), upload_time=upload_time, config=config, spans=spans, prompts=prompts,
-                date_currency=labels.get(row.index),
+                date_currency=_date_currency(row, labels),
             ))
             progress(f"row {row.index}: {records[-1]['decision']['outcome']} total_correct={records[-1]['score']['total_correct']}")
     else:
         for row in rows:
-            records.append(baseline_record(row, baseline=baseline, date_currency=labels.get(row.index)))
+            records.append(baseline_record(row, baseline=baseline, date_currency=_date_currency(row, labels)))
             progress(f"row {row.index}: total_correct={records[-1]['score']['total_correct']}")
 
     path = new_run_dir(config)
@@ -199,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run = commands.add_parser("run", help="run a system on a split and write eval/runs/<name>/")
     run.add_argument("--system", choices=["pipeline", "baseline"], required=True)
-    run.add_argument("--split", choices=list(SPLITS), required=True)
+    run.add_argument("--split", choices=[*SPLITS, "redteam"], required=True)
     run.add_argument("--limit", type=int)
     run.add_argument("--model", help="extraction model ID (default: services.ai.vlm.DEFAULT_MODEL)")
     run.add_argument("--category-model", help="category model ID (default: the extraction model)")
