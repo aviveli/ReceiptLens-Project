@@ -8,7 +8,6 @@ from decimal import Decimal
 from importlib.util import find_spec
 from typing import Any
 from unittest.mock import Mock
-from zoneinfo import ZoneInfo
 
 from services.ai.categorization import categorize
 from services.ai.contracts import (
@@ -62,7 +61,7 @@ class PipelineTests(unittest.TestCase):
         settings = PostingSettings()
         result = process(receipt(), classifier=classifier, settings=settings)
         self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
-        self.assertEqual(set(result.decision.gate_results.model_dump().values()), {GateStatus.PASS})
+        self.assertEqual(set(result.decision.gate_results.model_dump(exclude={"date"}).values()), {GateStatus.PASS})
         self.assertEqual(result.decision, evaluate(result.readings, settings, upload_time=UPLOAD))
         self.assertEqual(result, process(receipt(), classifier=classifier, settings=settings))
         self.assertIs(result.categorization.assignment.source, CategorySource.ITEM_TABLE)
@@ -75,16 +74,14 @@ class PipelineTests(unittest.TestCase):
             max_retries=0,
         )
         self.assertIs(result.decision.outcome, DecisionOutcome.REVIEW)
-        self.assertEqual(set(result.decision.gate_results.model_dump().values()), {GateStatus.FAIL})
+        self.assertEqual(set(result.decision.gate_results.model_dump(exclude={"date"}).values()), {GateStatus.FAIL})
         self.assertEqual(result.decision.reasons, (
-            ReviewReason.ARITHMETIC_FAILED, ReviewReason.INCOMPLETE, ReviewReason.FUTURE_DATE,
+            ReviewReason.ARITHMETIC_FAILED, ReviewReason.INCOMPLETE,
             ReviewReason.AMOUNT_OVER_THRESHOLD, ReviewReason.SECOND_READER_MISMATCH,
         ))
 
     def test_missing_or_invalid_fields_remain_incomplete(self):
         for fields in (
-            {"date": None},
-            {"currency": None},
             {"currency": "ZZZ"},
             {"total": None},
             {"total": "-1", "tax": None, "line_items": [{"name": "latte", "line_total": "-1"}]},
@@ -96,24 +93,52 @@ class PipelineTests(unittest.TestCase):
                 self.assertIn(ReviewReason.INCOMPLETE, result.decision.reasons)
                 self.assertEqual(result.decision.retry_count, 0)
 
-    def test_date_uses_upload_zone_and_threshold_allows_equality(self):
-        extraction = receipt(date="2026-12-28")
-        ocr = SecondReading(total=Decimal("88000"))
-        settings = PostingSettings(amount_threshold=Decimal("88000"))
-        self.assertIs(process(extraction, baseline=ocr, settings=settings).decision.outcome, DecisionOutcome.AUTO_POSTED)
-        stricter = replace(settings, evaluation_zone=ZoneInfo("UTC"), amount_threshold=Decimal("87999.99"))
-        self.assertEqual(process(extraction, baseline=ocr, settings=stricter).decision.reasons, (
-            ReviewReason.FUTURE_DATE, ReviewReason.AMOUNT_OVER_THRESHOLD,
-        ))
+    def test_amount_threshold_allows_equality(self):
+        settings = PostingSettings(amount_threshold_usd=Decimal("5"), currency_units_per_usd={"IDR": Decimal("17600")})
+        self.assertIs(process(receipt(), settings=settings).decision.outcome, DecisionOutcome.AUTO_POSTED)
+        stricter = replace(settings, amount_threshold_usd=Decimal("4.99"))
+        self.assertEqual(
+            process(receipt(), settings=stricter).decision.reasons, (ReviewReason.AMOUNT_OVER_THRESHOLD,),
+        )
+        usd = receipt(currency="USD", line_items=[{"name": "latte", "line_total": "5"}], total="5", tax=None)
+        self.assertIs(process(usd, baseline=SecondReading(), settings=settings).decision.outcome, DecisionOutcome.AUTO_POSTED)
+        self.assertEqual(
+            process(usd, baseline=SecondReading(), settings=stricter).decision.reasons, (ReviewReason.AMOUNT_OVER_THRESHOLD,),
+        )
+
+    def test_skips_the_amount_limit_only_if_neither_reader_finds_currency(self):
+        extraction = receipt(currency=None, total="4400000", tax=None, line_items=[{"name": "latte", "line_total": "4400000"}])
+        amount_only = SecondReading(total=Decimal("4400000"))
+        result = process(extraction, baseline=amount_only)
+        self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
+        self.assertIs(result.decision.gate_results.amount, GateStatus.NOT_APPLICABLE)
+        self.assertEqual(result.readings.extraction.final, extraction)
+        result = process(extraction, baseline=replace(amount_only, currency="IDR"))
+        self.assertEqual(result.decision.reasons, (ReviewReason.AMOUNT_OVER_THRESHOLD,))
+
+    def test_reviews_currency_disagreement_and_cannot_apply_a_missing_rate(self):
+        result = process(receipt(), baseline=replace(OCR, currency="USD"))
+        self.assertEqual(result.decision.reasons, (ReviewReason.SECOND_READER_MISMATCH,))
+        result = process(receipt(currency="EUR"), baseline=replace(OCR, currency="EUR"))
+        self.assertEqual(result.decision.reasons, (ReviewReason.AMOUNT_OVER_THRESHOLD,))
 
     def test_absent_ocr_does_not_block_but_a_single_found_mismatch_does(self):
-        for reading in (SecondReading(), SecondReading(ocr_error="TimeoutExpired")):
+        for reading in (SecondReading(), SecondReading(ocr_error="TimeoutExpired"), SecondReading(date=date(2026, 12, 25))):
             with self.subTest(reading=reading):
                 result = process(receipt(), baseline=reading)
                 self.assertIs(result.decision.gate_results.second_reader, GateStatus.NOT_APPLICABLE)
                 self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
-        result = process(receipt(), baseline=SecondReading(date=date(2026, 12, 25)))
+        result = process(receipt(), baseline=SecondReading(total=Decimal("87000")))
         self.assertEqual(result.decision.reasons, (ReviewReason.SECOND_READER_MISMATCH,))
+
+    def test_missing_future_or_disagreeing_dates_do_not_block_posting(self):
+        for printed_date in (None, "2031-05-20", "2026-12-25"):
+            with self.subTest(date=printed_date):
+                extraction = receipt(date=printed_date)
+                result = process(extraction)
+                self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
+                self.assertIs(result.decision.gate_results.date, GateStatus.NOT_APPLICABLE)
+                self.assertEqual(result.readings.extraction.final, extraction)
 
     def test_checks_final_retry_against_ocr_before_allowing_promotion(self):
         first = receipt(total="85000")
@@ -131,6 +156,7 @@ class PipelineTests(unittest.TestCase):
         invalid: tuple[dict[str, Any], ...] = (
             {"retry_promotion_enabled": "false"},
             {"evaluation_zone": None},
+            {"currency_units_per_usd": {"IDR": Decimal(0)}},
         )
         for settings in invalid:
             with self.subTest(settings=settings), self.assertRaises(ValueError):

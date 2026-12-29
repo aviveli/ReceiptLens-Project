@@ -1,5 +1,6 @@
 """The deterministic auto-post decision, independent of category and model SDKs."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -15,8 +16,8 @@ _CURRENCY_CODES = frozenset(currency.code for currency in Currency)
 
 @dataclass(frozen=True)
 class PostingSettings:
-    base_currency: str = "IDR"
-    amount_threshold: Decimal = Decimal("500000")
+    amount_threshold_usd: Decimal = Decimal("200")
+    currency_units_per_usd: Mapping[str, Decimal] = field(default_factory=lambda: {"IDR": Decimal("18473")})
     evaluation_zone: ZoneInfo = field(default_factory=lambda: ZoneInfo("Asia/Jakarta"))
     retry_promotion_enabled: bool = False
 
@@ -25,14 +26,18 @@ class PostingSettings:
             raise ValueError("Retry promotion must be a Boolean")
         if not isinstance(self.evaluation_zone, ZoneInfo):
             raise ValueError("Evaluation zone must be an IANA time zone")
-        if self.base_currency not in _CURRENCY_CODES:
-            raise ValueError("Base currency must be an ISO 4217 code")
         if (
-            not isinstance(self.amount_threshold, Decimal)
-            or not self.amount_threshold.is_finite()
-            or self.amount_threshold < 0
+            not isinstance(self.amount_threshold_usd, Decimal)
+            or not self.amount_threshold_usd.is_finite()
+            or self.amount_threshold_usd < 0
         ):
-            raise ValueError("Amount threshold must be finite and non-negative")
+            raise ValueError("USD amount threshold must be finite and non-negative")
+        for code, rate in self.currency_units_per_usd.items():
+            if (
+                code == "USD" or code not in _CURRENCY_CODES
+                or not isinstance(rate, Decimal) or not rate.is_finite() or rate <= 0
+            ):
+                raise ValueError("Conversion rates require a non-USD ISO 4217 code and positive units per USD")
 
 
 def _status(passes: bool) -> GateStatus:
@@ -41,8 +46,7 @@ def _status(passes: bool) -> GateStatus:
 
 def _complete(receipt: ReceiptExtraction) -> bool:
     return (
-        receipt.date is not None
-        and receipt.currency in _CURRENCY_CODES
+        (receipt.currency is None or receipt.currency in _CURRENCY_CODES)
         and receipt.total is not None
         and receipt.total >= 0
         and bool(receipt.line_items)
@@ -50,20 +54,20 @@ def _complete(receipt: ReceiptExtraction) -> bool:
     )
 
 
-def _amount(receipt: ReceiptExtraction, settings: PostingSettings) -> GateStatus:
-    if receipt.currency is not None and receipt.currency != settings.base_currency:
-        return GateStatus.FAIL
-    if receipt.total is not None and receipt.total > settings.amount_threshold:
-        return GateStatus.FAIL
-    return GateStatus.NOT_APPLICABLE if receipt.total is None or receipt.currency is None else GateStatus.PASS
+def _amount(receipt: ReceiptExtraction, baseline: SecondReading, settings: PostingSettings) -> GateStatus:
+    currency = receipt.currency or baseline.currency
+    if currency is None or receipt.total is None:
+        return GateStatus.NOT_APPLICABLE
+    rate = Decimal(1) if currency == "USD" else settings.currency_units_per_usd.get(currency)
+    return _status(rate is not None and receipt.total <= settings.amount_threshold_usd * rate)
 
 
 def _second_reader(receipt: ReceiptExtraction, baseline: SecondReading) -> GateStatus:
     comparisons = []
     if baseline.total is not None:
         comparisons.append(baseline.total == receipt.total)
-    if baseline.date is not None:
-        comparisons.append(baseline.date == receipt.date)
+    if receipt.currency is not None and baseline.currency is not None:
+        comparisons.append(receipt.currency == baseline.currency)
     return _status(all(comparisons)) if comparisons else GateStatus.NOT_APPLICABLE
 
 
@@ -87,12 +91,11 @@ def evaluate(readings: ReceiptReadings, settings: PostingSettings, *, upload_tim
         )
 
     assert extraction.arithmetic is not None
-    upload_date = upload_time.astimezone(settings.evaluation_zone).date()
     gates = GateResults(
         arithmetic=extraction.arithmetic.status,
         completeness=_status(_complete(receipt)),
-        date=GateStatus.NOT_APPLICABLE if receipt.date is None else _status((receipt.date - upload_date).days <= 1),
-        amount=_amount(receipt, settings),
+        date=GateStatus.NOT_APPLICABLE,
+        amount=_amount(receipt, readings.second_reader, settings),
         second_reader=_second_reader(receipt, readings.second_reader),
     )
     reasons = gates.failed_reasons

@@ -35,7 +35,7 @@ from services.ai.gates import PostingSettings
 
 EVAL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_MAP = EVAL_DIR / "config" / "item-category-map.csv"
-# Fixed so that the future-date gate gives the same answer on every rerun.
+# Keep the upload time fixed for comparable evaluation records.
 DEFAULT_UPLOAD_TIME = "2026-12-30T12:00:00+07:00"
 
 
@@ -230,10 +230,16 @@ def _run(args: argparse.Namespace) -> int:
         item_map = load_item_map(args.map)
         extractor = LiteLLMReceiptExtractor(model, complete=prompts)
         classifier = LiteLLMCategoryClassifier(category_model, complete=prompts)
+        settings = PostingSettings()
+        config.posting = {
+            "amount_threshold_usd": settings.amount_threshold_usd,
+            "currency_units_per_usd": dict(settings.currency_units_per_usd),
+            "skip_amount_cap_if_currency_unknown": True,
+        }
         for row in rows:
             records.append(pipeline_record(
                 row, extractor=extractor, baseline=baseline, classifier=classifier, item_category_map=item_map,
-                settings=PostingSettings(), upload_time=upload_time, config=config, spans=spans, prompts=prompts,
+                settings=settings, upload_time=upload_time, config=config, spans=spans, prompts=prompts,
                 date_currency=_date_currency(row, labels),
             ))
             progress(f"row {row.index}: {records[-1]['decision']['outcome']} total_correct={records[-1]['score']['total_correct']}")

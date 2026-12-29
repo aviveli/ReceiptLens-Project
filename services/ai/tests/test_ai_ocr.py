@@ -15,11 +15,13 @@ class OCRTests(unittest.TestCase):
         )
         self.assertEqual(reading.total, Decimal("88000"))
         self.assertEqual(reading.date, date(2026, 12, 26))
+        self.assertEqual(reading.currency, "IDR")
 
     def test_handles_split_total_and_unambiguous_numeric_date(self):
         reading = parse_ocr_text("Date: 26/12/2026\nAmount Due:\nUSD 1,234.50\nCash 2000")
         self.assertEqual(reading.total, Decimal("1234.50"))
         self.assertEqual(reading.date, date(2026, 12, 26))
+        self.assertEqual(reading.currency, "USD")
 
     def test_does_not_guess_a_total_or_date_when_candidates_conflict(self):
         reading = parse_ocr_text("Date: 04/05/2026\nTotal: 88000\nTotal: 89000\n")
@@ -31,14 +33,22 @@ class OCRTests(unittest.TestCase):
         self.assertIsNone(parse_ocr_text("Total: 88000\nTotal Amount: 89000").total)
 
     def test_reads_attached_currency_codes_and_currency_specific_precision(self):
-        for text, total in (
-            ("Total: IDR85.000", "85000"),
-            ("Total: USD1,234.50", "1234.50"),
-            ("Currency: KWD\nTotal: 1.234", "1.234"),
+        for text, total, currency in (
+            ("Total: IDR85.000", "85000", "IDR"),
+            ("Total: USD1,234.50", "1234.50", "USD"),
+            ("Currency: KWD\nTotal: 1.234", "1.234", "KWD"),
         ):
             with self.subTest(text=text):
-                self.assertEqual(parse_ocr_text(text).total, Decimal(total))
+                reading = parse_ocr_text(text)
+                self.assertEqual(reading.total, Decimal(total))
+                self.assertEqual(reading.currency, currency)
         self.assertIsNone(parse_ocr_text("Total: 1.234").total)
+
+    def test_reports_currency_only_for_unambiguous_printed_markers(self):
+        self.assertEqual(parse_ocr_text("Total: \u20ac12.34").currency, "EUR")
+        for text in ("Total: $12.34", "Subtotal: USD 10.00\nTotal: 12.34", "Currency: IDR\nTotal: USD 12.34"):
+            with self.subTest(text=text):
+                self.assertIsNone(parse_ocr_text(text).currency)
 
     def test_expiration_date_is_not_a_transaction_date(self):
         expiration = "Coupon expires: 2027-01-31"

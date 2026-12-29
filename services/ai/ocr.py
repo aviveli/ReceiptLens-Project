@@ -1,4 +1,4 @@
-"""Read printed totals and dates locally with Tesseract and conservative regex rules."""
+"""Read printed totals, currencies, and dates with Tesseract and regex rules."""
 
 import logging
 import re
@@ -20,6 +20,7 @@ _TOTAL_LINE = re.compile(
 _CURRENCIES = {currency.code: currency.exponent for currency in Currency}
 _CURRENCY_LINE = re.compile(r"^\s*currency\s*[:=]\s*([a-z]{3})\s*$", re.I)
 _CURRENCY_PREFIX = re.compile(r"^(?:(?P<code>[a-z]{3}|rp\.?)|[$\u20ac\u00a3\u00a5])\s*(?=-?[0-9])", re.I)
+_UNAMBIGUOUS_SYMBOLS = {"\u20ac": "EUR", "\u00a3": "GBP"}
 _INTEGER = re.compile(r"[0-9]+|[0-9]{1,3}(?P<sep>[., ])[0-9]{3}(?:(?P=sep)[0-9]{3})*")
 _TRANSACTION_DATE = re.compile(r"^\s*(?:date|(?:receipt|transaction|purchase)\s+date|tanggal)\b", re.I)
 _OTHER_DATE = re.compile(r"\b(?:expires?|expiry|expiration|valid\s+(?:until|through)|due\s+date|best\s+before)\b", re.I)
@@ -29,11 +30,16 @@ _DATE = re.compile(
 )
 
 
+def _prefix_currency(prefix: re.Match[str]) -> str | None:
+    if code := prefix["code"]:
+        return "IDR" if code.lower().rstrip(".") == "rp" else code.upper()
+    return _UNAMBIGUOUS_SYMBOLS.get(prefix[0].strip())
+
+
 def _amount(text: str, currency: str | None) -> Decimal | None:
     value = " ".join(text.split())
     if prefix := _CURRENCY_PREFIX.match(value):
-        if code := prefix["code"]:
-            code = "IDR" if code.lower().rstrip(".") == "rp" else code.upper()
+        if code := _prefix_currency(prefix):
             if code not in _CURRENCIES or (currency is not None and code != currency):
                 return None
             currency = code
@@ -57,13 +63,13 @@ def _amount(text: str, currency: str | None) -> Decimal | None:
     return Decimal(("-" if negative else "") + re.sub(r"[., ]", "", value) + fraction)
 
 
-def _total(lines: list[str]) -> Decimal | None:
+def _total_and_currency(lines: list[str]) -> tuple[Decimal | None, str | None]:
     currencies = {
         match[1].upper() for line in lines
         if (match := _CURRENCY_LINE.fullmatch(line)) and match[1].upper() in _CURRENCIES
     }
     if len(currencies) > 1:
-        return None
+        return None, None
     currency = next(iter(currencies), None)
     candidates = set()
     for index, line in enumerate(lines):
@@ -74,9 +80,14 @@ def _total(lines: list[str]) -> Decimal | None:
         if not text and index + 1 < len(lines):
             text = lines[index + 1]
         amount = _amount(text, currency)
+        if prefix := _CURRENCY_PREFIX.match(" ".join(text.split())):
+            if (code := _prefix_currency(prefix)) is not None and code in _CURRENCIES:
+                currencies.add(code)
         if amount is not None:
             candidates.add(amount)
-    return next(iter(candidates)) if len(candidates) == 1 else None
+    if len(currencies) > 1:
+        return None, None
+    return (next(iter(candidates)) if len(candidates) == 1 else None, next(iter(currencies), None))
 
 
 def _date_candidates(text: str) -> set[date]:
@@ -112,7 +123,8 @@ def _date(lines: list[str]) -> date | None:
 
 def parse_ocr_text(text: str) -> SecondReading:
     lines = [line for line in text.splitlines() if line.strip()]
-    return SecondReading(total=_total(lines), date=_date(lines))
+    total, currency = _total_and_currency(lines)
+    return SecondReading(total=total, date=_date(lines), currency=currency)
 
 
 class TesseractReader:

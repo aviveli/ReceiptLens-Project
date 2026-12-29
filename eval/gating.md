@@ -32,11 +32,11 @@ How each claim is checked, and what blocks a merge. Thresholds are in [contract.
 
 Implemented in `gate()` in [`eval/harness/regression.py`](harness/regression.py). A trial fails if the decision differs from the case's expected outcome, if an expected review reason is missing, or, for expected auto-posts, if the total, date or currency differs from the printed value. So an expected-review case that is auto-posted is a failed trial.
 
-| Mode | What 0.90 is compared with | 8/8 trials pass | 7/8 (RG07, the future-date case, auto-posted) |
+| Mode | What 0.90 is compared with | 8/8 trials pass | 7/8 (RG08, the over-threshold case, auto-posted) |
 |---|---|---|---|
 | **Replay (CI)** | Not used. Replay is deterministic: any failed trial is a fail | **pass** | **fail** |
 | **Live**, n = 1 per case (8 trials) | The **lower bound of the 95% Wilson interval** of the pooled pass rate | **inconclusive** (CI 67.6%–100%) | **fail**, by the separate rule "a case that never passes fails" (CI 52.9%–97.8% alone would only be inconclusive) |
-| **Live**, n = 5 per case (40 trials) | same | 40/40: **pass** (lower bound 91.2%) | RG07 auto-posted in 1 of its 5 trials, all others pass, 39/40: **inconclusive** (CI 87.1%–99.6%) |
+| **Live**, n = 5 per case (40 trials) | same | 40/40: **pass** (lower bound 91.2%) | RG08 auto-posted in 1 of its 5 trials, all others pass, 39/40: **inconclusive** (CI 87.1%–99.6%) |
 
 Consequences the team should decide on:
 

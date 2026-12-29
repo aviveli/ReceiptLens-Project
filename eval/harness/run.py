@@ -46,6 +46,7 @@ class RunConfig:
     tolerance: str = "0"
     item_category_map: str | None = None
     item_category_map_sha256: str | None = None
+    posting: dict[str, Any] | None = None
     sampling: dict[str, Any] = field(default_factory=lambda: {"temperature": "provider default (not set by the adapter)"})
     label: str | None = None
 
@@ -157,7 +158,7 @@ def pipeline_record(
         "retry_count": extraction.retry_count,
         "repair_count": extraction.repair_count,
         "arithmetic": str(extraction.arithmetic.status) if extraction.arithmetic else None,
-        "second_reader": {"total": second.total, "date": second.date, "ocr_error": second.ocr_error},
+        "second_reader": {"total": second.total, "date": second.date, "currency": second.currency, "ocr_error": second.ocr_error},
         "decision": result.decision.model_dump(mode="json"),
         "category": result.categorization.assignment.model_dump(mode="json"),
         "score_first": first_score,
@@ -178,7 +179,7 @@ def baseline_record(row: Row, *, baseline: BaselineReader, date_currency: DateCu
         "latency_s": latency,
         "cost_usd": 0.0,
         "cost_known": True,
-        "second_reader": {"total": reading.total, "date": reading.date, "ocr_error": reading.ocr_error},
+        "second_reader": {"total": reading.total, "date": reading.date, "currency": reading.currency, "ocr_error": reading.ocr_error},
         "score": {
             "total_correct": None if gold_total is None else reading.total == gold_total,
             "date_correct": None if date_currency is None else reading.date == date_currency.date,

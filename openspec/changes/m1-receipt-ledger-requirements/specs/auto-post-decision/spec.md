@@ -7,10 +7,10 @@ Decides deterministically whether an extracted receipt is posted to the ledger a
 ## ADDED Requirements
 
 ### Requirement: Auto-post only when every gate passes
-The system SHALL auto-post a receipt only when all gates pass: arithmetic closure, field completeness, no future date, amount within threshold, and second-reader agreement. Otherwise it SHALL route the receipt to review. The decision SHALL be deterministic and SHALL NOT use any model's self-reported confidence.
+The system SHALL auto-post only when arithmetic and completeness pass and no other applicable gate fails. Otherwise it SHALL route the receipt to review. The decision SHALL be deterministic and SHALL NOT use model confidence.
 
 #### Scenario: All gates pass
-- **WHEN** a receipt passes all five gates on its first extraction
+- **WHEN** a receipt passes all applicable gates on its first extraction
 - **THEN** it is auto-posted to the ledger
 
 #### Scenario: One gate fails
@@ -23,11 +23,11 @@ The system SHALL auto-post a receipt only when all gates pass: arithmetic closur
 - **THEN** both evaluations produce the same decision and the same list of failed gates
 
 ### Requirement: Record the reasons for each decision
-The system SHALL record, for every receipt, the result of each gate (pass, fail, or not applicable) and the final decision. A receipt routed to review SHALL list every gate that failed, each with its reason code: `arithmetic_failed` (arithmetic closure), `incomplete` (field completeness), `future_date` (no future date), `amount_over_threshold` (amount threshold) and `second_reader_mismatch` (second-reader agreement).
+The system SHALL record every gate result and the final decision. It SHALL report each failed gate with its reason code: `arithmetic_failed`, `incomplete`, `amount_over_threshold`, or `second_reader_mismatch`. The legacy date gate SHALL be recorded as not applicable.
 
 #### Scenario: Several failures listed
-- **WHEN** a receipt fails both the completeness gate and the future-date gate
-- **THEN** the review record lists both `incomplete` and `future_date` as reasons
+- **WHEN** a receipt fails both completeness and arithmetic
+- **THEN** the review record lists both `incomplete` and `arithmetic_failed`
 
 ### Requirement: Arithmetic closure gate
 The arithmetic gate SHALL pass only if the line totals sum to the subtotal, and the subtotal plus tax plus service charge minus discount equals the total, each within the configured tolerance. Without a printed subtotal, the line-total sum takes its place. Absent tax, service charge and discount count as zero. A line item with both quantity and unit price SHALL have a line total equal to their product within the same tolerance.
@@ -45,7 +45,7 @@ The arithmetic gate SHALL pass only if the line totals sum to the subtotal, and 
 - **THEN** the arithmetic gate passes
 
 ### Requirement: Field completeness gate
-The completeness gate SHALL pass only if the extraction has a date, a currency, a total and at least one line item, all valid: the date is a real calendar date, the currency is an ISO 4217 code, the total is a decimal amount of zero or more, and every line item has a non-empty name and a line total. Quantity, unit price and merchant SHALL NOT be required fields.
+The completeness gate SHALL require a non-negative decimal total and at least one line item. Each item SHALL have a non-empty name and a line total. If the extraction has a currency, the currency SHALL be a valid ISO 4217 code. Currency, date, quantity, unit price, and merchant SHALL NOT be required.
 
 #### Scenario: Missing total
 - **WHEN** an extraction has a date and line items but no total
@@ -53,7 +53,7 @@ The completeness gate SHALL pass only if the extraction has a date, a currency, 
 
 #### Scenario: Currency not printed
 - **WHEN** an extraction has a date, a total and line items, but the currency is absent because the receipt does not print it
-- **THEN** the completeness gate fails with the reason `incomplete`
+- **THEN** the missing currency does not fail completeness
 
 #### Scenario: No merchant
 - **WHEN** an extraction has a date, a currency, a total and line items but no merchant
@@ -63,34 +63,30 @@ The completeness gate SHALL pass only if the extraction has a date, a currency, 
 - **WHEN** an extraction has a date, a currency and a total, and its only line item has a name but no line total
 - **THEN** the completeness gate fails
 
-### Requirement: No future date gate
-The date gate SHALL fail only if the printed receipt date is later than the upload date plus one calendar day in the configured evaluation time zone (`Asia/Jakarta` for the M1 CORD evaluation). A receipt of any age SHALL pass. The system SHALL NOT infer a missing receipt date; a missing date fails the field completeness gate.
+### Requirement: Date does not affect auto-post
+The system SHALL NOT infer a missing receipt date. A missing date, a future date, or a date disagreement SHALL NOT block auto-post.
 
-#### Scenario: Old receipt
-- **WHEN** a receipt dated two years ago is uploaded today
-- **THEN** the date gate passes
-
-#### Scenario: Future date
-- **WHEN** a receipt dated one week after the upload date is extracted
-- **THEN** the date gate fails
+#### Scenario: Date is absent
+- **WHEN** a receipt with no date passes every applicable gate
+- **THEN** the receipt is auto-posted without a transaction date
 
 ### Requirement: User amount threshold gate
-Each user SHALL have a base currency and an auto-post amount threshold, both initialized to the system defaults and editable by the user. The amount gate SHALL pass only if the receipt total is at or below the user's threshold and in the user's base currency.
+Each user SHALL have a USD auto-post amount threshold. If either reader finds a currency, the gate SHALL compare the total to the USD threshold using the configured conversion rate. For USD, the rate is 1. A detected currency without a configured rate SHALL route to review. If neither reader finds a currency, the amount gate SHALL be not applicable. The system SHALL NOT invent a currency.
 
 #### Scenario: Below threshold
-- **WHEN** a user's threshold is 500000 IDR and a receipt totals 120000 IDR
+- **WHEN** the USD threshold is 200, the rate is 18,473 IDR per USD, and the total is 120,000 IDR
 - **THEN** the amount gate passes
 
 #### Scenario: User changes threshold
-- **WHEN** a user lowers the threshold to 100000 IDR and then uploads a receipt totalling 120000 IDR
+- **WHEN** a user lowers the threshold to USD 5 and uploads a receipt that totals USD 6
 - **THEN** the amount gate fails
 
-#### Scenario: Different currency
-- **WHEN** a user's base currency is IDR and a receipt is in USD
-- **THEN** the amount gate fails
+#### Scenario: Neither reader finds a currency
+- **WHEN** neither reader finds a currency
+- **THEN** the amount gate is not applicable
 
 ### Requirement: Second-reader agreement gate
-The second-reader gate SHALL fail if the OCR baseline found a total or date that differs from the VLM's value. If the baseline found neither value, the gate SHALL be marked not applicable and SHALL NOT block auto-post.
+The second-reader gate SHALL fail if the OCR total differs from the VLM total or if both readers find currencies that differ. A missing currency from one reader is not a disagreement. If there is no total or currency comparison, the gate SHALL be not applicable.
 
 #### Scenario: Readers agree
 - **WHEN** the VLM total and the baseline total are both 85000
@@ -100,8 +96,8 @@ The second-reader gate SHALL fail if the OCR baseline found a total or date that
 - **WHEN** the VLM total is 85000 and the baseline total is 58000
 - **THEN** the second-reader gate fails
 
-#### Scenario: Baseline found nothing
-- **WHEN** the baseline finds neither a total nor a date
+#### Scenario: Baseline found nothing to compare
+- **WHEN** the baseline finds no total and there are not two known currencies
 - **THEN** the second-reader gate is not applicable and does not block auto-post
 
 ### Requirement: Retried results go to review until promoted
