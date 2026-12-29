@@ -177,7 +177,7 @@ class Decision(_Contract):
     @model_validator(mode="after")
     def _check_outcome(self) -> Self:
         gates = self.gate_results
-        required_checks = (gates.arithmetic, gates.completeness, gates.date, gates.amount)
+        required_checks = (gates.arithmetic, gates.completeness)
         reasons = set(self.reasons)
         if reasons.intersection(_GATE_REASONS.values()) != set(gates.failed_reasons) or len(reasons) != len(self.reasons):
             raise ValueError("Reasons must list each failed gate exactly once")

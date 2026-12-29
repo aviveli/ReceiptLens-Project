@@ -81,6 +81,7 @@ class SecondReading:
     total: Decimal | None = None
     date: CalendarDate | None = None
     ocr_error: str | None = None
+    currency: str | None = None
 
 
 class BaselineReader(Protocol):

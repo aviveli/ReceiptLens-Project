@@ -4,6 +4,28 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-29 - M2 dev rerun prediction after the posting amendment
+
+**Prediction** (before the live rerun, 2026-12-29 20:56 UTC+02:00, AI-assisted): The pipeline will auto-post about 82/100, including about 75 receipts with no detected currency. It will match about 98% of labeled totals. Mean model cost will be about USD 0.00055 per receipt and p95 latency about 13 s.
+
+The [offline replay](../eval/runs/pipeline-dev-2026-12-29-uncompiled/results.md) used the previous model outputs and reached 82/100. The live run uses the same model alias and split, but can produce different extractions. The expected top review reasons are `incomplete`, `arithmetic_failed`, and `second_reader_mismatch`. Full auto-post precision is expected to remain inconclusive because the dataset lacks complete independent labels for all posted fields.
+
+**Observed and expectation differences:** See the [rerun results](../eval/runs/pipeline-dev-2026-12-29-usd200/results.md) after the run.
+
+### 2026-12-29 - M2 dev evaluation prediction
+
+**Prediction** (drafted before the run, 2026-12-29 20:22 UTC+02:00, AI-assisted; pending team confirmation):
+
+| Run | Prediction | Basis |
+| --- | --- | --- |
+| `dev-slice` drift check | 19/20 exact totals | Luna read 20/20 in the [selection run](../eval/runs/model-selection-openai-dev-2026-12-26/metrics.json); the current prompt and validation path could cost one match. |
+| `dev` Tesseract + regex baseline | 5% total exact match | The [train smoke test](m2-ai-component-checklist.md#7-set-up-this-machine-for-live-runs) found no totals on three receipts. That sample is small, so a near-zero match rate is an estimate, not a result. |
+| `dev` uncompiled pipeline | 93% total exact match; 5% auto-post; mean model cost of USD 0.0012 per receipt; p95 end-to-end latency of 25 s | The full split is larger than the selection slice. Missing dates or currency markers can block auto-post even when the total is right. The [selection run](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) measured about USD 0.00064 per extraction and 9.87 s p95; the full pipeline adds OCR, retries, and category fallback. |
+
+Expected top three review reasons, in order: `incomplete` (missing required fields), `arithmetic_failed` (the extracted amounts do not reconcile), and `passed_after_retry` (arithmetic recovered, but retry promotion is disabled). C1 is expected to be inconclusive because the dev labels do not have verified dates.
+
+**Observed and expectation differences:** See the [frozen dev run results](../eval/runs/pipeline-dev-2026-12-29-uncompiled/results.md).
+
 ### 2026-12-27 — M2 retry and fallback policy and AI critique
 
 | Field      | Value |

@@ -27,9 +27,9 @@ CASES = [
     ("RG06", Spec("RG06", "", "", items=[("GADO GADO", 1, 25000), ("ES JERUK", 1, 10000)], date="2019-01-15"),
      "auto_posted", [], "Early-year date"),
     ("RG07", Spec("RG07", "", "", items=[("NASI PADANG", 1, 45000)], date="2031-05-20"),
-     "review", ["future_date"], "A date after upload day + 1 always goes to review"),
-    ("RG08", Spec("RG08", "", "", items=[("PAKET KATERING", 1, 600000)]),
-     "review", ["amount_over_threshold"], "A total above the 500,000 IDR threshold always goes to review"),
+     "auto_posted", [], "A future date does not block an otherwise eligible receipt"),
+    ("RG08", Spec("RG08", "", "", items=[("PAKET KATERING", 1, 4000000)]),
+     "review", ["amount_over_threshold"], "A converted total above USD 200 goes to review"),
 ]
 
 

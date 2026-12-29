@@ -54,7 +54,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Base Currency
 
-**Definition:** The user's own currency, an ISO 4217 code stored as a user setting next to the auto-post amount threshold. It defaults to IDR and the user can change it. Only receipts in the base currency can pass the amount gate; amounts are never converted.
+**Definition:** The user's own currency, identified by an ISO 4217 code. The previous posting rule used it for the amount limit. The current rule compares known receipt amounts with a USD limit.
 
 **Not to be confused with:** A receipt's currency -- the currency printed on the receipt and extracted with its amounts.
 
@@ -62,7 +62,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Code name:** TBD
 
-**Example:** A user with base currency IDR uploads a USD receipt; the amount gate fails and the receipt goes to review.
+**Example:** A USD receipt needs no conversion to check the current limit. An IDR receipt needs a configured IDR-to-USD rate.
 
 **Related:** [[Gate]]
 
@@ -166,7 +166,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Gate
 
-**Definition:** A deterministic check used to decide whether a receipt may be auto-posted, with a recorded result of pass, fail or not applicable. The five gates check arithmetic closure, field completeness, future date, amount threshold and second-reader agreement; the decision never uses model self-reported confidence. Each failed gate is recorded with its reason code: `arithmetic_failed`, `incomplete`, `future_date`, `amount_over_threshold` or `second_reader_mismatch`.
+**Definition:** A deterministic check for auto-post eligibility. Its result is pass, fail, or not applicable. The checks cover arithmetic, completeness, amount, and second-reader agreement. The legacy date check is not applicable. The decision does not use model confidence.
 
 **Not to be confused with:** Retry Promotion -- retried results have an additional eligibility rule even when every applicable gate passes.
 
@@ -174,7 +174,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Code name:** `evaluate(...) -> Decision(gates, outcome)` (gate evaluator)
 
-**Example:** A receipt in USD fails the amount gate when the user's base currency is IDR, even if its total is numerically below the threshold.
+**Example:** A USD 201 receipt fails a USD 200 cap. If neither reader finds a currency, the amount check is not applicable.
 
 **Related:** [[Auto-posting]], [[Arithmetic Closure]], [[Second Reader]], [[Retry Promotion]]
 
@@ -294,7 +294,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Second Reader
 
-**Definition:** The independent, non-AI Tesseract-plus-regex reader that extracts the receipt's total and date alongside the VLM. A disagreement on a found value fails the agreement gate; if neither value is found, that gate is not applicable and does not block auto-posting.
+**Definition:** The independent Tesseract-plus-regex reader that extracts the total, currency, and date. A total mismatch or two different detected currencies fail the agreement check. A date mismatch does not affect auto-post.
 
 **Not to be confused with:** A second VLM run -- this reader uses OCR and deterministic parsing, not model self-consistency.
 
