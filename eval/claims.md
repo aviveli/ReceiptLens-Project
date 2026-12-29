@@ -1,6 +1,6 @@
 # Claims table: ReceiptLens AI component
 
-Owner: _TBD_ · Reviewer: _TBD_ · Status: draft for the `m2-contract` tag
+Owner: Gal · Reviewer: Aviv · Status: approved by the team 2026-12-29, frozen with the `m2-contract` tag
 
 Every claim we intend to defend in the M4 demo. Each has the five parts from Evaluation I §1.2. Numbers are in [contract.yaml](contract.yaml). Intervals are 95%: Wilson for proportions, a seeded bootstrap for means, p95 and F1 ([stats.py](harness/stats.py)). "LB" and "UB" are the lower and upper bounds of the interval.
 

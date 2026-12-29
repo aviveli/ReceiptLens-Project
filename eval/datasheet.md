@@ -1,6 +1,6 @@
 # Datasheet: ReceiptLens evaluation data (CORD v2)
 
-Owner: _TBD_ · Reviewer: _TBD_ · Status: draft for the `m2-contract` tag
+Owner: Gal · Reviewer: Aviv · Status: approved by the team 2026-12-29, frozen with the `m2-contract` tag
 
 This datasheet names the distribution ReceiptLens is evaluated on. Background and reproduction steps are in [docs/dataset.md](../docs/dataset.md). Split and fetch decisions are in [ADR-0005](../docs/adr/0005-dataset-fetch-instead-of-repo-snapshot.md).
 
@@ -86,7 +86,7 @@ Decided 2026-12-29: the team separated `train` and `dev` ([ADR-0005 amendment](.
 
 ## 7. Slices reported, and why
 
-> **Proposed, to be confirmed by the team before the `m2-contract` tag.** The slices are computed from CORD labels only by the scorer, never shown to the component.
+> Approved by the team on 2026-12-29. The slices are computed from CORD labels only by the scorer, never shown to the component.
 
 | Slice | Definition | Why it matters |
 |---|---|---|

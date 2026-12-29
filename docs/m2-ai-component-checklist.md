@@ -16,7 +16,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | Step | ✅ | 🟡 | ⬜ |
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
-| 2. Evaluation suite | 4 | 4 | 10 |
+| 2. Evaluation suite | 9 | 1 | 8 |
 | 3. Labels, κ and judge | 0 | 0 | 10 |
 | 4. Optimize, run, experiment | 0 | 0 | 7 |
 | 5. Report and documents | 1 | 0 | 9 |
@@ -37,26 +37,15 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 
 Tasks 1–9 must be done **before** the `m2-contract` tag (task 9). Tasks 10–14 come right after it.
 
-### 1. Review the threshold numbers
+### 1. Add the team's own alternative to ADR-0008 (numbers approved ✅)
 
-- **Who:** the whole team (15 min together). **Where:** [`eval/contract.yaml`](../eval/contract.yaml).
-- **How:**
-  1. Search the file for `PROPOSED`. Each one has a number, its source, and an alternative.
-  2. For each, keep it or change it. If you change a number, also change it in [`eval/claims.md`](../eval/claims.md) (the decision-rule column) and in the table of [ADR-0008](adr/0008-threshold-derivation.md).
-  3. In ADR-0008, *Alternatives considered*, replace the `TODO (team)` row with one alternative **you** discussed and why you rejected it.
-  4. Delete the word `PROPOSED` from each comment you accept.
-  5. Fill the `Owner:` and `Reviewer:` lines at the top of `contract.yaml`, `claims.md` and `datasheet.md` (two different people).
-- **Done when:** no `PROPOSED` and no `TODO` is left in the three files.
+- **Who:** the team (5 min). **Where:** [ADR-0008](adr/0008-threshold-derivation.md), table *Alternatives considered*.
+- **How:** replace the `TODO (team)` row with one alternative **you** discussed for a threshold (for example "auto-post rate Must 0.50 instead of 0.45"), why you rejected it, and when it would win. Write it in your own words: the interview checks that you can explain it.
+- **Done ✅ 2026-12-29:** numbers approved by the team; owner Gal, reviewer Aviv; `.github/CODEOWNERS` points to `@lidar9000`. Still open: on GitHub, *Settings → Branches → main → Require review from Code Owners* (repo admin).
 
-### 2. Name the evaluation owner in CODEOWNERS
+### 2. (done) CODEOWNERS and temperature
 
-- **Who:** the evaluation owner. **Where:** a new file `.github/CODEOWNERS`.
-- **How:** create the file with one line, using the owner's GitHub username:
-  ```
-  /eval/contract.yaml @<github-username>
-  ```
-  Then, on GitHub: *Settings → Branches → main → Require review from Code Owners* (needs repo admin, Aviv).
-- **Done when:** a PR that changes `eval/contract.yaml` asks the owner for review.
+Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider default, the same as the 2026-12-26 reference run (recorded in `contract.yaml`). Task 4 below is closed.
 
 ### 3. Send the snapshot question to the instructor
 
@@ -64,7 +53,7 @@ Tasks 1–9 must be done **before** the `m2-contract` tag (task 9). Tasks 10–1
 - **How:** copy the quoted question into an email or forum post. When the answer arrives, write it and its date under *Status* in ADR-0006.
 - **Until then:** the team pin (behaviour reference 2026-12-26 plus a drift check) is already in the contract. Nothing is blocked.
 
-### 4. Decide the sampling temperature
+### 4. (done) Decide the sampling temperature
 
 - **Who:** the AI-component owner. **Where:** `services/ai/vlm.py`, method `_request` (the `self._complete(...)` call), and `system_under_test.sampling` in `contract.yaml`.
 - **Why:** rule 4 asks you to record the sampling parameters. Today the adapters send no temperature, so the provider default is used.
@@ -193,13 +182,13 @@ Tasks 1–9 must be done **before** the `m2-contract` tag (task 9). Tasks 10–1
 | ✅ | Decide the model pin while no dated snapshot exists | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#snapshot-pinning-for-m2) | Gal |
 | ✅ | Harness: one command, logs inputs/outputs/context, writes metrics, CIs, slices, cost, latency | [`eval/harness/`](../eval/harness/), `tests/test_eval_harness.py` (#18) | Gal |
 | ✅ | Contract amendments file | [`eval/contract-changes.md`](../eval/contract-changes.md) (#17) | Gal |
-| 🟡 | Datasheet | [`eval/datasheet.md`](../eval/datasheet.md) (#14). Review the slices | |
-| 🟡 | Claims table | [`eval/claims.md`](../eval/claims.md) (#15). Do next 1 | |
-| 🟡 | Threshold contract | [`eval/contract.yaml`](../eval/contract.yaml) (#16). Do next 1 | |
-| 🟡 | Threshold-derivation ADR | [ADR-0008](adr/0008-threshold-derivation.md) (#3). Do next 1 | |
-| ⬜ | CODEOWNERS for the contract | `.github/CODEOWNERS`. Do next 2 | |
+| ✅ | Datasheet (team-approved 2026-12-29) | [`eval/datasheet.md`](../eval/datasheet.md) (#14) | Gal (reviewer Aviv) |
+| ✅ | Claims table (team-approved 2026-12-29) | [`eval/claims.md`](../eval/claims.md) (#15) | Gal (reviewer Aviv) |
+| ✅ | Threshold contract (numbers team-approved 2026-12-29) | [`eval/contract.yaml`](../eval/contract.yaml) (#16) | Gal (reviewer Aviv) |
+| 🟡 | Threshold-derivation ADR: add one team-discussed alternative | [ADR-0008](adr/0008-threshold-derivation.md) (#3). Do next 1 | |
+| ✅ | CODEOWNERS for the contract (enable *Require review from Code Owners* on GitHub) | [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Gal |
 | ⬜ | Instructor answer on the snapshot | ADR-0006. Do next 3 | |
-| ⬜ | Temperature decision | `vlm.py`, contract. Do next 4 | |
+| ✅ | Temperature decision: provider default, same as the selection run | `contract.yaml` | Gal |
 | ⬜ | Seed the Item Category Map from train | `eval/config/item-category-map.csv`. Do next 5 | |
 | ⬜ | Human-verified date/currency sample | `eval/sets/date-currency/dev.csv`. Do next 6 | |
 | ⬜ | **Commit the contract and tag `m2-contract`** | git. Do next 9 | |

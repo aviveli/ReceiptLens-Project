@@ -1,6 +1,6 @@
 # ADR-0008: Derive the M2 thresholds from sample size, M1 targets and the baseline
 
-- **Status:** Proposed (accepted when `eval/contract.yaml` is tagged `m2-contract`)
+- **Status:** Numbers approved by the team on 2026-12-29. Accepted when `eval/contract.yaml` is tagged `m2-contract`.
 - **Date:** 2026-12-29
 - **Milestone:** M2
 
