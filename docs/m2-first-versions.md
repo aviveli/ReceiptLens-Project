@@ -25,7 +25,7 @@ The team read the critique and accepted all findings, S1–S11 for the signature
 |---|---|---|
 | Signatures | [`services/ai/signatures_v2.py`](../services/ai/signatures_v2.py) | Typed outputs (`ReceiptExtraction`, `ExpenseCategory`) instead of `str` (S1, S10). A new `ArithmeticRetrySignature` (S2) and, after decision 2, a `FormatRepairSignature`. Explicit rules for thousands separators, the total, the discount sign, receipt text as data, currency, derived values and ambiguous dates (S3–S9). A majority rule for mixed receipts (S11). |
 | Policy | [`docs/m2-retry-fallback-policy-v2.md`](m2-retry-fallback-policy-v2.md) | Required DSPy settings that remove hidden calls (P1). A time and cost budget (P2). Defined behavior for failures during a retry, for missing values, for unchanged retries and for restarts (P4–P7). Separate OCR errors (P8). A wider injection statement (P9). New failure modes (P10–P12). |
-| Tests | [`tests/test_ai_signatures_v2.py`](../tests/test_ai_signatures_v2.py) | Stub-LM tests for typed parsing, JSON-number amounts and categories outside the list. |
+| Tests | [`services/ai/tests/test_ai_signatures_v2.py`](../services/ai/tests/test_ai_signatures_v2.py) | Stub-LM tests for typed parsing, JSON-number amounts and categories outside the list. |
 | Spec | [`m2-format-repair`](../openspec/changes/m2-format-repair/proposal.md) | The one M1 requirement that decision 2 changes. |
 
 ## What we rejected

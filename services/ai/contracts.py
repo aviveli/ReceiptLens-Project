@@ -12,15 +12,21 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
 
 _DECIMAL_PATTERN = r"^[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+_MODEL_DECIMAL_PATTERN = r"^[+-]?[0-9]+(?:\.[0-9]+)?$"
 _DecimalText = Annotated[str, StringConstraints(pattern=_DECIMAL_PATTERN)]
 
 
-def _exact_decimal_input(value: object) -> Decimal | int | str:
+def _exact_decimal_input(value: object, info: ValidationInfo) -> Decimal | int | str:
+    if info.context and info.context.get("model_output"):
+        if isinstance(value, str) and re.fullmatch(_MODEL_DECIMAL_PATTERN, value):
+            return value
+        raise ValueError("Expected a normalized decimal string")
     if isinstance(value, Decimal) or type(value) is int:
         return value
     if isinstance(value, str) and re.fullmatch(_DECIMAL_PATTERN, value):
@@ -58,6 +64,13 @@ class ReceiptExtraction(_Contract):
     service_charge: ExactDecimal | None = None
     discount: ExactDecimal | None = None
     total: ExactDecimal | None = None
+
+    @field_validator("discount")
+    @classmethod
+    def _discount_magnitude(cls, value: Decimal | None) -> Decimal | None:
+        if value is not None and value < 0:
+            raise ValueError("Expected a non-negative discount")
+        return value
 
     @field_validator("date", mode="before")
     @classmethod
@@ -115,14 +128,6 @@ class GateStatus(StrEnum):
     NOT_APPLICABLE = "not_applicable"
 
 
-class GateResults(_Contract):
-    arithmetic: GateStatus
-    completeness: GateStatus
-    date: GateStatus
-    amount: GateStatus
-    second_reader: GateStatus
-
-
 class DecisionOutcome(StrEnum):
     AUTO_POSTED = "auto_posted"
     REVIEW = "review"
@@ -139,6 +144,27 @@ class ReviewReason(StrEnum):
     EXTRACTION_FAILED = "extraction_failed"
 
 
+_GATE_REASONS = {
+    "arithmetic": ReviewReason.ARITHMETIC_FAILED,
+    "completeness": ReviewReason.INCOMPLETE,
+    "date": ReviewReason.FUTURE_DATE,
+    "amount": ReviewReason.AMOUNT_OVER_THRESHOLD,
+    "second_reader": ReviewReason.SECOND_READER_MISMATCH,
+}
+
+
+class GateResults(_Contract):
+    arithmetic: GateStatus
+    completeness: GateStatus
+    date: GateStatus
+    amount: GateStatus
+    second_reader: GateStatus
+
+    @property
+    def failed_reasons(self) -> tuple[ReviewReason, ...]:
+        return tuple(reason for gate, reason in _GATE_REASONS.items() if getattr(self, gate) is GateStatus.FAIL)
+
+
 class Decision(_Contract):
     outcome: DecisionOutcome
     gate_results: GateResults
@@ -149,19 +175,12 @@ class Decision(_Contract):
     @model_validator(mode="after")
     def _check_outcome(self) -> Self:
         gates = self.gate_results
-        required_checks = (
-            (gates.arithmetic, ReviewReason.ARITHMETIC_FAILED),
-            (gates.completeness, ReviewReason.INCOMPLETE),
-            (gates.date, ReviewReason.FUTURE_DATE),
-            (gates.amount, ReviewReason.AMOUNT_OVER_THRESHOLD),
-        )
-        checks = (*required_checks, (gates.second_reader, ReviewReason.SECOND_READER_MISMATCH))
+        required_checks = (gates.arithmetic, gates.completeness, gates.date, gates.amount)
         reasons = set(self.reasons)
-        failed = {reason for status, reason in checks if status is GateStatus.FAIL}
-        if reasons.intersection(reason for _, reason in checks) != failed or len(reasons) != len(self.reasons):
+        if reasons.intersection(_GATE_REASONS.values()) != set(gates.failed_reasons) or len(reasons) != len(self.reasons):
             raise ValueError("Reasons must list each failed gate exactly once")
         if self.outcome is DecisionOutcome.AUTO_POSTED:
-            if self.reasons or any(status is not GateStatus.PASS for status, _ in required_checks):
+            if self.reasons or any(status is not GateStatus.PASS for status in required_checks):
                 raise ValueError("Auto-post requires all mandatory gates to pass and no review reasons")
         elif not self.reasons:
             raise ValueError("A review decision requires at least one reason")

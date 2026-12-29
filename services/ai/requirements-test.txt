@@ -1,0 +1,4 @@
+-r requirements-dspy.txt
+opentelemetry-sdk==1.46.2
+coverage==7.18.0
+pyright==1.1.414

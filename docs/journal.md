@@ -23,7 +23,7 @@ For each new session, record the active minutes for every member, including solo
 #### Achieved
 - [x] Committed the first version of the [retry and fallback policy](m2-retry-fallback-policy.md) without agent help (commit `6b70139`).
 - [x] Ran the agent critique with the handout prompts and recorded the numbered findings in [m2-signatures-policy-critique.md](m2-signatures-policy-critique.md): S1–S11 for the signatures and P1–P13 for the policy.
-- [x] Accepted all findings and wrote the revised versions: [`services/ai/signatures_v2.py`](../services/ai/signatures_v2.py) with stub-LM tests in [`tests/test_ai_signatures_v2.py`](../tests/test_ai_signatures_v2.py), and the [v2 policy](m2-retry-fallback-policy-v2.md) (commit `47ba98c`).
+- [x] Accepted all findings and wrote the revised versions: [`services/ai/signatures_v2.py`](../services/ai/signatures_v2.py) with stub-LM tests in [`services/ai/tests/test_ai_signatures_v2.py`](../services/ai/tests/test_ai_signatures_v2.py), and the [v2 policy](m2-retry-fallback-policy-v2.md) (commit `47ba98c`).
 - [x] Decided the six open choices and recorded them in [m2-first-versions.md](m2-first-versions.md#decisions). Added the OpenSpec change [`m2-format-repair`](../openspec/changes/m2-format-repair/proposal.md) for the one M1 requirement that decision 2 changes (commit `75c3daf`).
 
 #### Blockers / Decisions
