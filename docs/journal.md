@@ -4,25 +4,64 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
-### 2026-12-26 — M1 corrections F4 and F13
+### 2026-12-27 — M2 retry and fallback policy and AI critique
+
+| Field      | Value |
+| ---------- | ----- |
+| Date       | 2026-12-27 (Sunday) |
+| Start      | 16:45 |
+| End        | 18:45 |
+| Members    | Aviv, Ido |
+| Member time (minutes) | Aviv: 120; Ido: 120; Gal: not reported |
+| AI session exports | Aviv: [`history/2026-12-27-aviv-m2-critique.md`](../history/2026-12-27-aviv-m2-critique.md); Gal: not reported; Ido: not reported |
+| Type       | meeting |
+
+#### Planned
+- Review the first versions of the DSPy signatures and the retry and fallback policy.
+- Ask the agent to critique both first versions, then decide which findings to accept.
+
+#### Achieved
+- [x] Committed the first version of the [retry and fallback policy](m2-retry-fallback-policy.md) without agent help (commit `6b70139`).
+- [x] Ran the agent critique with the handout prompts and recorded the numbered findings in [m2-signatures-policy-critique.md](m2-signatures-policy-critique.md): S1–S11 for the signatures and P1–P13 for the policy.
+- [x] Accepted all findings and wrote the revised versions: [`services/ai/signatures_v2.py`](../services/ai/signatures_v2.py) with stub-LM tests in [`tests/test_ai_signatures_v2.py`](../tests/test_ai_signatures_v2.py), and the [v2 policy](m2-retry-fallback-policy-v2.md) (commit `47ba98c`).
+- [x] Decided the six open choices and recorded them in [m2-first-versions.md](m2-first-versions.md#decisions). Added the OpenSpec change [`m2-format-repair`](../openspec/changes/m2-format-repair/proposal.md) for the one M1 requirement that decision 2 changes (commit `75c3daf`).
+
+#### Blockers / Decisions
+- Decision: the model normalizes numbers such as `85.000`. The model-selection scores must be checked again on `dev` with the new prompt.
+- Decision: one format repair for each processing attempt, counted in its own `repair_count`, not in `retry_count`.
+- Decision: a restart starts again from the first extraction call, with new retry and repair budgets.
+- Decision: the arithmetic retry lists every broken check, with both sides and the tolerance.
+- Decision: timeouts of 20 s (extraction), 10 s (category) and 15 s (OCR); no cost cap for each receipt; no new output values for the degradation modes.
+- Open: is tax on CORD receipts inclusive or exclusive of the item prices? The answer affects the arithmetic gate.
+
+#### Next
+| Task | Owner | Target date |
+| ---- | ----- | ----------- |
+| Write a prediction, then count validation failures, arithmetic failures and missing currencies on `dev` | Team to assign | 2026-12-30 |
+| Check the model-selection scores again on `dev` with the v2 extraction prompt | Team to assign | 2026-12-30 |
+| Check whether CORD tax is inclusive or exclusive, and record the answer | Team to assign | 2026-12-30 |
+
+### 2026-12-26 — M1 corrections F4 and F13, and first version of the DSPy signatures
 
 | Field      | Value |
 | ---------- | ----- |
 | Date       | 2026-12-26 |
 | Start      | 18:50 |
-| End        | 19:40 |
-| Members    | Aviv (solo session) |
-| Member time (minutes) | Aviv: 50 (from AI session timestamps); Gal: not reported; Ido: not reported |
+| End        | 21:00 |
+| Members    | Aviv (solo, 18:50–19:40); Aviv and Ido (19:40–21:00) |
+| Member time (minutes) | Aviv: 130 (50 solo from AI session timestamps + 80 with Ido); Ido: 80; Gal: not reported |
 | AI session exports | Aviv: [`history/2026-12-26-aviv.md`](../history/2026-12-26-aviv.md); Gal: not reported; Ido: not reported |
-| Type       | solo work |
+| Type       | solo work, then meeting |
 
 #### Planned
 - Close M1 feedback F4 (model choice) and F13 (one term for the item table).
+- Write the first version of the M2 DSPy signatures (Aviv and Ido).
 
 #### Achieved
 - [x] Compared OpenAI `gpt-6-luna` and `gpt-6.1-terra` on the 20-receipt CORD validation slice ([run](../eval/runs/model-selection-openai-dev-2026-12-26/metrics.json)). Both matched 20 of 20 totals. Luna cost about one eighth as much, so [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) selects Luna for extraction (commit `1e10381`).
 - [x] Used "Item Category Map" in the categorization spec, glossary, design, proposal, tasks, ADR-0003, domain model and verifiability plan (commit `1e10381`). `openspec validate m1-receipt-ledger-requirements --strict` passes.
 - [x] Added 20 unlabeled [category fallback cases](../eval/category-fallback/README.md) and a runner that refuses to run until every case has an adjudicated label.
+- [x] Aviv and Ido wrote the first version of the DSPy signatures ([`services/ai/signatures.py`](../services/ai/signatures.py)) and their output contracts ([`services/ai/contracts.py`](../services/ai/contracts.py)), saved before the AI critique (commit `90c8d17`).
 - [ ] Category fallback check — not done: the cases have no human labels yet.
 - [ ] Snapshot rule — not confirmed: `gpt-6-luna` has no dated snapshot ID. The question for the instructor is in [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#snapshot-pinning-for-m2).
 

@@ -1,7 +1,7 @@
 # Critique of the first versions: signatures and retry/fallback policy
 
 - First signatures: [`services/ai/signatures.py`](../services/ai/signatures.py), commit `90c8d17`
-- First policy: [`docs/m2-retry-fallback-policy.md`](m2-retry-fallback-policy.md), commit `51a4af8`
+- First policy: [`docs/m2-retry-fallback-policy.md`](m2-retry-fallback-policy.md), commit `6b70139`
 - Revised versions: [`services/ai/signatures_v2.py`](../services/ai/signatures_v2.py) and [`docs/m2-retry-fallback-policy-v2.md`](m2-retry-fallback-policy-v2.md)
 - Agent: GitHub Copilot CLI, session `3dcd6615-338e-4d3b-a2cc-cb4c866e1f9a`, 2026-12-27
 
