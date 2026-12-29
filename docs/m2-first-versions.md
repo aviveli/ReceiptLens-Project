@@ -7,7 +7,7 @@ M2 deliverable 8. The team wrote the first versions without agent help and commi
 | Artifact | File | Commit |
 |---|---|---|
 | (a) Main DSPy signatures | [`services/ai/signatures.py`](../services/ai/signatures.py) | `90c8d17` |
-| (b) Retry and fallback policy | [`docs/m2-retry-fallback-policy.md`](m2-retry-fallback-policy.md) | `51a4af8` |
+| (b) Retry and fallback policy | [`docs/m2-retry-fallback-policy.md`](m2-retry-fallback-policy.md) | `6b70139` |
 
 Both files stay unchanged. The revised versions are separate files.
 

@@ -1,6 +1,6 @@
 # M2 Retry and Fallback Policy (v2, after agent critique)
 
-The team's first version stays unchanged in [m2-retry-fallback-policy.md](m2-retry-fallback-policy.md) (commit 51a4af8). The critique is in [m2-signatures-policy-critique.md](m2-signatures-policy-critique.md). The decisions are recorded in [m2-first-versions.md](m2-first-versions.md#decisions). Only the format repair changes an M1 spec: see the OpenSpec change [`m2-format-repair`](../openspec/changes/m2-format-repair/proposal.md). Everything else keeps the M1 behavior and adds only settings and records.
+The team's first version stays unchanged in [m2-retry-fallback-policy.md](m2-retry-fallback-policy.md) (commit 6b70139). The critique is in [m2-signatures-policy-critique.md](m2-signatures-policy-critique.md). The decisions are recorded in [m2-first-versions.md](m2-first-versions.md#decisions). Only the format repair changes an M1 spec: see the OpenSpec change [`m2-format-repair`](../openspec/changes/m2-format-repair/proposal.md). Everything else keeps the M1 behavior and adds only settings and records.
 
 ## General rules
 
