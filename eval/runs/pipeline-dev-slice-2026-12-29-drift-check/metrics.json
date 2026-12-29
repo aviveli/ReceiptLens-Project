@@ -1,0 +1,223 @@
+{
+  "n": 20,
+  "total_exact_match": {
+    "successes": 20,
+    "n": 20,
+    "estimate": 1.0,
+    "ci95": [
+      0.8388748419471806,
+      1.0
+    ]
+  },
+  "date_accuracy_verified": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "cost_per_item_usd": {
+    "mean": 0.00080925075,
+    "ci95": [
+      0.00058947810625,
+      0.0010565580125000001
+    ],
+    "all_costs_known": true
+  },
+  "latency_s": {
+    "p50": 5.661242149944883,
+    "p95": 13.139643360086485,
+    "p95_ci95": [
+      8.103082800051197,
+      14.866282799979672
+    ]
+  },
+  "total_exact_match_first_attempt": {
+    "successes": 20,
+    "n": 20,
+    "estimate": 1.0,
+    "ci95": [
+      0.8388748419471806,
+      1.0
+    ]
+  },
+  "field_micro_f1": {
+    "tp": 137,
+    "fp": 11,
+    "fn": 11,
+    "f1": 0.9256756756756757,
+    "ci95": [
+      0.8771749226006191,
+      0.9710197059743509
+    ]
+  },
+  "auto_post_rate": {
+    "successes": 0,
+    "n": 20,
+    "estimate": 0.0,
+    "ci95": [
+      0.0,
+      0.16112515805281938
+    ]
+  },
+  "auto_post_precision_cord_amounts": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "auto_post_precision_cord_all_fields": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "auto_post_precision_note": "CORD-only precision: date and currency are verified only where eval/sets/date-currency labels exist. Not acceptance-grade until every posted field has an independent label (DEC-10).",
+  "currency_accuracy_verified": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "arithmetic_pass_rate": {
+    "successes": 18,
+    "n": 20,
+    "estimate": 0.9,
+    "ci95": [
+      0.6989663547715128,
+      0.9721335187862319
+    ]
+  },
+  "retry_paired_diff_total": [
+    0.0,
+    0.0
+  ],
+  "retried": 2,
+  "genuine_repair": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "false_repair": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "review_reasons": {
+    "incomplete": 20,
+    "arithmetic_failed": 2,
+    "second_reader_mismatch": 1
+  },
+  "category_source": {
+    "item_table": 9,
+    "llm": 11
+  },
+  "slices": {
+    "adjustments": {
+      "n": 12,
+      "total_exact_match": {
+        "successes": 12,
+        "n": 12,
+        "estimate": 1.0,
+        "ci95": [
+          0.7575059933447592,
+          1.0
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 0,
+        "n": 12,
+        "estimate": 0.0,
+        "ci95": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ]
+      }
+    },
+    "long": {
+      "n": 4,
+      "total_exact_match": {
+        "successes": 4,
+        "n": 4,
+        "estimate": 1.0,
+        "ci95": [
+          0.5101091635454027,
+          1.0
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 0,
+        "n": 4,
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.4898908364545973
+        ]
+      }
+    },
+    "no_subtotal": {
+      "n": 8,
+      "total_exact_match": {
+        "successes": 8,
+        "n": 8,
+        "estimate": 1.0,
+        "ci95": [
+          0.6755924351161198,
+          1.0
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 0,
+        "n": 8,
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.32440756488388023
+        ]
+      }
+    },
+    "plain": {
+      "n": 8,
+      "total_exact_match": {
+        "successes": 8,
+        "n": 8,
+        "estimate": 1.0,
+        "ci95": [
+          0.6755924351161198,
+          1.0
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 0,
+        "n": 8,
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.32440756488388023
+        ]
+      }
+    },
+    "short": {
+      "n": 16,
+      "total_exact_match": {
+        "successes": 16,
+        "n": 16,
+        "estimate": 1.0,
+        "ci95": [
+          0.8063923194655637,
+          1.0
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 0,
+        "n": 16,
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.1936076805344365
+        ]
+      }
+    }
+  }
+}

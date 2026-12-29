@@ -16,9 +16,14 @@ For each new session, record the active minutes for every member, including solo
 
 Expected top three review reasons, in order: `incomplete` (missing required fields), `arithmetic_failed` (the extracted amounts do not reconcile), and `passed_after_retry` (arithmetic recovered, but retry promotion is disabled). C1 is expected to be inconclusive because the dev labels do not have verified dates.
 
-**Observed** (after the runs, link to `eval/runs/`): Not run yet.
+**Observed** (2026-12-29, frozen program `m2-contract` at `2d73e20`):
 
-**What I believed that was wrong:** To be filled in after the runs.
+- The [drift check](../eval/runs/pipeline-dev-slice-2026-12-29-drift-check/metrics.json) matched the reference: 20/20 exact totals and the same returned model ID, `gpt-6-luna`.
+- On the 100-receipt `dev` split, the [uncompiled pipeline](../eval/runs/pipeline-dev-2026-12-29-uncompiled/metrics.json) matched 97/98 labelled totals (99.0%). The [Tesseract + regex baseline](../eval/runs/baseline-dev-2026-12-29/metrics.json) matched 2/98 (2.0%). The [paired gain](../eval/runs/pipeline-dev-2026-12-29-uncompiled/compare-baseline-total.json) was 96.9 percentage points (95% CI: 92.9 to 100.0 points).
+- The pipeline sent all 100 receipts to review. All 100 final extractions lacked a date, and 91 also lacked a currency. The most frequent review reasons were `incomplete` (100), `arithmetic_failed` (8), and `amount_over_threshold` (2). A receipt can have more than one reason.
+- The field micro-F1 was 89.7%, the mean model cost was USD 0.000534 per receipt, and p95 latency was 12.85 s. C3-C7 passed under the contract. C2 failed. C1 was inconclusive because no receipts auto-posted and no dates had verified labels. C8 was report-only: nine receipts retried, and the exact-total score did not change.
+
+**What I believed that was wrong:** The AI-assisted prediction underestimated total accuracy and overestimated the auto-post rate, cost, and latency. Correct totals did not lead to any auto-posts because the completeness check requires a date. `amount_over_threshold` was more frequent than the predicted `passed_after_retry` (2 versus 1).
 
 ### 2026-12-27 — M2 retry and fallback policy and AI critique
 

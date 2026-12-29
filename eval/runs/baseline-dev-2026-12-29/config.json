@@ -1,0 +1,31 @@
+{
+  "system": "baseline",
+  "split": "dev",
+  "dataset_sha256": "0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15",
+  "upload_time": "2026-12-30T12:00:00+07:00",
+  "model": null,
+  "category_model": null,
+  "max_retries": 2,
+  "max_call_attempts": 2,
+  "tolerance": "0",
+  "item_category_map": null,
+  "item_category_map_sha256": null,
+  "sampling": {
+    "temperature": "provider default (not set by the adapter)"
+  },
+  "label": null,
+  "returned_model_ids": [],
+  "environment": {
+    "git_sha": "2d73e207d4366d80bc3abc9adad10fc9b3aecf45",
+    "git_dirty": false,
+    "python": "3.14.11",
+    "packages": {
+      "dspy": "3.4.1",
+      "litellm": "1.105.1",
+      "pydantic": "2.14.4",
+      "opentelemetry-sdk": "1.46.2",
+      "pyarrow": "22.0.0"
+    },
+    "started_at": "2026-12-29T20:38:46+02:00"
+  }
+}
