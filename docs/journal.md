@@ -4,6 +4,20 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-30 - Prediction for the single `test` run
+
+`test` is scored once, with the uncompiled program, 0 arithmetic retries and the current posting rules. The run starts only after Aviv and Ido agree that the system is final. Nobody has run the system on `test`.
+
+**Prediction** (written before the run, 2026-12-30, AI-suggested, adopted by Gal):
+
+- Total exact match: 95 of 100, or 95% if some receipts have no total label
+- Auto-posts: 80 of 100
+- Reason: `test` has the same kind of receipts as `dev`, so the results should be similar (95 of 98 totals and 82 of 100 auto-posts on `dev`). Auto-posts should be slightly lower, because the rules were chosen after seeing `dev`.
+
+**Observed** (after the run, link to eval/runs/...):
+
+**What I believed that was wrong:** TEAM:
+
 ### 2026-12-30 - Prediction for the judge calibration
 
 The category judge agreed with the settled labels on 44 of the 50 [practice receipts](../eval/judge/results/tune-2026-12-30-1.json) (κ 0.574). It was not changed afterwards. The calibration uses the 50 round 2 receipts and runs once.
