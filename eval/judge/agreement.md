@@ -107,4 +107,4 @@ The plan was that each labeller repeats the decision alone on 40 receipts. Only 
 **Limits:**
 
 - With only two `review` labels, the set cannot show how well a judge finds wrong postings.
-- Row 47 was marked wrong in the mismatch review but `auto_post` here. Gal confirmed `auto_post` on 2026-12-30: the receipt prints 42,000 next to `ITEMS :1`, without the word subtotal, so an empty subtotal is correct. Row 4 has the same layout and is not decided again yet.
+- Row 47 was marked wrong in the mismatch review but `auto_post` here. Gal confirmed `auto_post` on 2026-12-30: the receipt prints 42,000 next to `ITEMS :1`, without the word subtotal, so an empty subtotal is correct. Row 4 has the same layout (41,000), so Gal applied the same rule to it.

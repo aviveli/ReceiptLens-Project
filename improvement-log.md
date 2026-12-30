@@ -68,7 +68,7 @@ If the review is accepted, amounts are correct on 78 of the 83 auto-posts (94.0%
 **TEAM: to decide**
 
 - Row 3 is marked "neither", but its category says the model did not recognize PB1 as tax. If the model is wrong, the count is 77/83.
-- **Changed later on 2026-12-30:** Gal decided that row 47 is not a model error, because its subtotal is not labelled on the receipt. The tables above keep the original answers.
+- **Changed later on 2026-12-30:** Gal decided that rows 4 and 47 are not model errors, because the word subtotal is not printed on either receipt. The tables above keep the original answers.
 - The reviewers want rows 4, 47, 48, 69 and 92 blocked. Which rule or prompt change would do that, and what does it cost in auto-post rate?
 - The measurement after that change.
 
