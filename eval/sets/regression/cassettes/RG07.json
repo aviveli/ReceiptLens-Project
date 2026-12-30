@@ -1,0 +1,192 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI PADANG",
+       "quantity": "1",
+       "unit_price": "45000",
+       "line_total": "45000"
+      }
+     ],
+     "date": "2031-05-20",
+     "currency": "IDR",
+     "subtotal": "45000",
+     "tax": "4500",
+     "service_charge": null,
+     "discount": null,
+     "total": "49500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "49500",
+   "date": "2031-05-20",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI PADANG",
+       "quantity": "1",
+       "unit_price": "45000",
+       "line_total": "45000"
+      }
+     ],
+     "date": "2031-05-20",
+     "currency": "IDR",
+     "subtotal": "45000",
+     "tax": "4500",
+     "service_charge": null,
+     "discount": null,
+     "total": "49500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "49500",
+   "date": "2031-05-20",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI PADANG",
+       "quantity": "1",
+       "unit_price": "45000",
+       "line_total": "45000"
+      }
+     ],
+     "date": "2031-05-20",
+     "currency": "IDR",
+     "subtotal": "45000",
+     "tax": "4500",
+     "service_charge": null,
+     "discount": null,
+     "total": "49500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "49500",
+   "date": "2031-05-20",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI PADANG",
+       "quantity": "1",
+       "unit_price": "45000",
+       "line_total": "45000"
+      }
+     ],
+     "date": "2031-05-20",
+     "currency": "IDR",
+     "subtotal": "45000",
+     "tax": "4500",
+     "service_charge": null,
+     "discount": null,
+     "total": "49500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "49500",
+   "date": "2031-05-20",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI PADANG",
+       "quantity": "1",
+       "unit_price": "45000",
+       "line_total": "45000"
+      }
+     ],
+     "date": "2031-05-20",
+     "currency": "IDR",
+     "subtotal": "45000",
+     "tax": "4500",
+     "service_charge": null,
+     "discount": null,
+     "total": "49500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "49500",
+   "date": "2031-05-20",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ }
+]

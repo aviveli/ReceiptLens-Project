@@ -1,0 +1,222 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "SATE AYAM",
+       "quantity": "2",
+       "unit_price": "30000",
+       "line_total": "60000"
+      },
+      {
+       "name": "LONTONG",
+       "quantity": "2",
+       "unit_price": "6000",
+       "line_total": "12000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "72000",
+     "tax": "7920",
+     "service_charge": null,
+     "discount": null,
+     "total": "79920"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "79928",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "SATE AYAM",
+       "quantity": "2",
+       "unit_price": "30000",
+       "line_total": "60000"
+      },
+      {
+       "name": "LONTONG",
+       "quantity": "2",
+       "unit_price": "6000",
+       "line_total": "12000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "72000",
+     "tax": "7920",
+     "service_charge": null,
+     "discount": null,
+     "total": "79920"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "79928",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "SATE AYAM",
+       "quantity": "2",
+       "unit_price": "30000",
+       "line_total": "60000"
+      },
+      {
+       "name": "LONTONG",
+       "quantity": "2",
+       "unit_price": "6000",
+       "line_total": "12000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "72000",
+     "tax": "7920",
+     "service_charge": null,
+     "discount": null,
+     "total": "79920"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "79928",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "SATE AYAM",
+       "quantity": "2",
+       "unit_price": "30000",
+       "line_total": "60000"
+      },
+      {
+       "name": "LONTONG",
+       "quantity": "2",
+       "unit_price": "6000",
+       "line_total": "12000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "72000",
+     "tax": "7920",
+     "service_charge": null,
+     "discount": null,
+     "total": "79920"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "79928",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "SATE AYAM",
+       "quantity": "2",
+       "unit_price": "30000",
+       "line_total": "60000"
+      },
+      {
+       "name": "LONTONG",
+       "quantity": "2",
+       "unit_price": "6000",
+       "line_total": "12000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "72000",
+     "tax": "7920",
+     "service_charge": null,
+     "discount": null,
+     "total": "79920"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "79928",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ }
+]

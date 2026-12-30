@@ -1,0 +1,222 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "ROTI BAKAR",
+       "quantity": "1",
+       "unit_price": "27500",
+       "line_total": "27500"
+      },
+      {
+       "name": "TEH TARIK",
+       "quantity": "1",
+       "unit_price": "12500",
+       "line_total": "12500"
+      }
+     ],
+     "date": "2019-12-31",
+     "currency": "IDR",
+     "subtotal": "40000",
+     "tax": "4000",
+     "service_charge": null,
+     "discount": null,
+     "total": "44000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "44000",
+   "date": "2019-12-31",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "ROTI BAKAR",
+       "quantity": "1",
+       "unit_price": "27500",
+       "line_total": "27500"
+      },
+      {
+       "name": "TEH TARIK",
+       "quantity": "1",
+       "unit_price": "12500",
+       "line_total": "12500"
+      }
+     ],
+     "date": "2019-12-31",
+     "currency": "IDR",
+     "subtotal": "40000",
+     "tax": "4000",
+     "service_charge": null,
+     "discount": null,
+     "total": "44000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "44000",
+   "date": "2019-12-31",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "ROTI BAKAR",
+       "quantity": "1",
+       "unit_price": "27500",
+       "line_total": "27500"
+      },
+      {
+       "name": "TEH TARIK",
+       "quantity": "1",
+       "unit_price": "12500",
+       "line_total": "12500"
+      }
+     ],
+     "date": "2019-12-31",
+     "currency": "IDR",
+     "subtotal": "40000",
+     "tax": "4000",
+     "service_charge": null,
+     "discount": null,
+     "total": "44000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "44000",
+   "date": "2019-12-31",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "ROTI BAKAR",
+       "quantity": "1",
+       "unit_price": "27500",
+       "line_total": "27500"
+      },
+      {
+       "name": "TEH TARIK",
+       "quantity": "1",
+       "unit_price": "12500",
+       "line_total": "12500"
+      }
+     ],
+     "date": "2019-12-31",
+     "currency": "IDR",
+     "subtotal": "40000",
+     "tax": "4000",
+     "service_charge": null,
+     "discount": null,
+     "total": "44000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "44000",
+   "date": "2019-12-31",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "ROTI BAKAR",
+       "quantity": "1",
+       "unit_price": "27500",
+       "line_total": "27500"
+      },
+      {
+       "name": "TEH TARIK",
+       "quantity": "1",
+       "unit_price": "12500",
+       "line_total": "12500"
+      }
+     ],
+     "date": "2019-12-31",
+     "currency": "IDR",
+     "subtotal": "40000",
+     "tax": "4000",
+     "service_charge": null,
+     "discount": null,
+     "total": "44000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "44000",
+   "date": "2019-12-31",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ }
+]

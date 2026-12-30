@@ -1,0 +1,192 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "KOPI SUSU",
+       "quantity": "1",
+       "unit_price": "22000",
+       "line_total": "22000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "22000",
+     "tax": "0",
+     "service_charge": null,
+     "discount": null,
+     "total": "22000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "22000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "KOPI SUSU",
+       "quantity": "1",
+       "unit_price": "22000",
+       "line_total": "22000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "22000",
+     "tax": "0",
+     "service_charge": null,
+     "discount": null,
+     "total": "22000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "22000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "KOPI SUSU",
+       "quantity": "1",
+       "unit_price": "22000",
+       "line_total": "22000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "22000",
+     "tax": "0",
+     "service_charge": null,
+     "discount": null,
+     "total": "22000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "22000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "KOPI SUSU",
+       "quantity": "1",
+       "unit_price": "22000",
+       "line_total": "22000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "22000",
+     "tax": "0",
+     "service_charge": null,
+     "discount": null,
+     "total": "22000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "22000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "KOPI SUSU",
+       "quantity": "1",
+       "unit_price": "22000",
+       "line_total": "22000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "22000",
+     "tax": "0",
+     "service_charge": null,
+     "discount": null,
+     "total": "22000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "22000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ }
+]

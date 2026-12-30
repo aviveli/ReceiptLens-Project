@@ -1,0 +1,222 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "GADO GADO",
+       "quantity": "1",
+       "unit_price": "25000",
+       "line_total": "25000"
+      },
+      {
+       "name": "ES JERUK",
+       "quantity": "1",
+       "unit_price": "10000",
+       "line_total": "10000"
+      }
+     ],
+     "date": "2019-01-15",
+     "currency": "IDR",
+     "subtotal": "35000",
+     "tax": "3500",
+     "service_charge": null,
+     "discount": null,
+     "total": "38500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "38500",
+   "date": "2019-01-15",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "GADO GADO",
+       "quantity": "1",
+       "unit_price": "25000",
+       "line_total": "25000"
+      },
+      {
+       "name": "ES JERUK",
+       "quantity": "1",
+       "unit_price": "10000",
+       "line_total": "10000"
+      }
+     ],
+     "date": "2019-01-15",
+     "currency": "IDR",
+     "subtotal": "35000",
+     "tax": "3500",
+     "service_charge": null,
+     "discount": null,
+     "total": "38500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "38500",
+   "date": "2019-01-15",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "GADO GADO",
+       "quantity": "1",
+       "unit_price": "25000",
+       "line_total": "25000"
+      },
+      {
+       "name": "ES JERUK",
+       "quantity": "1",
+       "unit_price": "10000",
+       "line_total": "10000"
+      }
+     ],
+     "date": "2019-01-15",
+     "currency": "IDR",
+     "subtotal": "35000",
+     "tax": "3500",
+     "service_charge": null,
+     "discount": null,
+     "total": "38500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "38500",
+   "date": "2019-01-15",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "GADO GADO",
+       "quantity": "1",
+       "unit_price": "25000",
+       "line_total": "25000"
+      },
+      {
+       "name": "ES JERUK",
+       "quantity": "1",
+       "unit_price": "10000",
+       "line_total": "10000"
+      }
+     ],
+     "date": "2019-01-15",
+     "currency": "IDR",
+     "subtotal": "35000",
+     "tax": "3500",
+     "service_charge": null,
+     "discount": null,
+     "total": "38500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "38500",
+   "date": "2019-01-15",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "GADO GADO",
+       "quantity": "1",
+       "unit_price": "25000",
+       "line_total": "25000"
+      },
+      {
+       "name": "ES JERUK",
+       "quantity": "1",
+       "unit_price": "10000",
+       "line_total": "10000"
+      }
+     ],
+     "date": "2019-01-15",
+     "currency": "IDR",
+     "subtotal": "35000",
+     "tax": "3500",
+     "service_charge": null,
+     "discount": null,
+     "total": "38500"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "38500",
+   "date": "2019-01-15",
+   "ocr_error": null,
+   "currency": "IDR"
+  }
+ }
+]
