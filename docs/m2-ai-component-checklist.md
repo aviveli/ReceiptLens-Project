@@ -17,7 +17,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
 | 2. Evaluation suite | 15 | 1 | 2 |
-| 3. Labels, κ and judge | 4 | 1 | 5 |
+| 3. Labels, κ and judge | 4 | 2 | 4 |
 | 4. Optimize, run, experiment | 4 | 2 | 1 |
 | 5. Report and documents | 1 | 1 | 8 |
 | 6. Process records and submission | 0 | 2 | 7 |
@@ -227,7 +227,7 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | 🟡 | κ on the first 30 — category 0.171, decision 0.000; draft report | `eval/judge/agreement.md` | |
 | ✅ | Resolve disagreements; revise the rubric; commit v2 | `eval/judge/rubric.md` (#23). Do next 14 | |
 | ✅ | Glossary terms settled by the disagreements, with links | `docs/glossary.md` (#2) | |
-| ⬜ | Label up to ≥ 100 items each; κ again | `eval/judge/labels/` (#24) | |
+| 🟡 | Label up to ≥ 100 items each; κ again — 100 each; category κ 0.452 on round 2; decisions being rechecked | `eval/judge/labels/` (#24) | |
 | ⬜ | Agreement report | `eval/judge/agreement.md` (#25) | |
 | ⬜ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
 | ⬜ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |

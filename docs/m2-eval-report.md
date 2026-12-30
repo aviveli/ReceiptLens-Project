@@ -132,7 +132,7 @@ No auto-posted item had a wrong amount, date or currency, and no category follow
 
 ## 9. Judge
 
-Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). Rubric v2 is agreed. Round 2, the judge and its calibration are not done.
+Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). With rubric v2, category agreement on the other 70 receipts is 61/70. The decision labels are not usable yet, so 40 receipts are being rechecked. The judge and its calibration are not done.
 
 ## 10. Threats to validity
 

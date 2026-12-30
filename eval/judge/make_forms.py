@@ -4,6 +4,7 @@
     python -m eval.judge.make_forms round1 <out.html>   # the 30 blind receipts
     python -m eval.judge.make_forms round2 <out.html>   # the remaining 50 receipts
     python -m eval.judge.make_forms draft-labels <out.html>   # label the 20 drafting receipts, after rubric v2
+    python -m eval.judge.make_forms recheck <out.html>   # decision only, second pass on 40 random receipts
 
 The forms embed the receipt images, so never commit them (dataset images stay out of git).
 Labelling forms hide the model's category and decision. The labels themselves are written by people.
@@ -39,6 +40,11 @@ def sample() -> dict[str, list[int]]:
     return {"round1": round1, "draft": draft, "round2": [r for r in range(100) if r not in round1 and r not in draft]}
 
 
+def recheck_sample() -> list[int]:
+    """40 of the 100 dev receipts, drawn without looking at the labels or at which receipts are known to be wrong."""
+    return sorted(random.Random(SEED + 1).sample(range(100), 40))
+
+
 def _image(row: int) -> str:
     from PIL import Image
 
@@ -72,7 +78,8 @@ def _extraction(post: dict | None) -> str:
 
 def build(mode: str, out: Path) -> None:
     records = {r["row"]: r for line in (RUN / "items.jsonl").read_text(encoding="utf-8").splitlines() if (r := json.loads(line))}
-    rows = sample()[mode.removesuffix("-labels")]
+    recheck = mode == "recheck"
+    rows = recheck_sample() if recheck else sample()[mode.removesuffix("-labels")]
     labelling = mode != "draft"
     cards = []
     for row in rows:
@@ -83,9 +90,11 @@ def build(mode: str, out: Path) -> None:
                 f'<label><input type="radio" name="decision-{row}" data-row="{row}" data-field="decision" value="{d}"> {d}</label> '
                 for d in DECISIONS
             )
-            side = (
-                '<div class="form">'
+            category_field = "" if recheck else (
                 f'<p><b>Category</b> <select data-row="{row}" data-field="category"><option value=""></option>{options}</select></p>'
+            )
+            side = (
+                '<div class="form">' + category_field +
                 f"<p><b>Decision</b> {decisions}</p>"
                 f'<p><b>Notes</b><br><textarea rows="2" cols="60" data-row="{row}" data-field="notes"></textarea></p></div>'
             )
@@ -109,6 +118,12 @@ def build(mode: str, out: Path) -> None:
             f"Label each receipt alone, using the committed rubric. No AI help and no discussion. "
             f"The model's category and decision are hidden on purpose. Rows: {len(rows)}."
         )
+        if recheck:
+            intro += (
+                " <b>Question: did the model copy this receipt correctly?</b> Compare every value in the tables with the image "
+                "(rubric v2, D1 to D7). If all are right, choose auto_post. If any amount is wrong, missing or in the wrong field, "
+                "choose review and write which one in Notes. Do not look at your earlier labels."
+            )
         header = (
             '<header><b>Labeller:</b> <input id="labeller" size="16"> &nbsp; <span id="progress"></span> &nbsp;'
             '<button id="download">Download CSV</button> <small>Answers are saved in this browser as you work.</small></header>'
@@ -117,12 +132,12 @@ def build(mode: str, out: Path) -> None:
         intro = "Real outputs from the 2026-12-29 USD 200 dev rerun, for drafting rubric v1. These rows are not in the labelling rounds."
         header = ""
     script = "" if not labelling else f"""<script>
-const KEY = "receiptlens-labels-{mode}", ROWS = {json.dumps(rows)};
+const KEY = "receiptlens-labels-{mode}", ROWS = {json.dumps(rows)}, NEEDED = {json.dumps(["decision"] if recheck else ["category", "decision"])};
 const state = JSON.parse(localStorage.getItem(KEY) || '{{"labeller":"","rows":{{}}}}');
 function refresh() {{
   let done = 0;
   ROWS.forEach(row => {{
-    const r = state.rows[row] || {{}}, ok = r.category && r.decision, el = document.getElementById("s" + row);
+    const r = state.rows[row] || {{}}, ok = NEEDED.every(k => r[k]), el = document.getElementById("s" + row);
     el.textContent = ok ? "✔ done" : "✘ to do"; el.className = "status " + (ok ? "done" : "todo"); done += !!ok;
   }});
   document.getElementById("progress").textContent = `${{done}}/${{ROWS.length}} done`;
@@ -142,14 +157,14 @@ const csv = v => /[",\\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 document.getElementById("download").addEventListener("click", () => {{
   const name = state.labeller.trim();
   if (!name) {{ alert("Enter your name first."); return; }}
-  const missing = ROWS.filter(r => !(state.rows[r] && state.rows[r].category && state.rows[r].decision));
+  const missing = ROWS.filter(r => !(state.rows[r] && NEEDED.every(k => state.rows[r][k])));
   if (missing.length && !confirm(`${{missing.length}} rows are not finished. Download anyway?`)) return;
   const date = new Date().toISOString().slice(0, 10);
   const lines = [`# labeller: ${{name}}, date: ${{date}}, round: {mode}`, "row,category,decision,notes"];
   ROWS.forEach(r => {{ const x = state.rows[r] || {{}}; lines.push([r, x.category || "", x.decision || "", csv(x.notes || "")].join(",")); }});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([lines.join("\\n") + "\\n"], {{type: "text/csv"}}));
-  a.download = `${{name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}}.csv`; a.click();
+  a.download = `${{name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}}-{mode}.csv`; a.click();
 }});
 refresh();
 </script>"""
@@ -166,6 +181,6 @@ header{{position:sticky;top:0;background:#fff;border-bottom:1px solid #ccc;paddi
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("draft", "round1", "round2", "draft-labels"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("draft", "round1", "round2", "draft-labels", "recheck"):
         sys.exit(__doc__)
     build(sys.argv[1], Path(sys.argv[2]))

@@ -1,10 +1,10 @@
-# Agreement report: round 1 (DRAFT)
+# Agreement report (DRAFT)
 
 **Status:** draft. The agent computed the numbers and prepared the tables. Every `TEAM:` field is for the labellers to fill in together. The round 1 labels stay as submitted.
 
 Labellers: Gal and Ido, 2026-12-30, [rubric v1](rubric.md), the 30 round 1 receipts in the [README](README.md#receipts).
 
-## Result
+## Round 1 result
 
 | Dimension | Same label | Cohen's κ |
 | --- | ---: | ---: |
@@ -50,8 +50,45 @@ Five of the six category disagreements are between Food & Dining and Groceries.
 
 ## Effect on the contract
 
-[C9](../contract.yaml) says its Must is amended openly if the labellers agree on fewer than about 80% of items. Round 1 is at 80.0% (95% Wilson CI: 62.7% to 90.5%). **TEAM: decide after round 2.**
+[C9](../contract.yaml) says its Must is amended openly if the labellers agree on fewer than about 80% of items. Round 1 is at 80.0% (95% Wilson CI: 62.7% to 90.5%). After rubric v2 it is 61/70 (87.1%; 77.3% to 93.1%), so the condition for an amendment is not met.
 
 ## Round 2
 
-Not started. [Rubric v2](rubric.md) is agreed; both labellers now label alone.
+Both labellers used [rubric v2](rubric.md). The files are kept as submitted.
+
+| Set | Category, same label | Category κ | Decision, same label | Decision κ |
+| --- | ---: | ---: | ---: | ---: |
+| [Round 2](labels/round2/) (50) | 44/50 (88.0%) | 0.452 | 50/50 | undefined |
+| [Drafting receipts](labels/drafting/) (20) | 17/20 (85.0%) | 0.333 | 20/20 | undefined |
+| All 100, with round 1 | 85/100 (85.0%) | 0.338 | 99/100 | 0.000 |
+
+The drafting set is not a clean test: rows 5, 6, 17, 62 and 89 are answered in the rubric, and some of its receipts were in the mismatch review.
+
+### Category disagreements to settle
+
+| Row | Gal | Ido | Settled label |
+| ---: | --- | --- | --- |
+| 17 | Groceries | Food & Dining | TEAM: |
+| 22 | Groceries | Food & Dining | TEAM: |
+| 23 | Food & Dining | Groceries | TEAM: |
+| 29 | Health | Food & Dining | TEAM: |
+| 32 | Food & Dining | Groceries | TEAM: |
+| 38 | UNCATEGORIZED | Food & Dining | TEAM: |
+| 84 | Food & Dining | Groceries | TEAM: |
+| 89 | Food & Dining | Groceries | TEAM: |
+| 98 | Shopping | Food & Dining | TEAM: |
+
+### The decision labels are not usable
+
+Both labellers chose `auto_post` on all 70 receipts, so κ is undefined. The labels also conflict with evidence the team had already recorded:
+
+- Row 5 is the rubric's own anchor for `review`, but both labelled it `auto_post`.
+- In the [mismatch review](../../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches), Gal and Aviv found the model wrong on rows 4, 47, 48, 69 and 92. Both labellers chose `auto_post` on all five.
+
+The perfect agreement therefore does not show that the postings were correct.
+
+**TEAM: why did this happen? For example, how did each of you read the question?**
+
+### Decision recheck
+
+Each labeller repeats the decision alone on 40 receipts, with a form that states the question directly: did the model copy this receipt correctly? The receipts were drawn at random from all 100 (seed 20261231) without looking at the labels. This is a second pass, not a blind round: the labellers have seen these receipts, and rows 16, 47, 69, 92 and 93 were discussed after labelling. The original labels stay in the repository.
