@@ -91,4 +91,16 @@ The perfect agreement therefore does not show that the postings were correct.
 
 ### Decision recheck
 
-Each labeller repeats the decision alone on 40 receipts, with a form that states the question directly: did the model copy this receipt correctly? The receipts were drawn at random from all 100 (seed 20261231) without looking at the labels. This is a second pass, not a blind round: the labellers have seen these receipts, and rows 16, 47, 69, 92 and 93 were discussed after labelling. The original labels stay in the repository.
+The plan was that each labeller repeats the decision alone on 40 receipts. Only Gal did so, with a form that states the question directly: did the model copy this receipt correctly? The receipts were drawn at random from all 100 (seed 20261231) without looking at the labels. This is a second pass, not a blind round: the labellers have seen these receipts, and rows 16, 47, 69, 92 and 93 were discussed after labelling. The original labels stay in the repository.
+
+**Result:** [Gal's recheck](labels/recheck/gal.csv) has 38 `auto_post` and 2 `review`. Gal reports that Ido agreed with these decisions. They are one agreed set, not two independent sets, so no κ can be calculated.
+
+| Row | Why `review` |
+| ---: | --- |
+| 69 | The model calculated the tax instead of reading 15.908 |
+| 92 | The model swapped the tax and the service charge |
+
+**Limits:**
+
+- With only two `review` labels, the set cannot show how well a judge finds wrong postings.
+- Row 47 is `auto_post` here, but the mismatch review found the model wrong on it. **TEAM: which one is right?**

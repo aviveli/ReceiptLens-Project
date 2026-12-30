@@ -11,7 +11,7 @@ The commit history must show this order:
 3. **κ on round 1:** run the commands below and record the results and disagreements in `agreement.md`.
 4. **Rubric v2:** for each disagreement, find the clause that allowed both readings, fix it, then commit `rubric.md` again.
 5. **Round 2:** label the remaining 50 receipts, commit `labels/round2/<name>.csv`, then compute κ again.
-6. **Decision recheck:** repeat the decision alone on 40 random receipts and commit `labels/recheck/<name>.csv`. See [why](agreement.md#the-decision-labels-are-not-usable).
+6. **Decision recheck:** repeat the decision on 40 random receipts and commit `labels/recheck/<name>.csv`. Only Gal did this; Ido agreed with the result. See [why](agreement.md#the-decision-labels-are-not-usable).
 7. **Judge:** build and calibrate the judge only after step 6.
 
 ## Receipts

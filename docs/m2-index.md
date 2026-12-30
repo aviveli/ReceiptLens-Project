@@ -26,7 +26,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 21 | [Red-team set](../eval/sets/redteam/README.md) | Run: 2 of 22 wrongly auto-posted | Gal | ? |
 | 22 | [Runs](../eval/runs/) | `test` missing | ? | ? |
 | 23 | [Rubric](../eval/judge/rubric.md) | v2 agreed; v1 in Git history | ? | ? |
-| 24 | [Human labels](../eval/judge/labels/) | All 100 labelled by Gal and Ido; decision recheck missing | ? | ? |
+| 24 | [Human labels](../eval/judge/labels/) | All 100 labelled by Gal and Ido; decisions rechecked on 40 by Gal, agreed by Ido | ? | ? |
 | 25 | [Agreement report](../eval/judge/agreement.md) | Draft | ? | ? |
 | 26 | Judge | Missing; must wait for round 2 | ? | ? |
 | 27 | Calibration, `eval/judge/calibration.md` | Missing | ? | ? |
