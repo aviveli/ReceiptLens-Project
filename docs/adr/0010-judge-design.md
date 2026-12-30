@@ -1,6 +1,6 @@
 # ADR-0010: Judge the expense category with a different model that does not see the pipeline's answer
 
-- **Status:** Proposed. The agent designed the judge at Gal's request. **TEAM: confirm, and add your own reasons.**
+- **Status:** Accepted by the team on 2026-12-30 (reported by Gal). The agent proposed the design at Gal's request.
 - **Date:** 2026-12-30
 - **Milestone:** M2
 

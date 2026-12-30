@@ -1,6 +1,6 @@
 # Agreement report (DRAFT)
 
-**Status:** draft. The agent computed the numbers and prepared the tables. Every `TEAM:` field is for the labellers to fill in together. The round 1 labels stay as submitted.
+**Status:** draft. The agent computed the numbers and prepared the tables. The round 1 labels stay as submitted.
 
 Labellers: Gal and Ido, 2026-12-30, [rubric v1](rubric.md), the 30 round 1 receipts in the [README](README.md#receipts).
 

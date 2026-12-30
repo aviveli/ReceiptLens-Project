@@ -17,9 +17,9 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
 | 2. Evaluation suite | 15 | 1 | 2 |
-| 3. Labels, κ and judge | 6 | 4 | 0 |
+| 3. Labels, κ and judge | 7 | 3 | 0 |
 | 4. Optimize, run, experiment | 5 | 2 | 0 |
-| 5. Report and documents | 2 | 5 | 3 |
+| 5. Report and documents | 5 | 2 | 3 |
 | 6. Process records and submission | 0 | 2 | 7 |
 
 ## Rules that apply throughout
@@ -211,7 +211,7 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 | ✅ | **Commit the contract and tag `m2-contract`** — tagged at `2d73e20` | git. Do next 9 | |
 | 🟡 | Baseline through the same harness on `dev`, with CIs, cost, latency; explain the gap to published numbers — run done: 2/98 totals; the gap to published numbers still needs explaining | `eval/runs/baseline-dev-<date>/` (#12, #13). Do next 10 | |
 | ✅ | Regression set: 8 must-pass cases; *n* runs and pass counts come from the live run | [`eval/sets/regression/`](../eval/sets/regression/) (#20*). Cassettes: record after the tag (Do next 10) | Gal |
-| ✅ | Red-team set: 22 adversarial receipts, each with the property it tests. Team: review it and add one attack of your own | [`eval/sets/redteam/`](../eval/sets/redteam/README.md) (#21*) | Gal |
+| ✅ | Red-team set: 22 adversarial receipts, each with the property it tests. | [`eval/sets/redteam/`](../eval/sets/redteam/README.md) (#21*) | Gal |
 | ✅ | Gating policy, plus a CI job with pass/fail/inconclusive and replay cassettes | [`eval/gating.md`](../eval/gating.md), [`.github/workflows/eval-gate.yml`](../.github/workflows/eval-gate.yml) (#19*) | Gal |
 
 *Items marked \* are starred in the spec. If time runs out, cut these first.*
@@ -231,7 +231,7 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | 🟡 | Agreement report | `eval/judge/agreement.md` (#25) | |
 | ✅ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
 | ✅ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
-| 🟡 | Judge-design ADR | `docs/adr/0010-judge-design.md` (#3) | |
+| ✅ | Judge-design ADR | `docs/adr/0010-judge-design.md` (#3) | |
 
 ### Step 4: Optimize, run and experiment
 
@@ -249,13 +249,13 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 
 | Status | Task | Deliverable / where | Owner |
 |---|---|---|---|
-| 🟡 | Evaluation report, all 11 sections of §4.5 — facts drafted; `TEAM:` fields open | `docs/m2-eval-report.md` (#28) | |
-| 🟡 | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
+| 🟡 | Evaluation report, all 11 sections of §4.5 — written; the 12 `test` mismatches are not reviewed | `docs/m2-eval-report.md` (#28) | |
+| ✅ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
 | ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
-| 🟡 | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
+| ✅ | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
 | ⬜ | ADR: threshold derivation (finalize the draft) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | |
 | 🟡 | ADR: judge design | Step 3 (#3) | |
-| 🟡 | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
+| ✅ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
 | ✅ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
 | ⬜ | First versions: critique link, accepted **and rejected** changes | `docs/m2-first-versions.md` (#8) | |
 | ⬜ | Datasheet: train and test label audits | `eval/datasheet.md` | |

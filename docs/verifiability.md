@@ -21,28 +21,28 @@ For deterministic checks, passing means every listed expected result holds; a mo
 
 ## M2: AI requirements, claims and evidence
 
-Milestone 2 asks for the claim, the rung on the verification ladder and the evaluation artifact of each AI requirement. The course's rung names are not in this repository, so the table describes how each one is checked, from the strongest to the weakest evidence:
+Milestone 2 asks for the claim, the rung on the verification ladder and the evaluation artifact of each AI requirement. The [course ladder](https://github.com/melhadad/llm-se-2027/blob/main/syllabus-software-engineering-with-ai.md) has eight rungs, from the weakest guarantee to the strongest: prose spec, types, example tests, property-based tests, metamorphic tests, runtime contracts, model checking and machine-checked proof.
 
-1. **Types:** the contract makes the wrong value impossible or rejects it.
-2. **Tests:** deterministic code is tested with stub models.
-3. **Replay:** recorded model answers must give the same decision in CI.
-4. **Measurement:** a live run on a dataset, with a 95% interval.
-5. **Human judgement:** people check the result.
+The AI requirements use these rungs:
 
-**TEAM: replace these five names with the course's rung names.**
+- **Types:** the Pydantic contracts reject a wrong value, for example a category outside the list.
+- **Example tests:** tests with stub models, and the CI replay of recorded model answers.
+- **Runtime contracts:** checks on every receipt while the system runs. These are the output validation, the arithmetic check and the posting gates.
 
-| Requirement | Claim | How it is checked | Evidence | State on 2026-12-30 |
+No AI requirement uses property-based tests, metamorphic tests, model checking or proof. No rung can show that a model reads receipts correctly. For those claims, the table adds an **evaluation**: a run on a dataset with a 95% interval, or human labels.
+
+| Requirement | Claim | Rung, and evaluation if needed | Evidence | State on 2026-12-30 |
 | --- | --- | --- | --- | --- |
-| EXT-02 Structured extraction | C3, C4, C5 | Types; measurement | [Contract tests](../services/ai/tests/test_ai_contracts.py); [`dev` run](../eval/runs/pipeline-dev-2026-12-30-new-rules/metrics.json); [baseline comparison](../eval/runs/pipeline-dev-2026-12-30-new-rules/compare-baseline-total.json) | C3, C4 and C5 pass |
-| EXT-03 Output validation and format repair | – | Types; tests | [Extraction tests](../services/ai/tests/test_ai_extraction.py) | Tests pass |
-| EXT-04 Receipt text is untrusted | C10 | Tests; measurement | [Extraction tests](../services/ai/tests/test_ai_extraction.py); [red-team run](../eval/runs/pipeline-redteam-2026-12-30-new-rules/metrics.json) | Passes on 22 items, after a rule aimed at two of them |
-| EXT-05 Arithmetic retry (default 0) | C8 | Tests; measurement | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [hook experiment](m2-hook-experiment.md) | Gain not shown; retry off |
-| EXT-06, DEC-07 Second reader | C10 | Tests; replay; measurement | [OCR tests](../services/ai/tests/test_ai_ocr.py); [regression set](../eval/sets/regression/); red-team run | Tests and replay pass |
-| EXT-08 Model call failures | – | Tests | [Telemetry tests](../services/ai/tests/test_ai_telemetry.py) | Tests pass; worker crashes are not built yet |
-| EXT-09 Cost and latency | C6, C7 | Measurement | `dev` run | Both pass |
-| DEC-01 to DEC-04, DEC-06 Gates | – | Types; tests; replay | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [regression set](../eval/sets/regression/) | Tests and replay pass |
-| DEC-10 Auto-post precision and rate | C1, C2 | Measurement; human judgement | `dev` run; [mismatch review](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | C1 inconclusive: dates and currencies have no labels. C2 passes |
-| CAT-01 to CAT-03 Category | C9 | Types; tests; human judgement | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [settled human labels](../eval/judge/labels/) | C9 passes at 81/100, below the 87/100 of always answering Food & Dining |
+| EXT-02 Structured extraction | C3, C4, C5 | Types; evaluation | [Contract tests](../services/ai/tests/test_ai_contracts.py); [`dev` run](../eval/runs/pipeline-dev-2026-12-30-new-rules/metrics.json); [baseline comparison](../eval/runs/pipeline-dev-2026-12-30-new-rules/compare-baseline-total.json) | C3 and C5 pass on `dev` and [`test`](m2-eval-report.md#5-dev-against-test); C4 passes on `dev` |
+| EXT-03 Output validation and format repair | – | Types; example tests; runtime contracts | [Extraction tests](../services/ai/tests/test_ai_extraction.py) | Tests pass |
+| EXT-04 Receipt text is untrusted | C10 | Example tests; runtime contracts; evaluation | [Extraction tests](../services/ai/tests/test_ai_extraction.py); [red-team run](../eval/runs/pipeline-redteam-2026-12-30-new-rules/metrics.json) | Passes on 22 items, after a rule aimed at two of them |
+| EXT-05 Arithmetic retry (default 0) | C8 | Example tests; evaluation | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [hook experiment](m2-hook-experiment.md) | Gain not shown; retry off |
+| EXT-06, DEC-07 Second reader | C10 | Example tests; runtime contracts; evaluation | [OCR tests](../services/ai/tests/test_ai_ocr.py); [regression set](../eval/sets/regression/); red-team run | Tests and replay pass |
+| EXT-08 Model call failures | – | Example tests | [Telemetry tests](../services/ai/tests/test_ai_telemetry.py) | Tests pass; worker crashes are not built yet |
+| EXT-09 Cost and latency | C6, C7 | Evaluation | `dev` run | Both pass on `dev` and `test` |
+| DEC-01 to DEC-04, DEC-06 Gates | – | Types; example tests; runtime contracts | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [regression set](../eval/sets/regression/) | Tests and replay pass |
+| DEC-10 Auto-post precision and rate | C1, C2 | Evaluation | `dev` run; [mismatch review](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | C1 inconclusive: dates and currencies have no labels. C2 passes on `dev` and `test` |
+| CAT-01 to CAT-03 Category | C9 | Types; example tests; evaluation | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [settled human labels](../eval/judge/labels/) | C9 passes at 81/100, below the 87/100 of always answering Food & Dining |
 
 The [judge](../eval/judge/calibration.md) is not evidence for any row, because it did not meet its acceptance rule. The other requirements in this document do not use AI and keep their M1 plan. The numbers come from the [evaluation report](m2-eval-report.md#2-results-against-the-contract).
 

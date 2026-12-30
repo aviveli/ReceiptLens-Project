@@ -1,6 +1,6 @@
 # ADR-0011: Use models only to read the receipt and to suggest a category
 
-- **Status:** Proposed. The agent wrote this at Gal's request, from decisions the team had already recorded. Aviv and Ido have not confirmed it yet.
+- **Status:** Accepted by the team on 2026-12-30 (reported by Gal). The agent wrote the text from decisions the team had already recorded.
 - **Date:** 2026-12-30
 - **Milestone:** M2
 

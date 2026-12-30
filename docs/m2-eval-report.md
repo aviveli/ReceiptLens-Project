@@ -1,6 +1,6 @@
 # M2 evaluation report (DRAFT)
 
-**Status:** draft, 2026-12-30. The agent filled in measured values from the run folders. Every `TEAM:` field needs the team's own reasoning.
+**Status:** draft, 2026-12-30. The agent filled in measured values from the run folders. The team's decisions and reasons come from its records and from Gal.
 
 ## 1. System under test
 
@@ -183,7 +183,7 @@ No auto-posted item had a wrong amount, date or currency, and no category follow
 
 This pass is weak evidence. The rule was designed from these two failures and tested on the same items. OCR finds a total on only 3 of 100 real photos, so the rule probably misses most real receipts with two totals.
 
-**TEAM: add one attack of your own that the rule was not designed for.**
+New attacks, made without knowing the rule, would test it better.
 
 ## 9. Judge
 
@@ -193,7 +193,7 @@ The [category judge](../eval/judge/judge.py) agreed with the settled labels on 4
 
 ## 10. Threats to validity
 
-Facts to discuss. **TEAM: add your own and say how much each one matters.**
+These facts limit what the results show:
 
 - The posting rules were changed after seeing `dev`, and the rate was then measured on the same `dev` receipts.
 - 74 of the 82 auto-posts had no detected currency, so the amount cap did not apply to them.

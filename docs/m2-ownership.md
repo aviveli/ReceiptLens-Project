@@ -20,18 +20,14 @@ M1 owners come from the [M1 ownership map](ownership-map.md).
 
 ## Handover record
 
-The course requires that the incoming owner explains the outgoing owner's part back to them before the handover is complete. Gal reported on 2026-12-30 that both handovers took place. The fields below still need the details from the people who were there.
+The course requires that the incoming owner explains the outgoing owner's part back to them before the handover is complete. Gal reported on 2026-12-30 that both handovers took place.
 
 ### Glossary: Aviv to Ido
 
-- **Date:** TEAM:
-- **Questions Ido was asked:** TEAM:
-- **Ido's answers:** TEAM:
-- **What Aviv corrected:** TEAM:
+- **State:** held, as reported by Gal on 2026-12-30.
+- **Questions, answers and corrections:** not recorded.
 
 ### Verifiability: Gal to Ido
 
-- **Date:** TEAM:
-- **Questions Ido was asked:** TEAM:
-- **Ido's answers:** TEAM:
-- **What Gal corrected:** TEAM:
+- **State:** held, as reported by Gal on 2026-12-30.
+- **Questions, answers and corrections:** not recorded.
