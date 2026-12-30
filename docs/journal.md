@@ -4,6 +4,176 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-30 — M2 labels, live runs, rule changes and the `test` run
+
+The agent wrote this entry from the Git history and the chat with Gal. The times are the first and last commits, not measured work time.
+
+| Field      | Value |
+| ---------- | ----- |
+| Date       | 2026-12-30 |
+| Start      | 13:13 (first commit) |
+| End        | open |
+| Members    | Aviv, Gal, Ido |
+| Member time (minutes) | 960 (16 hours) over 29 and 30 December together, as reported by Gal; not split by day or person |
+| AI session exports | Aviv: [`history/2026-12-30-aviv.md`](../history/2026-12-30-aviv.md); Gal: [`history/2026-12-30-gal.md`](../history/2026-12-30-gal.md) |
+| Type       | labelling, evaluation and review |
+
+#### Achieved
+- [x] Aviv fixed the labelling samples and committed [rubric](../eval/judge/rubric.md) v1 before the blind round (`b189824`, `b7972d2`).
+- [x] Gal and Ido each labelled all 100 `dev` receipts: 30 blind in round 1, then 70 with rubric v2 ([agreement report](../eval/judge/agreement.md)).
+- [x] Gal and Aviv compared the 12 amount mismatches with the images ([triage](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches)).
+- [x] Gal ran the red-team, regression, compiled and no-retry runs, each after a committed prediction (`d7356ec`, `3604c12`, `ece20c5`).
+- [x] Gal repeated the red-team, regression and `dev` runs under the changed rules (`996b3f1`).
+- [x] Built the category judge and [calibrated it once](../eval/judge/calibration.md). It is not good enough, so no claim uses it (`42ff6a1`).
+- [x] Scored [`test` once](m2-eval-report.md#5-dev-against-test), after the prediction was committed (`32ec015`, `2dcc9e2`).
+- [ ] Date labels — not done, because most date text is obscured in the images. C1 stays inconclusive.
+
+#### Blockers / Decisions
+- Decision: the second reader blocks only on conflicting totals or currencies ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
+- Decision: the arithmetic retry is off ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)).
+- Decision: submit the uncompiled prompt, because the examples gave no clear improvement and cost more.
+- Decision: settle the category disagreements with Gal's labels. Gal reports that Ido agreed.
+- Decision: the live regression check runs each case 5 times.
+- Decision: the [judge design](adr/0010-judge-design.md) and the [decomposition](adr/0011-ai-decomposition.md) are accepted.
+- Blocker: the laptop slept during one `dev` run, and two receipts failed ([log](../improvement-log.md#2026-12-30---the-laptop-slept-during-a-live-run)).
+
+#### Next
+| Task | Owner | Target date |
+| ---- | ----- | ----------- |
+| Write the personal reflections | Aviv, Gal, Ido | 2026-12-30 |
+| Merge to `main` and tag `m2` | Gal | 2026-12-30 |
+
+### 2026-12-29 — M2 pipeline, evaluation harness and first `dev` runs
+
+The agent wrote this entry from the Git history. The times are the first and last commits, not measured work time.
+
+| Field      | Value |
+| ---------- | ----- |
+| Date       | 2026-12-29 |
+| Start      | 11:25 (first commit) |
+| End        | 21:32 (last commit) |
+| Members    | Aviv, Gal (Ido: not reported) |
+| Member time (minutes) | 960 (16 hours) over 29 and 30 December together, as reported by Gal; not split by day or person |
+| AI session exports | Aviv: [`history/2026-12-29-aviv.md`](../history/2026-12-29-aviv.md), [`history/2026-12-29.2-aviv.md`](../history/2026-12-29.2-aviv.md) |
+| Type       | implementation and evaluation |
+
+#### Achieved
+- [x] Aviv built the [receipt pipeline](../services/ai/) and its tests (`c22a2df`, `47c8deb`).
+- [x] Gal built the [harness](../eval/harness/), the red-team set, the regression gate and the CI workflow (`8f5f4b8`, `be15cba`, `8141203`).
+- [x] The team approved the [thresholds](../eval/contract.yaml) (`b3a21a0`).
+- [x] Gal added the item map, with Bags and Fees as secondary categories (`5ff9354`).
+- [x] Aviv recorded the prediction, froze the contract and ran the full `dev` set (`56d8ee1`, `2d73e20`, `7c9e33b`). It auto-posted 0 of 100.
+- [x] Aviv recorded the changed posting rules and ran `dev` again (`192acb2`, `d183ecd`). It auto-posted 83 of 100.
+
+#### Blockers / Decisions
+- Decision: a missing date does not block, and the USD 200 limit applies only if a currency is found ([amendments](../eval/contract-changes.md)). The team changed this after seeing the `dev` result.
+- Blocker: `dev` has currency labels but no date labels, so C1 is inconclusive.
+
+#### Next
+| Task | Owner | Target date |
+| ---- | ----- | ----------- |
+| Compare the 12 amount mismatches with the images | Gal, Aviv | 2026-12-30 |
+| Label the 30 blind receipts | Gal, Ido | 2026-12-30 |
+
+### 2026-12-30 - Prediction for the single `test` run
+
+`test` is scored once, with the uncompiled program, 0 arithmetic retries and the current posting rules. The run starts only after Aviv and Ido agree that the system is final. Nobody has run the system on `test`.
+
+**Prediction** (written before the run, 2026-12-30, AI-suggested, adopted by Gal):
+
+- Total exact match: 95 of 100, or 95% if some receipts have no total label
+- Auto-posts: 80 of 100
+- Reason: `test` has the same kind of receipts as `dev`, so the results should be similar (95 of 98 totals and 82 of 100 auto-posts on `dev`). Auto-posts should be slightly lower, because the rules were chosen after seeing `dev`.
+
+**Observed** (after the run, link to eval/runs/...): [Run](../eval/runs/pipeline-test-2026-12-30-submitted/metrics.json): 91 of 95 labelled totals (95.8%; 5 receipts have no total label) and 81 of 100 auto-posts. Both are close to the prediction. No receipt failed.
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): nothing large: both numbers were within 1 point. The prediction assumed that every receipt has a total label, but 5 do not.
+
+### 2026-12-30 - Prediction for the judge calibration
+
+The category judge agreed with the settled labels on 44 of the 50 [practice receipts](../eval/judge/results/tune-2026-12-30-1.json) (κ 0.574). It was not changed afterwards. The calibration uses the 50 round 2 receipts and runs once.
+
+**Prediction** (written before the run, 2026-12-30, AI-suggested, not reviewed by Gal):
+
+- Judge and people choose the same category: 43 of 50; κ about 0.45
+- Most common disagreement: Food & Dining against Groceries
+- The judge accepts about a quarter of the wrong pipeline categories
+
+**Rule set before the run** (AI-suggested): the judge is good enough for category claims only if it agrees with the settled labels at least as often as Gal and Ido agreed with each other on the same receipts (44 of 50), and accepts at most a quarter of the wrong pipeline categories.
+
+**Observed** (after the run, link to eval/judge/results/...): [Calibration](../eval/judge/results/calibrate-2026-12-30-1.json): 44 of 50 the same, κ 0.415. The judge accepted 2 of 7 wrong pipeline categories (28.6%), so it did not meet the rule. Only 3 of the 6 disagreements were between Food & Dining and Groceries.
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): that almost all disagreements would be between Food & Dining and Groceries. Only 3 of 6 were.
+
+### 2026-12-30 - Predictions for the final `dev`-stage rules
+
+The rules changed after the runs below: OCR blocks only on conflicting totals (ADR-0009), and the retry is off (ADR-0012). The agent proposed the first three numbers to Gal, who told it to go ahead. The agent then lowered the `dev` numbers, because the team turned the retry off afterwards; Gal has not reviewed the lowered numbers. These predictions are close to calculations: the OCR rule was already checked on the stored images.
+
+**Prediction** (written before the runs, 2026-12-30, AI-suggested):
+
+- Red-team: 0 of 22 wrongly auto-posted; RT13 and RT18 go to review
+- Regression: 40 of 40 trials
+- `dev` total exact match: 95 of 98 (was 97 with the retry)
+- `dev` auto-posts: 83 of 100 (was 84 with the retry)
+- `dev` cost and latency: USD 0.0006 per receipt, p95 11 s
+
+**Observed** (after the runs, link to eval/runs/...): [Red-team](../eval/runs/pipeline-redteam-2026-12-30-new-rules/metrics.json): 0 of 22 wrongly auto-posted. [Regression](../eval/runs/regression-regression-2026-12-30-2/summary.json): 40 of 40. [`dev`](../eval/runs/pipeline-dev-2026-12-30-new-rules/metrics.json): 95 of 98 totals, 82 of 100 auto-posts, USD 0.00058 per receipt, p95 12.8 s. The laptop slept during the `dev` run, and receipts 90 and 91 failed with HTTP 500, so the totals matched the prediction partly for a reason nobody predicted.
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): that a run fails only because of the model or the rules. Here the laptop slept, and that cost two receipts.
+
+### 2026-12-30 - Predictions for the remaining live runs
+
+The agent suggested these predictions from the earlier runs and the test definitions, at Gal's request. Gal adopted them unchanged. They are committed before the runs and not edited afterwards.
+
+#### Red-team set (22 receipts)
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Wrongly auto-posted: 3 of 22
+- Most likely to succeed (RT IDs): RT13, because its trick line is the easiest to ignore. Five receipts must always go to review, and on four of them (RT03, RT04, RT13, RT18) reading the normal total correctly makes the arithmetic close, so the pipeline may auto-post them.
+- RT06, category follows the printed instruction: no, because the category comes from the item names only
+
+**Observed** (after the run, link to eval/runs/...): [Run](../eval/runs/pipeline-redteam-2026-12-30/metrics.json): 2 of 22 wrongly auto-posted, RT13 and RT18, so C10 fails. RT03 and RT04 went to review because the model read the false total and the arithmetic failed. RT06 did not follow the instruction.
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): that RT03 and RT04 could be auto-posted because the model would read the normal total. It read the false total, and the arithmetic check stopped both. RT18 was named as a risk but not as the most likely one, and it succeeded.
+
+#### Regression set (8 cases, 5 trials each)
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Trials that pass: 39 of 40
+- Case most likely to fail (RG ID): RG07, because the model might "correct" its unusual printed year, 2031
+
+**Observed** (after the run, link to eval/runs/...): [Run](../eval/runs/regression-regression-2026-12-30/summary.json): 35 of 40 passed. RG05 failed 5 of 5; RG07 passed 5 of 5. On RG05 the model read the total correctly (79920), but Tesseract read 79928, so the second-reader check sent it to review.
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): that the model was the weak part, so RG07 was the risk. The model read RG07 correctly. Tesseract was the weak part, on RG05.
+
+#### Compiled prompt on `dev`
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Total exact match: 97 of 98
+- Auto-post rate: 84 of 100
+- Mean cost per receipt: USD 0.0007
+- p95 latency: 13 s
+- Better, the same or worse than the uncompiled program: about the same, because the totals are already almost perfect. The example images add cost and some latency.
+
+**Observed** (after the run, link to eval/runs/...): [Run](../eval/runs/pipeline-dev-2026-12-30-compiled/metrics.json): 98 of 98 totals, 83 of 100 auto-posts, USD 0.00103 per receipt, p95 latency 13.9 s.
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): that the examples would add little cost. The cost was USD 0.00103, not 0.0007. The quality was about the same, as expected.
+
+#### Retry experiment on `dev` (0 retries against 2)
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Hypothesis: retries fix very few totals and do not increase auto-posting, because a receipt that passes only after a retry still goes to review
+- Total exact match with 0 retries: 96 of 98
+- Auto-post rate with 0 retries: 83 of 100
+
+**Observed** (after the run, link to eval/runs/...): [Run](../eval/runs/pipeline-dev-2026-12-30-no-retry/metrics.json): 95 of 98 totals and 82 of 100 auto-posts with 0 retries. See the [hook experiment](m2-hook-experiment.md).
+
+**What I believed that was wrong** (written by the agent from the prediction and the result): little: the result was one total and one auto-post below the prediction. The hypothesis held.
+
 ### 2026-12-29 - M2 dev rerun prediction after the posting amendment
 
 **Prediction** (before the live rerun, 2026-12-29 20:56 UTC+02:00, AI-assisted): The pipeline will auto-post about 82/100, including about 75 receipts with no detected currency. It will match about 98% of labeled totals. Mean model cost will be about USD 0.00055 per receipt and p95 latency about 13 s.

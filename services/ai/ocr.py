@@ -63,13 +63,14 @@ def _amount(text: str, currency: str | None) -> Decimal | None:
     return Decimal(("-" if negative else "") + re.sub(r"[., ]", "", value) + fraction)
 
 
-def _total_and_currency(lines: list[str]) -> tuple[Decimal | None, str | None]:
+def _totals_and_currency(lines: list[str]) -> tuple[tuple[Decimal, ...], str | None]:
+    """Every different printed total, and the currency if exactly one is printed."""
     currencies = {
         match[1].upper() for line in lines
         if (match := _CURRENCY_LINE.fullmatch(line)) and match[1].upper() in _CURRENCIES
     }
     if len(currencies) > 1:
-        return None, None
+        return (), None
     currency = next(iter(currencies), None)
     candidates = set()
     for index, line in enumerate(lines):
@@ -85,9 +86,10 @@ def _total_and_currency(lines: list[str]) -> tuple[Decimal | None, str | None]:
                 currencies.add(code)
         if amount is not None:
             candidates.add(amount)
+    totals = tuple(sorted(candidates))
     if len(currencies) > 1:
-        return None, None
-    return (next(iter(candidates)) if len(candidates) == 1 else None, next(iter(currencies), None))
+        return (totals if len(totals) > 1 else ()), None
+    return totals, next(iter(currencies), None)
 
 
 def _date_candidates(text: str) -> set[date]:
@@ -123,8 +125,11 @@ def _date(lines: list[str]) -> date | None:
 
 def parse_ocr_text(text: str) -> SecondReading:
     lines = [line for line in text.splitlines() if line.strip()]
-    total, currency = _total_and_currency(lines)
-    return SecondReading(total=total, date=_date(lines), currency=currency)
+    totals, currency = _totals_and_currency(lines)
+    return SecondReading(
+        total=totals[0] if len(totals) == 1 else None, date=_date(lines), currency=currency,
+        conflicting_totals=totals if len(totals) > 1 else (),
+    )
 
 
 class TesseractReader:

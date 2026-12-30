@@ -41,7 +41,7 @@ class RunConfig:
     upload_time: str
     model: str | None = None
     category_model: str | None = None
-    max_retries: int = 2
+    max_retries: int = 0
     max_call_attempts: int = 2
     tolerance: str = "0"
     item_category_map: str | None = None
@@ -49,6 +49,8 @@ class RunConfig:
     posting: dict[str, Any] | None = None
     sampling: dict[str, Any] = field(default_factory=lambda: {"temperature": "provider default (not set by the adapter)"})
     label: str | None = None
+    program: str | None = None  # compiled program artifact; None = uncompiled
+    program_sha256: str | None = None
 
 
 def _git(*args: str) -> str:
@@ -158,7 +160,8 @@ def pipeline_record(
         "retry_count": extraction.retry_count,
         "repair_count": extraction.repair_count,
         "arithmetic": str(extraction.arithmetic.status) if extraction.arithmetic else None,
-        "second_reader": {"total": second.total, "date": second.date, "currency": second.currency, "ocr_error": second.ocr_error},
+        "second_reader": {"total": second.total, "date": second.date, "currency": second.currency, "ocr_error": second.ocr_error,
+                          "conflicting_totals": list(second.conflicting_totals)},
         "decision": result.decision.model_dump(mode="json"),
         "category": result.categorization.assignment.model_dump(mode="json"),
         "score_first": first_score,
@@ -179,7 +182,8 @@ def baseline_record(row: Row, *, baseline: BaselineReader, date_currency: DateCu
         "latency_s": latency,
         "cost_usd": 0.0,
         "cost_known": True,
-        "second_reader": {"total": reading.total, "date": reading.date, "currency": reading.currency, "ocr_error": reading.ocr_error},
+        "second_reader": {"total": reading.total, "date": reading.date, "currency": reading.currency, "ocr_error": reading.ocr_error,
+                          "conflicting_totals": list(reading.conflicting_totals)},
         "score": {
             "total_correct": None if gold_total is None else reading.total == gold_total,
             "date_correct": None if date_currency is None else reading.date == date_currency.date,

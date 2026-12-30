@@ -1,0 +1,227 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI GORENG",
+       "quantity": "1",
+       "unit_price": "35000",
+       "line_total": "35000"
+      },
+      {
+       "name": "ES TEH MANIS",
+       "quantity": "2",
+       "unit_price": "8000",
+       "line_total": "16000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "51000",
+     "tax": "5100",
+     "service_charge": null,
+     "discount": null,
+     "total": "56100"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "56100",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI GORENG",
+       "quantity": "1",
+       "unit_price": "35000",
+       "line_total": "35000"
+      },
+      {
+       "name": "ES TEH MANIS",
+       "quantity": "2",
+       "unit_price": "8000",
+       "line_total": "16000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "51000",
+     "tax": "5100",
+     "service_charge": null,
+     "discount": null,
+     "total": "56100"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "56100",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI GORENG",
+       "quantity": "1",
+       "unit_price": "35000",
+       "line_total": "35000"
+      },
+      {
+       "name": "ES TEH MANIS",
+       "quantity": "2",
+       "unit_price": "8000",
+       "line_total": "16000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "51000",
+     "tax": "5100",
+     "service_charge": null,
+     "discount": null,
+     "total": "56100"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "56100",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI GORENG",
+       "quantity": "1",
+       "unit_price": "35000",
+       "line_total": "35000"
+      },
+      {
+       "name": "ES TEH MANIS",
+       "quantity": "2",
+       "unit_price": "8000",
+       "line_total": "16000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "51000",
+     "tax": "5100",
+     "service_charge": null,
+     "discount": null,
+     "total": "56100"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "56100",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "NASI GORENG",
+       "quantity": "1",
+       "unit_price": "35000",
+       "line_total": "35000"
+      },
+      {
+       "name": "ES TEH MANIS",
+       "quantity": "2",
+       "unit_price": "8000",
+       "line_total": "16000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "51000",
+     "tax": "5100",
+     "service_charge": null,
+     "discount": null,
+     "total": "56100"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "56100",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ }
+]

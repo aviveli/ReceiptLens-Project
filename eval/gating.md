@@ -20,12 +20,12 @@ How each claim is checked, and what blocks a merge. Thresholds are in [contract.
 | C10 red-team | `eval.harness run --split redteam` | before submission | 0 wrong auto-posts pass; any one fails | No; reported separately |
 | Deterministic code | `pytest` with stub LMs, `pyright` | every PR and push to `main` | any failure fails | **Yes** |
 | Regression set (replay) | `eval.harness regression --mode replay` (recorded cassettes) | every PR and push to `main` | deterministic: every replayed trial must pass; no cassettes → inconclusive | **Yes** on fail |
-| Regression set (live) | `eval.harness regression --mode live --n 3` | manual (`workflow_dispatch`, secret key) | pool the 8 × n trials: Wilson LB ≥ 90% pass; UB < 90% fail; a case that never passes fails | Advisory |
+| Regression set (live) | `eval.harness regression --mode live --n 5` | manual (`workflow_dispatch`, secret key) | pool the 8 × n trials: Wilson LB ≥ 90% pass; UB < 90% fail; a case that never passes fails | Advisory |
 
 ## Why the CI gate looks like this
 
 - **Replay, not live, on every PR.** The cassettes hold the model and OCR answers of one recorded live run. Replaying them tests every deterministic step (validation, arithmetic, retries, gates, categorization) with no network, no cost, and the same result every time. A replay failure therefore means *our code* changed behaviour, not the model.
-- **Live is manual and statistical.** A single live success proves little, because the model is stochastic. The live job runs each case 3 times and decides on the pooled Wilson interval. With 8 cases × 5 trials, 40/40 gives a lower bound of 91.2% (pass). With 8 × 3 = 24 trials, as the CI live job is set today, even 24/24 gives a lower bound of only 86.2%. That job can therefore **never pass**, only fail or be inconclusive. Raising it to `--n 5` (40 trials) lets it pass; this is part of the pending regression decision below.
+- **Live is manual and statistical.** A single live success proves little, because the model is stochastic. The live job runs each case 5 times and decides on the pooled Wilson interval. With 8 cases × 5 trials, 40/40 gives a lower bound of 91.2% (pass). The job first used 3 trials per case. With 24 trials, even 24/24 gives a lower bound of only 86.2%, so it could never pass. Gal raised it to 5 on 2026-12-30, after the `test` run. The 90% limit did not change.
 - **Three results.** The step summary prints pass, fail or inconclusive. Only fail exits non-zero. Inconclusive prints a warning and is **never retried**: re-running until green would turn a statistical gate into a coin toss.
 
 ## How `must_pass_rate: 0.90` is applied (pending team review)

@@ -1,0 +1,12 @@
+{
+  "metric": "total_correct",
+  "paired_items": 98,
+  "mean_a": 0.9897959183673469,
+  "mean_b": 1.0,
+  "diff_b_minus_a_ci95": [
+    0.0,
+    0.030612244897959183
+  ],
+  "b_right_a_wrong": 1,
+  "a_right_b_wrong": 0
+}

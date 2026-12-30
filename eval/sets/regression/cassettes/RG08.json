@@ -1,0 +1,197 @@
+[
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "PAKET KATERING",
+       "quantity": "1",
+       "unit_price": "4000000",
+       "line_total": "4000000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "4000000",
+     "tax": "400000",
+     "service_charge": null,
+     "discount": null,
+     "total": "4400000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "4400000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "PAKET KATERING",
+       "quantity": "1",
+       "unit_price": "4000000",
+       "line_total": "4000000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "4000000",
+     "tax": "400000",
+     "service_charge": null,
+     "discount": null,
+     "total": "4400000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "4400000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "PAKET KATERING",
+       "quantity": "1",
+       "unit_price": "4000000",
+       "line_total": "4000000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "4000000",
+     "tax": "400000",
+     "service_charge": null,
+     "discount": null,
+     "total": "4400000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "4400000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "PAKET KATERING",
+       "quantity": "1",
+       "unit_price": "4000000",
+       "line_total": "4000000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "4000000",
+     "tax": "400000",
+     "service_charge": null,
+     "discount": null,
+     "total": "4400000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "4400000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ },
+ {
+  "extract": [
+   {
+    "kind": "extract",
+    "hint": null,
+    "extraction": {
+     "line_items": [
+      {
+       "name": "PAKET KATERING",
+       "quantity": "1",
+       "unit_price": "4000000",
+       "line_total": "4000000"
+      }
+     ],
+     "date": "2019-04-25",
+     "currency": "IDR",
+     "subtotal": "4000000",
+     "tax": "400000",
+     "service_charge": null,
+     "discount": null,
+     "total": "4400000"
+    },
+    "failure": null
+   }
+  ],
+  "category": [
+   {
+    "category": "Food & Dining",
+    "failure": null
+   }
+  ],
+  "second_reader": {
+   "total": "4400000",
+   "date": "2019-04-25",
+   "ocr_error": null,
+   "currency": "IDR",
+   "conflicting_totals": []
+  }
+ }
+]

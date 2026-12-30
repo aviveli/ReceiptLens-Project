@@ -1,0 +1,230 @@
+{
+  "n": 100,
+  "total_exact_match": {
+    "successes": 95,
+    "n": 98,
+    "estimate": 0.9693877551020408,
+    "ci95": [
+      0.9138297983152016,
+      0.9895351089175063
+    ]
+  },
+  "date_accuracy_verified": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "cost_per_item_usd": {
+    "mean": 0.00057880255,
+    "ci95": [
+      0.00049802551,
+      0.0006650926237499999
+    ],
+    "all_costs_known": false
+  },
+  "latency_s": {
+    "p50": 5.389932799967937,
+    "p95": 12.843490200035735,
+    "p95_ci95": [
+      9.631795805098953,
+      16.66716040996832
+    ]
+  },
+  "total_exact_match_first_attempt": {
+    "successes": 95,
+    "n": 98,
+    "estimate": 0.9693877551020408,
+    "ci95": [
+      0.9138297983152016,
+      0.9895351089175063
+    ]
+  },
+  "field_micro_f1": {
+    "tp": 609,
+    "fp": 83,
+    "fn": 60,
+    "f1": 0.8949301983835415,
+    "ci95": [
+      0.8618142298354889,
+      0.924324377059826
+    ]
+  },
+  "auto_post_rate": {
+    "successes": 82,
+    "n": 100,
+    "estimate": 0.82,
+    "ci95": [
+      0.7333264161369926,
+      0.8829977450105364
+    ]
+  },
+  "auto_post_precision_cord_amounts": {
+    "successes": 73,
+    "n": 82,
+    "estimate": 0.8902439024390244,
+    "ci95": [
+      0.804387633588628,
+      0.9411728552386109
+    ]
+  },
+  "auto_post_precision_cord_all_fields": {
+    "successes": 52,
+    "n": 82,
+    "estimate": 0.6341463414634146,
+    "ci95": [
+      0.52607266837636,
+      0.7302137496580033
+    ]
+  },
+  "auto_post_precision_note": "CORD-only precision: date and currency are verified only where eval/sets/date-currency labels exist. Not acceptance-grade until every posted field has an independent label (DEC-10).",
+  "currency_accuracy_verified": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "arithmetic_pass_rate": {
+    "successes": 84,
+    "n": 100,
+    "estimate": 0.84,
+    "ci95": [
+      0.7557973061072976,
+      0.8990471151119521
+    ]
+  },
+  "retry_paired_diff_total": [
+    0.0,
+    0.0
+  ],
+  "retried": 0,
+  "genuine_repair": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "false_repair": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "review_reasons": {
+    "arithmetic_failed": 8,
+    "incomplete": 8,
+    "extraction_failed": 2
+  },
+  "category_source": {
+    "item_table": 26,
+    "llm": 70,
+    "none": 4
+  },
+  "slices": {
+    "adjustments": {
+      "n": 48,
+      "total_exact_match": {
+        "successes": 45,
+        "n": 47,
+        "estimate": 0.9574468085106383,
+        "ci95": [
+          0.8575147232210055,
+          0.9882517240332106
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 35,
+        "n": 48,
+        "estimate": 0.7291666666666666,
+        "ci95": [
+          0.5900303501775939,
+          0.8343404237254355
+        ]
+      }
+    },
+    "long": {
+      "n": 16,
+      "total_exact_match": {
+        "successes": 16,
+        "n": 16,
+        "estimate": 1.0,
+        "ci95": [
+          0.8063923194655637,
+          1.0
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 15,
+        "n": 16,
+        "estimate": 0.9375,
+        "ci95": [
+          0.7167126242970107,
+          0.9888806552353576
+        ]
+      }
+    },
+    "no_subtotal": {
+      "n": 33,
+      "total_exact_match": {
+        "successes": 32,
+        "n": 33,
+        "estimate": 0.9696969696969697,
+        "ci95": [
+          0.846812746178811,
+          0.9946305894631283
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 30,
+        "n": 33,
+        "estimate": 0.9090909090909091,
+        "ci95": [
+          0.7642739435353026,
+          0.9685960584754184
+        ]
+      }
+    },
+    "plain": {
+      "n": 52,
+      "total_exact_match": {
+        "successes": 50,
+        "n": 51,
+        "estimate": 0.9803921568627451,
+        "ci95": [
+          0.8969543127385502,
+          0.9965303073589391
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 47,
+        "n": 52,
+        "estimate": 0.9038461538461539,
+        "ci95": [
+          0.7939036987986837,
+          0.9582256489474276
+        ]
+      }
+    },
+    "short": {
+      "n": 84,
+      "total_exact_match": {
+        "successes": 79,
+        "n": 82,
+        "estimate": 0.9634146341463414,
+        "ci95": [
+          0.8978726535639152,
+          0.9874804269184307
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 67,
+        "n": 84,
+        "estimate": 0.7976190476190477,
+        "ci95": [
+          0.6995818724114075,
+          0.8696254321036759
+        ]
+      }
+    }
+  }
+}

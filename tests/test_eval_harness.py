@@ -125,7 +125,7 @@ class StatsTests(unittest.TestCase):
 
 class RunTests(unittest.TestCase):
     def config(self):
-        return RunConfig(system="pipeline", split="dev-slice", dataset_sha256="abc", upload_time=UPLOAD.isoformat())
+        return RunConfig(system="pipeline", split="dev-slice", dataset_sha256="abc", upload_time=UPLOAD.isoformat(), max_retries=2)
 
     def record(self, *answers, baseline=SecondReading(total=Decimal("88000")), spans=None):
         extractor = Mock()

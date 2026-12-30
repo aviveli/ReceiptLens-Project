@@ -79,7 +79,7 @@ class RetryTests(unittest.TestCase):
         extractor = Mock()
         extractor.read.side_effect = [ModelReading(original, input_tokens=41), ModelReading(revised, input_tokens=42)]
 
-        result = extract_with_retries(IMAGE, extractor)
+        result = extract_with_retries(IMAGE, extractor, max_retries=2)
 
         self.assertIs(result.original, original)
         self.assertIs(result.final, revised)
@@ -102,7 +102,7 @@ class RetryTests(unittest.TestCase):
             with self.subTest(retries=retries, first=readings[0]):
                 extractor = Mock()
                 extractor.read.side_effect = [ModelReading(item) for item in readings]
-                result = extract_with_retries(IMAGE, extractor)
+                result = extract_with_retries(IMAGE, extractor, max_retries=2)
                 self.assertEqual(result.retry_count, retries)
                 self.assertIs(result.final, readings[-1])
                 self.assertEqual(extractor.read.call_count, retries + 1)
@@ -117,7 +117,7 @@ class RetryTests(unittest.TestCase):
             with self.subTest(retry_count=retry_count):
                 extractor, wait = Mock(), Mock()
                 extractor.read.side_effect = replies
-                result = extract_with_retries(IMAGE, extractor, wait=wait)
+                result = extract_with_retries(IMAGE, extractor, max_retries=2, wait=wait)
                 self.assertEqual(result.retry_count, retry_count)
                 self.assertIs(result.final, last)
                 assert result.failure is not None
@@ -189,7 +189,7 @@ class VLMTests(unittest.TestCase):
             self.reply(json.dumps({"extraction": {**FIELDS, "total": "8"}})),
             self.reply("not JSON"),
         ])
-        result = extract_with_retries(IMAGE, self.extractor(complete))
+        result = extract_with_retries(IMAGE, self.extractor(complete), max_retries=2)
 
         self.assertEqual([attempt.kind for attempt in result.attempts], [
             CallKind.EXTRACT, CallKind.REPAIR, CallKind.RETRY,

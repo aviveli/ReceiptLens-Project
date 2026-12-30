@@ -82,6 +82,7 @@ class SecondReading:
     date: CalendarDate | None = None
     ocr_error: str | None = None
     currency: str | None = None
+    conflicting_totals: tuple[Decimal, ...] = ()
 
 
 class BaselineReader(Protocol):
@@ -130,7 +131,7 @@ def extract_with_retries(
     image: bytes,
     extractor: ReceiptExtractor,
     *,
-    max_retries: int = 2,
+    max_retries: int = 0,
     max_call_attempts: int = 2,
     tolerance: Decimal = ZERO,
     wait: Callable[[float], None] = sleep,
@@ -194,7 +195,7 @@ def read_receipt(
     extractor: ReceiptExtractor,
     baseline: BaselineReader,
     *,
-    max_retries: int = 2,
+    max_retries: int = 0,
     max_call_attempts: int = 2,
     tolerance: Decimal = ZERO,
     wait: Callable[[float], None] = sleep,

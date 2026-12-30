@@ -1,6 +1,6 @@
 # ADR-0004: Use an independent OCR second reader as an auto-post signal
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0009](0009-second-reader-blocks-on-conflicting-totals.md) replaces rule 4 for the total
 - **Date:** 2026-12-05
 - **Milestone:** M1
 

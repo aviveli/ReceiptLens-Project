@@ -59,7 +59,7 @@ class ModelTelemetryTests(unittest.TestCase):
     ):
         classifier = category if category is not None else Mock(side_effect=AssertionError("Unexpected category call"))
         return process_receipt(
-            image, upload_time=UPLOAD, item_category_map=item_map, wait=Mock(),
+            image, upload_time=UPLOAD, item_category_map=item_map, wait=Mock(), max_retries=2,
             baseline=Mock(read=Mock(return_value=SecondReading(total=Decimal("10")))),
             extractor=LiteLLMReceiptExtractor(model="openai/gpt-4o-mini", complete=vision, tracer=self.tracer),
             classifier=LiteLLMCategoryClassifier(model="openai/gpt-4.1-mini", complete=classifier, tracer=self.tracer),

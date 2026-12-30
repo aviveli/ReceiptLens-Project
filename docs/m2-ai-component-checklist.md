@@ -11,16 +11,16 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 - [Do next](#do-next) explains *what, where and how* for the open tasks, in the order they must happen. The [full tracker](#full-tracker) lists every task.
 - Some steps are graded by the **order in git history**. Never reorder them: the contract tag comes before the first full `dev` run, the 30 blind labels come before the rubric is final, and the judge comes after κ.
 
-## Status at a glance (2026-12-29)
+## Status at a glance (2026-12-30)
 
 | Step | ✅ | 🟡 | ⬜ |
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
-| 2. Evaluation suite | 14 | 0 | 4 |
-| 3. Labels, κ and judge | 0 | 0 | 10 |
-| 4. Optimize, run, experiment | 0 | 0 | 7 |
-| 5. Report and documents | 1 | 0 | 9 |
-| 6. Process records and submission | 0 | 0 | 9 |
+| 2. Evaluation suite | 15 | 1 | 2 |
+| 3. Labels, κ and judge | 7 | 3 | 0 |
+| 4. Optimize, run, experiment | 5 | 2 | 0 |
+| 5. Report and documents | 5 | 2 | 3 |
+| 6. Process records and submission | 0 | 2 | 7 |
 
 ## Rules that apply throughout
 
@@ -66,7 +66,7 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 
 ### 5. Seed the Item Category Map from `train` ✅ (2026-12-29)
 
-- **Done:** 111 names mapped, 39 left blank. Bags and Fees became categories (list v2), and they never outweigh other items ([OpenSpec change `m2-category-list-v2`](../openspec/changes/m2-category-list-v2/proposal.md)). Still open from that change: glossary entries (task 1.5).
+- **Done:** 111 names mapped, 39 left blank. Bags and Fees became categories (list v2), and they never outweigh other items ([OpenSpec change `m2-category-list-v2`](../openspec/changes/m2-category-list-v2/proposal.md)). The glossary has the new terms.
 
 
 - **Who:** one member (≈ 30 min). **Where:** [`eval/config/item-category-map.csv`](../eval/config/item-category-map.csv) (150 most frequent item names in CORD train, already generated).
@@ -208,10 +208,10 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 | ✅ | Temperature decision: provider default, same as the selection run | `contract.yaml` | Gal |
 | ✅ | Seed the Item Category Map from train: 111 mapped, 39 left blank; Bags and Fees added as list v2 | [`eval/config/item-category-map.csv`](../eval/config/item-category-map.csv), [OpenSpec change](../openspec/changes/m2-category-list-v2/proposal.md) | team |
 | ⬜ | Human-verified date/currency sample | `eval/sets/date-currency/dev.csv`. Do next 6 | |
-| ⬜ | **Commit the contract and tag `m2-contract`** | git. Do next 9 | |
-| ⬜ | Baseline through the same harness on `dev`, with CIs, cost, latency; explain the gap to published numbers | `eval/runs/baseline-dev-<date>/` (#12, #13). Do next 10 | |
+| ✅ | **Commit the contract and tag `m2-contract`** — tagged at `2d73e20` | git. Do next 9 | |
+| 🟡 | Baseline through the same harness on `dev`, with CIs, cost, latency; explain the gap to published numbers — run done: 2/98 totals; the gap to published numbers still needs explaining | `eval/runs/baseline-dev-<date>/` (#12, #13). Do next 10 | |
 | ✅ | Regression set: 8 must-pass cases; *n* runs and pass counts come from the live run | [`eval/sets/regression/`](../eval/sets/regression/) (#20*). Cassettes: record after the tag (Do next 10) | Gal |
-| ✅ | Red-team set: 22 adversarial receipts, each with the property it tests. Team: review it and add one attack of your own | [`eval/sets/redteam/`](../eval/sets/redteam/README.md) (#21*) | Gal |
+| ✅ | Red-team set: 22 adversarial receipts, each with the property it tests. | [`eval/sets/redteam/`](../eval/sets/redteam/README.md) (#21*) | Gal |
 | ✅ | Gating policy, plus a CI job with pass/fail/inconclusive and replay cassettes | [`eval/gating.md`](../eval/gating.md), [`.github/workflows/eval-gate.yml`](../.github/workflows/eval-gate.yml) (#19*) | Gal |
 
 *Items marked \* are starred in the spec. If time runs out, cut these first.*
@@ -222,41 +222,41 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 
 | Status | Task | Deliverable / where | Owner |
 |---|---|---|---|
-| ⬜ | Draft the rubric from ~20 real outputs; commit v1 | `eval/judge/rubric.md` (#23). Do next 12 | |
-| ⬜ | Two members label the same 30 items **alone** | `eval/judge/labels/<name>.csv` (#24). Do next 13 | |
-| ⬜ | κ on the first 30 | `eval/judge/agreement.md` | |
-| ⬜ | Resolve disagreements; revise the rubric; commit v2 | `eval/judge/rubric.md` (#23). Do next 14 | |
-| ⬜ | Glossary terms settled by the disagreements, with links | `docs/glossary.md` (#2) | |
-| ⬜ | Label up to ≥ 100 items each; κ again | `eval/judge/labels/` (#24) | |
-| ⬜ | Agreement report | `eval/judge/agreement.md` (#25) | |
-| ⬜ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
-| ⬜ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
-| ⬜ | Judge-design ADR | `docs/adr/0009-judge-design.md` (#3) | |
+| ✅ | Draft the rubric from ~20 real outputs; commit v1 | `eval/judge/rubric.md` (#23). Do next 12 | |
+| ✅ | Two members label the same 30 items **alone** — Gal and Ido, in `labels/round1/` | `eval/judge/labels/<name>.csv` (#24). Do next 13 | |
+| 🟡 | κ on the first 30 — category 0.171, decision 0.000; draft report | `eval/judge/agreement.md` | |
+| ✅ | Resolve disagreements; revise the rubric; commit v2 | `eval/judge/rubric.md` (#23). Do next 14 | |
+| ✅ | Glossary terms settled by the disagreements, with links | `docs/glossary.md` (#2) | |
+| 🟡 | Label up to ≥ 100 items each; κ again — 100 each; category κ 0.452 on round 2; decision recheck by Gal, agreed by Ido | `eval/judge/labels/` (#24) | |
+| 🟡 | Agreement report | `eval/judge/agreement.md` (#25) | |
+| ✅ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
+| ✅ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
+| ✅ | Judge-design ADR | `docs/adr/0010-judge-design.md` (#3) | |
 
 ### Step 4: Optimize, run and experiment
 
 | Status | Task | Deliverable / where | Owner |
 |---|---|---|---|
-| ⬜ | Drift check: re-run the 20-receipt `dev-slice` | `eval/runs/pipeline-dev-slice-<date>-drift-check/`. Do next 11 | |
-| ⬜ | Full `dev` run, uncompiled program (prediction first) | `eval/runs/pipeline-dev-<date>-uncompiled/` (#22). Do next 11 | |
-| ⬜ | Categorize the first failures yourselves, before any agent | `improvement-log.md` (failure taxonomy) | |
-| ⬜ | Optimize the DSPy program (BootstrapFewShot) on `train`; save the artifact and its cost; note instructions that contradict the spec | `artifacts/` (#9) | |
-| ⬜ | Paired comparison: compiled vs uncompiled on the same `dev` receipts | `eval/runs/`, `python -m eval.harness compare` (#22) | |
-| ⬜ | Hook experiment: no retry vs arithmetic retry (hypothesis and prediction first) | `docs/m2-hook-experiment.md` (#31). Use `--max-retries 0` vs `2` | |
-| ⬜ | Prediction, then `test` **once** with the submitted program | `python -m eval.harness fetch --split test --confirm-test`, then `run ... --split test --confirm-test` | |
+| ✅ | Drift check: re-run the 20-receipt `dev-slice` — 20/20 | `eval/runs/pipeline-dev-slice-<date>-drift-check/`. Do next 11 | |
+| ✅ | Full `dev` run, uncompiled program (prediction first) — plus the rerun with the amended posting rules | `eval/runs/pipeline-dev-<date>-uncompiled/` (#22). Do next 11 | |
+| 🟡 | Categorize the first failures yourselves, before any agent — Gal and Aviv, 12 mismatches; open questions in the log | `improvement-log.md` (failure taxonomy) | |
+| ✅ | Optimize the DSPy program (BootstrapFewShot) on `train`; save the artifact and its cost; note instructions that contradict the spec — 2 examples, USD 0.0014 | `artifacts/` (#9) | |
+| ✅ | Paired comparison: compiled vs uncompiled on the same `dev` receipts — +1.0 pp totals; choose the submitted program | `eval/runs/`, `python -m eval.harness compare` (#22) | |
+| 🟡 | Hook experiment: no retry vs arithmetic retry (hypothesis and prediction first) — run done; conclusion missing | `docs/m2-hook-experiment.md` (#31). Use `--max-retries 0` vs `2` | |
+| ✅ | Prediction, then `test` **once** with the submitted program | `python -m eval.harness fetch --split test --confirm-test`, then `run ... --split test --confirm-test` | |
 
 ### Step 5: Report and update documents
 
 | Status | Task | Deliverable / where | Owner |
 |---|---|---|---|
-| ⬜ | Evaluation report, all 11 sections of §4.5 | `docs/m2-eval-report.md` (#28) | |
-| ⬜ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
+| 🟡 | Evaluation report, all 11 sections of §4.5 — written | `docs/m2-eval-report.md` (#28) | |
+| ✅ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
 | ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
-| ⬜ | ADR: decomposition of the AI component | `docs/adr/0010-ai-decomposition.md` (#3) | |
+| ✅ | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
 | ⬜ | ADR: threshold derivation (finalize the draft) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | |
-| ⬜ | ADR: judge design | Step 3 (#3) | |
-| ⬜ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
-| ⬜ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
+| 🟡 | ADR: judge design | Step 3 (#3) | |
+| ✅ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
+| ✅ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
 | ⬜ | First versions: critique link, accepted **and rejected** changes | `docs/m2-first-versions.md` (#8) | |
 | ⬜ | Datasheet: train and test label audits | `eval/datasheet.md` | |
 
@@ -267,10 +267,10 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | ⬜ | Journal entry for the 2026-12-29 session (Gal), with minutes and the history link | `docs/journal.md` (#29) | Gal |
 | ⬜ | Export every agent session verbatim | `history/YYYY-MM-DD-<name>.md` (#32) | Everyone |
 | ⬜ | Journal: one entry per session, team sessions included; a prediction before every run | `docs/journal.md` (#29) | |
-| ⬜ | Improvement log | `improvement-log.md` (#30) | |
+| 🟡 | Improvement log | `improvement-log.md` (#30) | |
 | ⬜ | Ownership and handover: who owned what in M1 and M2, the rotated area, handover Q&A | `docs/m2-ownership.md` (#33) | |
 | ⬜ | One reflection per student, all 7 parts, every claim linked | `docs/reflections/m2-<name>.md` (#34) | Each student |
-| ⬜ | Index: every document, with an owner and a different reviewer | `docs/m2-index.md` | |
+| 🟡 | Index: every document, with an owner and a different reviewer — owners and reviewers missing | `docs/m2-index.md` | |
 | ⬜ | Walk through [Milestone_2.md §7](../Instructions/Milestone_2.md#7-submission-checklist) | | |
 | ⬜ | Push, merge, and tag the submitted commit `m2` | git | |
 
@@ -298,7 +298,7 @@ Compare retry results against independently verified values, not just the arithm
 | Arithmetic still fails after the retry limit | Route to review with `arithmetic_failed`. |
 | Arithmetic passes only after a retry | Route to review until retry promotion is enabled. |
 | Model calls time out repeatedly | Route to review with `extraction_failed` after the attempt limit. |
-| Tesseract disagrees on the total or date | Route to review with `second_reader_mismatch`. |
+| Tesseract finds conflicting totals, or a different currency | Route to review with `second_reader_mismatch`. |
 | Tesseract finds neither field | Mark the check not applicable. Do not block posting. |
 | At least one item matches the map | Choose by matched spend without calling the category model. |
 | No item matches the map | Call the text model and flag the category for confirmation. |

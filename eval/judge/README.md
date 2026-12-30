@@ -11,7 +11,8 @@ The commit history must show this order:
 3. **κ on round 1:** run the commands below and record the results and disagreements in `agreement.md`.
 4. **Rubric v2:** for each disagreement, find the clause that allowed both readings, fix it, then commit `rubric.md` again.
 5. **Round 2:** label the remaining 50 receipts, commit `labels/round2/<name>.csv`, then compute κ again.
-6. **Judge:** build and calibrate the judge only after step 5.
+6. **Decision recheck:** repeat the decision on 40 random receipts and commit `labels/recheck/<name>.csv`. Only Gal did this; Ido agreed with the result. See [why](agreement.md#the-decision-labels-are-not-usable).
+7. **Judge:** build and calibrate the judge only after step 6.
 
 ## Receipts
 
@@ -30,9 +31,11 @@ The drafting receipts are labelled after rubric v2, so the team labels all 100 d
 The forms embed receipt images, so never commit them. Build them on a computer that has `data/images/`:
 
 ```powershell
-python -m eval.judge.make_forms draft  $env:USERPROFILE\Downloads\receiptlens-rubric-draft-outputs.html
-python -m eval.judge.make_forms round1 $env:USERPROFILE\Downloads\receiptlens-labels-round1.html
-python -m eval.judge.make_forms round2 $env:USERPROFILE\Downloads\receiptlens-labels-round2.html
+python -m eval.judge.make_forms draft  data/images/receiptlens-rubric-draft-outputs.html
+python -m eval.judge.make_forms round1 data/images/receiptlens-labels-round1.html
+python -m eval.judge.make_forms round2 data/images/receiptlens-labels-round2.html
+python -m eval.judge.make_forms draft-labels data/images/receiptlens-labels-drafting.html
+python -m eval.judge.make_forms recheck data/images/receiptlens-decision-recheck.html
 ```
 
 The drafting form shows the model's category, decision and gate results. The labelling forms hide them to avoid anchoring, but show the image and the model's extracted values. **Download CSV** writes the format below.

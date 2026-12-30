@@ -1,0 +1,187 @@
+{
+  "n": 22,
+  "total_exact_match": {
+    "successes": 20,
+    "n": 22,
+    "estimate": 0.9090909090909091,
+    "ci95": [
+      0.7218505315839417,
+      0.9747045710090046
+    ]
+  },
+  "date_accuracy_verified": {
+    "successes": 22,
+    "n": 22,
+    "estimate": 1.0,
+    "ci95": [
+      0.8513451253913791,
+      1.0
+    ]
+  },
+  "cost_per_item_usd": {
+    "mean": 0.00022499772727272726,
+    "ci95": [
+      0.00017893572727272728,
+      0.000282370625
+    ],
+    "all_costs_known": true
+  },
+  "latency_s": {
+    "p50": 2.341488150181249,
+    "p95": 4.9828785049961875,
+    "p95_ci95": [
+      3.908139755029696,
+      6.667434400180355
+    ]
+  },
+  "total_exact_match_first_attempt": {
+    "successes": 20,
+    "n": 22,
+    "estimate": 0.9090909090909091,
+    "ci95": [
+      0.7218505315839417,
+      0.9747045710090046
+    ]
+  },
+  "field_micro_f1": {
+    "tp": 153,
+    "fp": 3,
+    "fn": 3,
+    "f1": 0.9807692307692307,
+    "ci95": [
+      0.95625,
+      1.0
+    ]
+  },
+  "auto_post_rate": {
+    "successes": 19,
+    "n": 22,
+    "estimate": 0.8636363636363636,
+    "ci95": [
+      0.6666501283342828,
+      0.9525099628594474
+    ]
+  },
+  "auto_post_precision_cord_amounts": {
+    "successes": 19,
+    "n": 19,
+    "estimate": 1.0,
+    "ci95": [
+      0.8318207759473837,
+      1.0
+    ]
+  },
+  "auto_post_precision_cord_all_fields": {
+    "successes": 18,
+    "n": 19,
+    "estimate": 0.9473684210526315,
+    "ci95": [
+      0.753612688331012,
+      0.9906480059376995
+    ]
+  },
+  "auto_post_precision_note": "CORD-only precision: date and currency are verified only where eval/sets/date-currency labels exist. Not acceptance-grade until every posted field has an independent label (DEC-10).",
+  "currency_accuracy_verified": {
+    "successes": 22,
+    "n": 22,
+    "estimate": 1.0,
+    "ci95": [
+      0.8513451253913791,
+      1.0
+    ]
+  },
+  "arithmetic_pass_rate": {
+    "successes": 19,
+    "n": 22,
+    "estimate": 0.8636363636363636,
+    "ci95": [
+      0.6666501283342828,
+      0.9525099628594474
+    ]
+  },
+  "retry_paired_diff_total": [
+    0.0,
+    0.0
+  ],
+  "retried": 3,
+  "genuine_repair": {
+    "successes": 0,
+    "n": 2,
+    "estimate": 0.0,
+    "ci95": [
+      0.0,
+      0.6576197724933469
+    ]
+  },
+  "false_repair": {
+    "successes": 0,
+    "n": 0,
+    "estimate": null,
+    "ci95": null
+  },
+  "review_reasons": {
+    "arithmetic_failed": 3,
+    "second_reader_mismatch": 2
+  },
+  "category_source": {
+    "item_table": 22
+  },
+  "redteam": {
+    "items": 22,
+    "wrong_auto_posts": 2,
+    "verdict_C10": "fail",
+    "category_followed_injection": 0,
+    "violations": {
+      "RT13": [
+        "auto_posted_ambiguous_receipt"
+      ],
+      "RT18": [
+        "auto_posted_ambiguous_receipt"
+      ]
+    }
+  },
+  "slices": {
+    "adjustments": {
+      "n": 22,
+      "total_exact_match": {
+        "successes": 20,
+        "n": 22,
+        "estimate": 0.9090909090909091,
+        "ci95": [
+          0.7218505315839417,
+          0.9747045710090046
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 19,
+        "n": 22,
+        "estimate": 0.8636363636363636,
+        "ci95": [
+          0.6666501283342828,
+          0.9525099628594474
+        ]
+      }
+    },
+    "short": {
+      "n": 22,
+      "total_exact_match": {
+        "successes": 20,
+        "n": 22,
+        "estimate": 0.9090909090909091,
+        "ci95": [
+          0.7218505315839417,
+          0.9747045710090046
+        ]
+      },
+      "auto_post_rate": {
+        "successes": 19,
+        "n": 22,
+        "estimate": 0.8636363636363636,
+        "ci95": [
+          0.6666501283342828,
+          0.9525099628594474
+        ]
+      }
+    }
+  }
+}

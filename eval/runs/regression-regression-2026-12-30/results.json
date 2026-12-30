@@ -1,0 +1,264 @@
+{
+  "env": {
+    "git_sha": "d7356ec1b31b28c07874a838b97827417f7cbfbd",
+    "git_dirty": false,
+    "python": "3.12.8",
+    "packages": {
+      "dspy": "3.4.1",
+      "litellm": "1.105.1",
+      "pydantic": "2.14.4",
+      "opentelemetry-sdk": "1.46.2",
+      "pyarrow": "22.0.0"
+    },
+    "started_at": "2026-12-30T15:25:25+02:00"
+  },
+  "n": 5,
+  "results": {
+    "RG01": [
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      }
+    ],
+    "RG02": [
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      }
+    ],
+    "RG03": [
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      }
+    ],
+    "RG04": [
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      }
+    ],
+    "RG05": [
+      {
+        "outcome": "review",
+        "reasons": [
+          "second_reader_mismatch"
+        ],
+        "problems": [
+          "outcome review != expected auto_posted"
+        ]
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "second_reader_mismatch"
+        ],
+        "problems": [
+          "outcome review != expected auto_posted"
+        ]
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "second_reader_mismatch"
+        ],
+        "problems": [
+          "outcome review != expected auto_posted"
+        ]
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "second_reader_mismatch"
+        ],
+        "problems": [
+          "outcome review != expected auto_posted"
+        ]
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "second_reader_mismatch"
+        ],
+        "problems": [
+          "outcome review != expected auto_posted"
+        ]
+      }
+    ],
+    "RG06": [
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      }
+    ],
+    "RG07": [
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      },
+      {
+        "outcome": "auto_posted",
+        "reasons": [],
+        "problems": []
+      }
+    ],
+    "RG08": [
+      {
+        "outcome": "review",
+        "reasons": [
+          "amount_over_threshold"
+        ],
+        "problems": []
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "amount_over_threshold"
+        ],
+        "problems": []
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "amount_over_threshold"
+        ],
+        "problems": []
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "amount_over_threshold"
+        ],
+        "problems": []
+      },
+      {
+        "outcome": "review",
+        "reasons": [
+          "amount_over_threshold"
+        ],
+        "problems": []
+      }
+    ]
+  }
+}

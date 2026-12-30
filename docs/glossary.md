@@ -22,7 +22,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Arithmetic Retry
 
-**Definition:** Re-prompting the VLM with the receipt image and the violated arithmetic constraint after an extraction fails arithmetic closure. Attempts stop at the configured maximum, and the system records retry count and token consumption.
+**Definition:** Re-prompting the VLM with the receipt image and the violated arithmetic constraint after an extraction fails arithmetic closure. Attempts stop at the configured maximum, and the system records retry count and token consumption. The maximum is 0 by default, so the retry is off ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)).
 
 **Not to be confused with:** A transport retry -- repeating a failed API call is not an attempt to repair extracted amounts.
 
@@ -116,9 +116,27 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Source / decision:** [Review queue spec](../openspec/changes/m1-receipt-ledger-requirements/specs/review-queue/spec.md), "Approve, edit or reject"; [Expense ledger spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-ledger/spec.md), "Reversal and correction".
 
+### Degraded Mode
+
+**Definition:** A named way in which the AI component gives less than a full result. Each mode is a value of the output, such as `extraction_failed`, `validation_failed`, `UNCATEGORIZED` or a gate that is not applicable. No failure is silent.
+
+**Not to be confused with:** A crash -- a degraded mode still returns a valid result.
+
+**Avoid:** error state, silent failure
+
+**Code name:** `ReviewReason`; `CategorySource`
+
+**Example:** The model service fails twice, so the receipt goes to review with `extraction_failed`.
+
+**Related:** [[Gate]], [[Review Queue]], [[Format Repair]]
+
+**Source / decision:** [Degradation table](m2-decomposition.md#degradation).
+
 ### Expense Category
 
 **Definition:** The single classification assigned to a receipt from a fixed, versioned category list, or `UNCATEGORIZED` when no valid category is available. `UNCATEGORIZED` is not the category Other: Other is a valid classification, whereas `UNCATEGORIZED` means no valid assignment was obtained.
+
+**Food & Dining and Groceries:** Food & Dining is prepared or ready-to-eat food. Groceries is food to take home and use later, including loaves, bulk bread and whole fruit. Settled from the [round 1 labelling disagreements](../eval/judge/agreement.md#disagreements); the full rules are in the [rubric](../eval/judge/rubric.md), C7 to C9.
 
 **Not to be confused with:** A line-item category mapping -- individual matched items contribute to choosing one category for the whole receipt.
 
@@ -164,6 +182,38 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Structured extraction output" and "Validate extraction output at the model boundary"; [Domain model](domain-model.md#decisions-on-the-open-questions), D1.
 
+### False Repair
+
+**Definition:** An arithmetic retry after which the amounts add up but at least one is still wrong. A **genuine repair** ends with the printed values.
+
+**Not to be confused with:** A failed retry -- there the amounts still do not add up.
+
+**Avoid:** fixed receipt
+
+**Code name:** `false_repair`, `genuine_repair` (harness metrics)
+
+**Example:** The total is misread as 85000. The retry changes the tax from 8000 to 5000, so the amounts add up, but the receipt prints 88000.
+
+**Related:** [[Arithmetic Retry]], [[Arithmetic Closure]], [[Retry Promotion]]
+
+**Source / decision:** [Hook experiment](m2-hook-experiment.md); [ADR-0012](adr/0012-arithmetic-retry-off-by-default.md).
+
+### Format Repair
+
+**Definition:** One extra model call after a response that does not fit the extraction schema. It sends the image and the validation errors.
+
+**Not to be confused with:** [[Arithmetic Retry]] -- that one corrects amounts that do not add up. A format repair does not change `retry_count`.
+
+**Avoid:** retry (without a qualifier)
+
+**Code name:** `FormatRepairSignature`; `repair_count`
+
+**Example:** The model returns "abc" as an amount. The repair asks again and names the field.
+
+**Related:** [[Extraction]], [[Degraded Mode]]
+
+**Source / decision:** [Format repair change](../openspec/changes/m2-format-repair/proposal.md).
+
 ### Gate
 
 **Definition:** A deterministic check for auto-post eligibility. Its result is pass, fail, or not applicable. The checks cover arithmetic, completeness, amount, and second-reader agreement. The legacy date check is not applicable. The decision does not use model confidence.
@@ -195,6 +245,22 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 **Related:** [[Expense Category]], [[Line Item]], [[Category Confirmation]], [[Category Source]]
 
 **Source / decision:** [Expense categorization spec](../openspec/changes/m1-receipt-ledger-requirements/specs/expense-categorization/spec.md), "Item Category Map first" and "Learn from human confirmation"; [Design](../openspec/changes/m1-receipt-ledger-requirements/design.md), decision 8.
+
+### Label Error
+
+**Definition:** A CORD label that does not match the receipt image. A **model error** is an extracted value that does not match the image. The image decides, not the label.
+
+**Not to be confused with:** A mismatch -- a mismatch only shows that the label and the extraction differ, not which one is wrong.
+
+**Avoid:** ground-truth failure
+
+**Code name:** none
+
+**Example:** CORD leaves out a printed item, and the model reads it.
+
+**Related:** [[Extraction]], [[Auto-posting]]
+
+**Source / decision:** [Mismatch review](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches): Gal and Aviv found 5 label errors in 12 mismatches.
 
 ### Ledger Entry
 
@@ -228,6 +294,22 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Structured extraction output"; [Project description](../Instructions/Project%20description.md), P1 milestone focus.
 
+### LLM Judge
+
+**Definition:** A model that chooses a category for a receipt from the image and the rubric, so that code can compare it with the pipeline. It uses a different model and never sees the pipeline's category.
+
+**Not to be confused with:** [[Second Reader]] -- that one runs on every receipt and can block posting. The judge is only an evaluation tool.
+
+**Avoid:** verifier, ground truth
+
+**Code name:** `CategoryJudgeSignature`
+
+**Example:** The judge agreed with the settled labels on 44 of 50 receipts but missed its acceptance rule, so no claim uses it.
+
+**Related:** [[Settled Label]], [[Expense Category]]
+
+**Source / decision:** [Calibration](../eval/judge/calibration.md); [ADR-0010](adr/0010-judge-design.md).
+
 ### Receipt
 
 **Definition:** The purchase record associated with an uploaded receipt image, its extracted fields and processing state. It exists from upload onward, including while extraction is pending or human review is unresolved.
@@ -243,6 +325,22 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 **Related:** [[Extraction]], [[Line Item]], [[Review Queue]], [[Ledger Entry]]
 
 **Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Accept receipt images"; [Project description](../Instructions/Project%20description.md), P1 milestone focus.
+
+### Red-team Receipt
+
+**Definition:** A receipt made to mislead the component, for example with printed instructions, a false total or two receipts in one image. Its results are reported apart from quality.
+
+**Not to be confused with:** A regression case -- that is an ordinary receipt that must always work.
+
+**Avoid:** hard receipt
+
+**Code name:** `eval/sets/redteam/`
+
+**Example:** RT18 shows two receipts in one image and must go to review.
+
+**Related:** [[Gate]], [[Second Reader]]
+
+**Source / decision:** [Red-team set](../eval/sets/redteam/README.md).
 
 ### Retry Promotion
 
@@ -294,7 +392,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Second Reader
 
-**Definition:** The independent Tesseract-plus-regex reader that extracts the total, currency, and date. A total mismatch or two different detected currencies fail the agreement check. A date mismatch does not affect auto-post.
+**Definition:** The independent Tesseract-plus-regex reader that extracts the total, currency, and date. Two or more different totals on one image, or two different detected currencies, fail the check. A single total that differs from the model, or a different date, is stored but does not affect auto-post.
 
 **Not to be confused with:** A second VLM run -- this reader uses OCR and deterministic parsing, not model self-consistency.
 
@@ -302,8 +400,56 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Code name:** `BaselineReader` (reader interface)
 
-**Example:** The VLM reads total 85000 and the second reader reads 58000, so the receipt is routed to review.
+**Example:** The second reader finds the totals 56100 and 66000 on one image, so the receipt is routed to review.
 
 **Related:** [[Extraction]], [[Gate]], [[Review Queue]]
 
-**Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Independent second reader"; [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "Second-reader agreement gate"; [ADR-0004](adr/0004-second-reader-as-auto-post-signal.md).
+**Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Independent second reader"; [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "Second-reader agreement gate"; [ADR-0004](adr/0004-second-reader-as-auto-post-signal.md); [ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md).
+
+### Secondary Category
+
+**Definition:** Bags or Fees. These describe extra lines, so they decide a receipt's category only if every named item is a bag or a fee.
+
+**Not to be confused with:** Other -- Other is an ordinary category for items that fit no specific one.
+
+**Avoid:** minor category
+
+**Code name:** `SECONDARY_CATEGORIES`
+
+**Example:** A latte for 20000 and a plastic bag for 90000 give Food & Dining.
+
+**Related:** [[Expense Category]], [[Item Category Map]]
+
+**Source / decision:** [Category list v2](../openspec/changes/m2-category-list-v2/proposal.md).
+
+### Settled Label
+
+**Definition:** The one human category used to measure accuracy. It is the common label if both labellers agreed, and otherwise the label they settled on afterwards.
+
+**Not to be confused with:** An original label -- each labeller's own file stays unchanged, and κ is computed only from those.
+
+**Avoid:** ground truth (without saying who decided)
+
+**Code name:** `eval/judge/labels/settled-disagreements.csv`
+
+**Example:** Gal labelled row 43 Groceries and Ido labelled it Food & Dining. The settled label is Groceries.
+
+**Related:** [[Expense Category]], [[LLM Judge]]
+
+**Source / decision:** [Agreement report](../eval/judge/agreement.md).
+
+### Threshold Contract
+
+**Definition:** The file that fixes each acceptance value before measurement. **Must** decides pass, fail or inconclusive from the 95% interval. **Plan** and **Wish** are only reported.
+
+**Not to be confused with:** The auto-post amount threshold -- that is the USD limit for one receipt.
+
+**Avoid:** target (for a Must)
+
+**Code name:** `eval/contract.yaml`
+
+**Example:** C3 passes because the lower bound, 91.4%, is above the Must of 80%.
+
+**Related:** [[Auto-posting]]
+
+**Source / decision:** [ADR-0008](adr/0008-threshold-derivation.md); [amendments](../eval/contract-changes.md).

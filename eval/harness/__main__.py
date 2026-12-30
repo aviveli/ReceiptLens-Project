@@ -228,7 +228,14 @@ def _run(args: argparse.Namespace) -> int:
         config.item_category_map = str(args.map.relative_to(EVAL_DIR.parent)) if args.map.is_relative_to(EVAL_DIR.parent) else str(args.map)
         config.item_category_map_sha256 = hashlib.sha256(map_text.encode()).hexdigest()
         item_map = load_item_map(args.map)
-        extractor = LiteLLMReceiptExtractor(model, complete=prompts)
+        demos = []
+        if args.program is not None:
+            from eval.harness.optimize import load_demos
+
+            demos = load_demos(args.program, load_rows("train", args.data_dir)[0])
+            config.program = args.program.as_posix()
+            config.program_sha256 = hashlib.sha256(args.program.read_bytes()).hexdigest()
+        extractor = LiteLLMReceiptExtractor(model, demos=demos, complete=prompts)
         classifier = LiteLLMCategoryClassifier(category_model, complete=prompts)
         settings = PostingSettings()
         config.posting = {
@@ -251,6 +258,42 @@ def _run(args: argparse.Namespace) -> int:
     path = new_run_dir(config)
     metrics = write_run(path, config, records, spans.returned_models if spans else set(), env)
     print(json.dumps({"run": str(path), "total_exact_match": metrics["total_exact_match"]}, indent=2))
+    return 0
+
+
+def spans_cost(spans: list[Mapping[str, Any]]) -> float:
+    """Billed cost of the calls, including answers that failed validation. Exits if a call that used tokens has no price."""
+    if any("receiptlens.model.cost_usd" not in span and "gen_ai.usage.output_tokens" in span for span in spans):
+        sys.exit("The provider cost is unknown, so the spending cap cannot be enforced. Stopped.")
+    return sum(float(span.get("receiptlens.model.cost_usd", 0.0)) for span in spans)
+
+
+def _optimize(args: argparse.Namespace) -> int:
+    env = environment()
+    if env["git_dirty"] and not args.allow_dirty:
+        sys.exit("Commit first, so the compiled program names its source version.")
+    if args.out.exists():
+        sys.exit(f"{args.out} already exists. Choose another name, so the earlier program is kept.")
+    from eval.harness.optimize import optimize
+    from services.ai.vlm import DEFAULT_MODEL, LiteLLMReceiptExtractor
+
+    rows, dataset_sha = load_rows("train", args.data_dir)
+    model = args.model or DEFAULT_MODEL
+    spans = _MemorySpans()
+
+    program = optimize(
+        rows, LiteLLMReceiptExtractor(model), lambda: spans_cost(spans.drain()), max_demos=args.max_demos, candidates=args.candidates,
+        seed=args.seed, max_cost_usd=args.max_cost,
+    )
+    if not program["demos"]:
+        sys.exit(f"No demo passed the metric (cost USD {program['optimization_cost_usd']:.4f}). Nothing was written.")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(
+        json.dumps({"model": model, "dataset_sha256": dataset_sha, "environment": env, **program}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({"program": str(args.out), "demo_rows": [demo["row"] for demo in program["demos"]],
+                      "cost_usd": program["optimization_cost_usd"]}, indent=2))
     return 0
 
 
@@ -287,13 +330,25 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--model", help="extraction model ID (default: services.ai.vlm.DEFAULT_MODEL)")
     run.add_argument("--category-model", help="category model ID (default: the extraction model)")
     run.add_argument("--map", type=Path, default=DEFAULT_MAP, help="Item Category Map, CSV (name,category) or JSON")
-    run.add_argument("--max-retries", type=int, default=2)
+    run.add_argument("--max-retries", type=int, default=0, help="arithmetic retries; 0 since ADR-0012")
     run.add_argument("--upload-time", default=DEFAULT_UPLOAD_TIME)
     run.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
+    run.add_argument("--program", type=Path, help="compiled program from `optimize` (default: uncompiled)")
     run.add_argument("--label", help="suffix for the run folder, e.g. uncompiled")
     run.add_argument("--allow-dirty", action="store_true", help="allow uncommitted changes (never for reported runs)")
     run.add_argument("--confirm-test", action="store_true")
     run.set_defaults(handler=_run)
+
+    optimize = commands.add_parser("optimize", help="compile the extraction prompt on train with BootstrapFewShot (live, costs money)")
+    optimize.add_argument("--out", type=Path, required=True)
+    optimize.add_argument("--max-demos", type=int, default=2)
+    optimize.add_argument("--candidates", type=int, default=40, help="train receipts to try at most")
+    optimize.add_argument("--seed", type=int, default=0)
+    optimize.add_argument("--max-cost", type=float, default=0.5, help="stop calling the model after this many USD")
+    optimize.add_argument("--model")
+    optimize.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
+    optimize.add_argument("--allow-dirty", action="store_true", help="allow uncommitted changes (never for reported runs)")
+    optimize.set_defaults(handler=_optimize)
 
     compare = commands.add_parser("compare", help="paired comparison of two runs on the same rows")
     compare.add_argument("run_a", type=Path)

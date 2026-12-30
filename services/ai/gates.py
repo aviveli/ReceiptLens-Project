@@ -63,12 +63,13 @@ def _amount(receipt: ReceiptExtraction, baseline: SecondReading, settings: Posti
 
 
 def _second_reader(receipt: ReceiptExtraction, baseline: SecondReading) -> GateStatus:
-    comparisons = []
+    """Fail on conflicting printed totals or currencies; one different OCR total does not block (ADR-0009)."""
+    currencies_compared = receipt.currency is not None and baseline.currency is not None
+    if baseline.conflicting_totals or (currencies_compared and receipt.currency != baseline.currency):
+        return GateStatus.FAIL
     if baseline.total is not None:
-        comparisons.append(baseline.total == receipt.total)
-    if receipt.currency is not None and baseline.currency is not None:
-        comparisons.append(receipt.currency == baseline.currency)
-    return _status(all(comparisons)) if comparisons else GateStatus.NOT_APPLICABLE
+        return GateStatus.PASS if baseline.total == receipt.total else GateStatus.NOT_APPLICABLE
+    return GateStatus.PASS if currencies_compared else GateStatus.NOT_APPLICABLE
 
 
 def evaluate(readings: ReceiptReadings, settings: PostingSettings, *, upload_time: datetime) -> Decision:
