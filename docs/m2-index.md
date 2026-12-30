@@ -11,7 +11,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 5 | [Component code](../services/ai/) | Done | ? | ? |
 | 6, 7 | [Decomposition and degradation](m2-decomposition.md) | Needs the amended date and amount rules | ? | ? |
 | 8 | [First versions](m2-first-versions.md) | Done | ? | ? |
-| 9 | Compiled program, `artifacts/` | Missing; the command is ready | ? | ? |
+| 9 | [Compiled program](../artifacts/extraction-bootstrap.json) | Done; choose the submitted program | ? | ? |
 | 10 | [Component tests](../services/ai/tests/) | Done | ? | ? |
 | 11 | [Telemetry](../services/ai/vlm.py) | Done | ? | ? |
 | 12 | [Baseline](../services/ai/ocr.py) | Done | ? | ? |
@@ -21,10 +21,10 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 16 | [Threshold contract](../eval/contract.yaml) | Tagged `m2-contract` | Gal | Aviv |
 | 17 | [Contract amendments](../eval/contract-changes.md) | Two entries | ? | ? |
 | 18 | [Harness](../eval/harness/) | Done | Gal | ? |
-| 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Regression rule undecided; cassettes missing | Gal | Aviv |
-| 20 | [Regression set](../eval/sets/regression/) | Live run missing | Gal | ? |
-| 21 | [Red-team set](../eval/sets/redteam/README.md) | Not run | Gal | ? |
-| 22 | [Runs](../eval/runs/) | Compiled comparison and `test` missing | ? | ? |
+| 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Regression rule undecided; the gate fails on RG05 | Gal | Aviv |
+| 20 | [Regression set](../eval/sets/regression/) | 35/40 passed; RG05 fails | Gal | ? |
+| 21 | [Red-team set](../eval/sets/redteam/README.md) | Run: 2 of 22 wrongly auto-posted | Gal | ? |
+| 22 | [Runs](../eval/runs/) | `test` missing | ? | ? |
 | 23 | [Rubric](../eval/judge/rubric.md) | v2 agreed; v1 in Git history | ? | ? |
 | 24 | [Human labels](../eval/judge/labels/round1/) | Round 1 labelled by Gal and Ido; round 2 missing | ? | ? |
 | 25 | [Agreement report](../eval/judge/agreement.md) | Draft | ? | ? |
@@ -33,7 +33,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 28 | [Evaluation report](m2-eval-report.md) | Draft | ? | ? |
 | 29 | [Journal](journal.md) | Needs the 29 and 30 December sessions | ? | ? |
 | 30 | [Improvement log](../improvement-log.md) | In progress | ? | ? |
-| 31 | Hook experiment, `docs/m2-hook-experiment.md` | Missing | ? | ? |
+| 31 | [Hook experiment](m2-hook-experiment.md) | Run; conclusion missing | ? | ? |
 | 32 | [Session history](../history/) | Needs the later exports | everyone | |
 | 33 | Ownership and handover, `docs/m2-ownership.md` | Missing | ? | ? |
 | 34 | Reflections, `docs/reflections/m2-<name>.md` | Missing | each student | |

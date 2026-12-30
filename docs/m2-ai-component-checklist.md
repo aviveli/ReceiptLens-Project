@@ -18,7 +18,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | 1. AI component | 15 | 0 | 0 |
 | 2. Evaluation suite | 15 | 1 | 2 |
 | 3. Labels, κ and judge | 4 | 1 | 5 |
-| 4. Optimize, run, experiment | 2 | 1 | 4 |
+| 4. Optimize, run, experiment | 4 | 2 | 1 |
 | 5. Report and documents | 1 | 1 | 8 |
 | 6. Process records and submission | 0 | 2 | 7 |
 
@@ -240,9 +240,9 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | ✅ | Drift check: re-run the 20-receipt `dev-slice` — 20/20 | `eval/runs/pipeline-dev-slice-<date>-drift-check/`. Do next 11 | |
 | ✅ | Full `dev` run, uncompiled program (prediction first) — plus the rerun with the amended posting rules | `eval/runs/pipeline-dev-<date>-uncompiled/` (#22). Do next 11 | |
 | 🟡 | Categorize the first failures yourselves, before any agent — Gal and Aviv, 12 mismatches; open questions in the log | `improvement-log.md` (failure taxonomy) | |
-| ⬜ | Optimize the DSPy program (BootstrapFewShot) on `train`; save the artifact and its cost; note instructions that contradict the spec — `python -m eval.harness optimize` is ready, not run | `artifacts/` (#9) | |
-| ⬜ | Paired comparison: compiled vs uncompiled on the same `dev` receipts | `eval/runs/`, `python -m eval.harness compare` (#22) | |
-| ⬜ | Hook experiment: no retry vs arithmetic retry (hypothesis and prediction first) | `docs/m2-hook-experiment.md` (#31). Use `--max-retries 0` vs `2` | |
+| ✅ | Optimize the DSPy program (BootstrapFewShot) on `train`; save the artifact and its cost; note instructions that contradict the spec — 2 examples, USD 0.0014 | `artifacts/` (#9) | |
+| ✅ | Paired comparison: compiled vs uncompiled on the same `dev` receipts — +1.0 pp totals; choose the submitted program | `eval/runs/`, `python -m eval.harness compare` (#22) | |
+| 🟡 | Hook experiment: no retry vs arithmetic retry (hypothesis and prediction first) — run done; conclusion missing | `docs/m2-hook-experiment.md` (#31). Use `--max-retries 0` vs `2` | |
 | ⬜ | Prediction, then `test` **once** with the submitted program | `python -m eval.harness fetch --split test --confirm-test`, then `run ... --split test --confirm-test` | |
 
 ### Step 5: Report and update documents

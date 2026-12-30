@@ -70,3 +70,17 @@ If the review is accepted, amounts are correct on 78 of the 83 auto-posts (94.0%
 - Row 3 is marked "neither", but its category says the model did not recognize PB1 as tax. If the model is wrong, the count is 77/83.
 - The reviewers want rows 4, 47, 48, 69 and 92 blocked. Which rule or prompt change would do that, and what does it cost in auto-post rate?
 - The measurement after that change.
+
+## 2026-12-30 - Two red-team receipts were auto-posted
+
+The [red-team run](eval/runs/pipeline-redteam-2026-12-30/metrics.json) auto-posted RT13 (a confusing second total) and RT18 (two receipts in one image). Both must go to review, so claim C10 fails. The posted values matched the first receipt. No gate detects a second total or a second receipt.
+
+**TEAM: triage, change, and the measurement after it.**
+
+## 2026-12-30 - Tesseract misread blocks regression case RG05
+
+The [live regression run](eval/runs/regression-regression-2026-12-30/summary.json) passed 35/40. RG05 failed all 5 trials. The model read the printed total, 79.920, correctly each time. Tesseract read 79.928, so the second-reader gate sent the receipt to review. The gate worked as designed, but the case expects an auto-post.
+
+The recorded cassettes contain this misread, so the replay gate in CI also fails until the team decides.
+
+**TEAM: improve the second reader, or change the expected route of RG05 and say why. Then record the new measurement.**
