@@ -36,4 +36,4 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 31 | [Hook experiment](m2-hook-experiment.md) | Done | Gal | Ido |
 | 32 | [Session history](../history/) | Aviv: 26 to 30 December; Gal: 30 December | everyone | |
 | 33 | [Ownership and handover](m2-ownership.md) | Split agreed; handovers held; what was asked was not recorded | Aviv | Ido |
-| 34 | Reflections, `docs/reflections/m2-<name>.md` | Missing | each student | |
+| 34 | Individual reflections: [Aviv](reflections/m2-aviv.md) | Aviv linked | each student | |
