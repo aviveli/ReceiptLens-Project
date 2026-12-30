@@ -18,7 +18,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | 1. AI component | 15 | 0 | 0 |
 | 2. Evaluation suite | 15 | 1 | 2 |
 | 3. Labels, κ and judge | 6 | 4 | 0 |
-| 4. Optimize, run, experiment | 4 | 2 | 1 |
+| 4. Optimize, run, experiment | 5 | 2 | 0 |
 | 5. Report and documents | 2 | 5 | 3 |
 | 6. Process records and submission | 0 | 2 | 7 |
 
@@ -243,7 +243,7 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | ✅ | Optimize the DSPy program (BootstrapFewShot) on `train`; save the artifact and its cost; note instructions that contradict the spec — 2 examples, USD 0.0014 | `artifacts/` (#9) | |
 | ✅ | Paired comparison: compiled vs uncompiled on the same `dev` receipts — +1.0 pp totals; choose the submitted program | `eval/runs/`, `python -m eval.harness compare` (#22) | |
 | 🟡 | Hook experiment: no retry vs arithmetic retry (hypothesis and prediction first) — run done; conclusion missing | `docs/m2-hook-experiment.md` (#31). Use `--max-retries 0` vs `2` | |
-| ⬜ | Prediction, then `test` **once** with the submitted program | `python -m eval.harness fetch --split test --confirm-test`, then `run ... --split test --confirm-test` | |
+| ✅ | Prediction, then `test` **once** with the submitted program | `python -m eval.harness fetch --split test --confirm-test`, then `run ... --split test --confirm-test` | |
 
 ### Step 5: Report and update documents
 

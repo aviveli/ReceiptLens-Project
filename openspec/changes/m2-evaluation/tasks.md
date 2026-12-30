@@ -6,4 +6,4 @@
 - [x] 1.4 Set the default maximum of arithmetic retries to 0
 - [x] 1.5 Map each AI requirement to its claim and evaluation artifact in `docs/verifiability.md`
 - [ ] 1.6 Label dates and currencies, which C1 needs for a verdict
-- [ ] 1.7 Score `test` once with the submitted program
+- [x] 1.7 Score `test` once with the submitted program

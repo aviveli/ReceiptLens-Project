@@ -98,3 +98,26 @@ During the [`dev` run with the new rules](eval/runs/pipeline-dev-2026-12-30-new-
 **Triage:** the plan failed, not the model. The agent first blamed the provider and corrected this after checking the Windows power log. The run was kept and not repeated.
 
 **Change:** keep the computer awake for the whole run, above all for the single `test` run.
+
+## 2026-12-30 - Test amount mismatches awaiting team review
+
+In the [single `test` run](eval/runs/pipeline-test-2026-12-30-submitted/items.jsonl), 69 of 81 auto-posts matched all amounts scored by CORD. The other 12 are below. The agent listed the differences and did not judge who is wrong. Nothing in the system may change because of them: they are only for the report and for later milestones.
+
+| Test row | Scored field | CORD reference | Posted |
+| ---: | --- | ---: | ---: |
+| 2 | Unmatched line totals | `[]` | `[4000]` |
+| 7 | Unmatched line totals | `[]` | `[909]` |
+| 8 | Unmatched line totals | `[]` | `[0, 0]` |
+| 16 | Unmatched line totals | `[]` | `[0, 0, 0]` |
+| 20 | Subtotal; tax; service charge; total | `325600`; `34351`; `17908`; `377859` | `295100`; `31280`; `17700`; `344080` |
+| 20 | Unmatched line totals | `[79500, 47600]` | `[79100, 17500]` |
+| 26 | Unmatched line totals | one item without a price | `[8000]` |
+| 29 | Unmatched line totals | `[]` | `[0, 0]` |
+| 42 | Tax; service charge | `1500`; no label | `None`; `1500` |
+| 59 | Total | `680500` | `680339` |
+| 59 | Unmatched line totals | `[297490, 16000]` | `[299490, 14000]` |
+| 78 | Unmatched line totals | `[]` | `[5000]` |
+| 89 | Subtotal | `40000` | `None` |
+| 96 | Subtotal | `41000` | `None` |
+
+**TEAM: compare the 12 receipts with their images and say who is wrong.**

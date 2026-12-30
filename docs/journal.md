@@ -14,7 +14,7 @@ For each new session, record the active minutes for every member, including solo
 - Auto-posts: 80 of 100
 - Reason: `test` has the same kind of receipts as `dev`, so the results should be similar (95 of 98 totals and 82 of 100 auto-posts on `dev`). Auto-posts should be slightly lower, because the rules were chosen after seeing `dev`.
 
-**Observed** (after the run, link to eval/runs/...):
+**Observed** (after the run, link to eval/runs/...): [Run](../eval/runs/pipeline-test-2026-12-30-submitted/metrics.json): 91 of 95 labelled totals (95.8%; 5 receipts have no total label) and 81 of 100 auto-posts. Both are close to the prediction. No receipt failed.
 
 **What I believed that was wrong:** TEAM:
 

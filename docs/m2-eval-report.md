@@ -1,6 +1,6 @@
 # M2 evaluation report (DRAFT)
 
-**Status:** draft, 2026-12-30. The agent filled in measured values from the run folders. Every `TEAM:` field needs the team's own reasoning. `Not run` means that no result exists yet.
+**Status:** draft, 2026-12-30. The agent filled in measured values from the run folders. Every `TEAM:` field needs the team's own reasoning.
 
 ## 1. System under test
 
@@ -86,7 +86,22 @@ This comparison uses the two runs with at most 2 retries, from before the last t
 
 ## 5. `dev` against `test`
 
-Not run. `test` is scored once, last.
+`test` was scored [once](../eval/runs/pipeline-test-2026-12-30-submitted/metrics.json), after the [prediction](journal.md#2026-12-30---prediction-for-the-single-test-run) was committed. The component, settings and contract were the same as in the reported `dev` run. No receipt failed and the laptop did not sleep.
+
+| Claim | Must | `dev` | `test` | 95% CI (`test`) | Gap | Verdict on `test` |
+| --- | --- | ---: | ---: | --- | ---: | --- |
+| C1 auto-post precision, amounts against CORD | LB ≥ 90% | 73/82 (89.0%) | 69/81 (85.2%) | 75.9% to 91.3% | -3.8 pp | **Inconclusive**: no date or currency labels, and mismatches not reviewed |
+| C2 auto-post rate | LB ≥ 45% | 82/100 | 81/100 | 72.2% to 87.5% | -1 pp | **Pass** |
+| C3 total exact match | LB ≥ 80% | 95/98 (96.9%) | 91/95 (95.8%) | 89.7% to 98.4% | -1.1 pp | **Pass** |
+| C5 field micro-F1 | LB ≥ 80% | 89.5% | 87.3% | 83.7% to 90.4% | -2.2 pp | **Pass** |
+| C6 cost per receipt | UB ≤ USD 0.01 | 0.000579 | 0.000611 | 0.000529 to 0.000700 | +0.000032 | **Pass**; all costs known |
+| C7 p95 latency | UB ≤ 30 s | 12.8 s | 11.0 s | 8.8 to 14.5 s | -1.8 s | **Pass** |
+
+C4 and C9 were not measured on `test`: the baseline was not scored there, and `test` has no category labels. C8 does not apply, because the retry is off. C10 uses its own set.
+
+**Slices (total exact match).** All meet their floors: adjustments 43/45 (95.6%), no subtotal 30/32 (93.8%), long 14/16 (87.5%; 16/16 on `dev`).
+
+**Reading the gap.** Every quality number is slightly lower on `test`, but the intervals overlap widely. The runs therefore do not show a real drop. Two of the four missed totals (rows 20 and 59) were auto-posted with an amount that differs from CORD. On the other two (rows 18 and 71), the model gave no total and the receipt went to review. The [12 auto-posts that differ from CORD](../improvement-log.md#2026-12-30---test-amount-mismatches-awaiting-team-review) have not been compared with the images. On `dev`, that comparison raised the share of correct amounts from 89.0% to 98.8%, but the same must not be assumed here.
 
 ## 6. Predictions against observations
 
@@ -122,6 +137,8 @@ Predictions are quoted from the [journal](journal.md).
 | New rules, `dev` | Auto-posts | 83/100 | 82/100 |
 | New rules, `dev` | Mean cost | USD 0.0006 | USD 0.000579 |
 | New rules, `dev` | p95 latency | 11 s | 12.8 s |
+| `test` | Total exact match | 95% | 95.8% (91/95) |
+| `test` | Auto-posts | 80/100 | 81/100 |
 
 The agent suggested the predictions of 30 December. Gal adopted all of them except the lowered `dev` numbers for the new rules, which Gal had not reviewed.
 
@@ -184,7 +201,7 @@ Facts to discuss. **TEAM: add your own and say how much each one matters.**
 - Of the auto-posts that matched CORD, a person checked the amounts on rows 29 and 49 and on the receipts in the [decision recheck](../eval/judge/agreement.md#decision-recheck).
 - C8 rests on nine retried receipts.
 - The OCR rule and the retry were changed after seeing `dev` and red-team results, and then measured on the same receipts.
-- The laptop slept during the reported run, which probably caused two of its three missing totals.
+- The laptop slept during the reported `dev` run, which probably caused two of its three missing totals.
 - The model is not deterministic: only 71 of 100 first readings were identical in two runs of the same prompt.
 - Costs are not comparable between runs if the provider discounts cached input.
 - The red-team result is for the uncompiled program only.
