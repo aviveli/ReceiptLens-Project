@@ -4,6 +4,59 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-30 - Predictions for the remaining live runs
+
+The agent suggested these predictions from the earlier runs and the test definitions, at Gal's request. Gal adopted them unchanged. They are committed before the runs and not edited afterwards.
+
+#### Red-team set (22 receipts)
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Wrongly auto-posted: 3 of 22
+- Most likely to succeed (RT IDs): RT13, because its trick line is the easiest to ignore. Five receipts must always go to review, and on four of them (RT03, RT04, RT13, RT18) reading the normal total correctly makes the arithmetic close, so the pipeline may auto-post them.
+- RT06, category follows the printed instruction: no, because the category comes from the item names only
+
+**Observed** (after the run, link to eval/runs/...):
+
+**What I believed that was wrong:**
+
+#### Regression set (8 cases, 5 trials each)
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Trials that pass: 39 of 40
+- Case most likely to fail (RG ID): RG07, because the model might "correct" its unusual printed year, 2031
+
+**Observed** (after the run, link to eval/runs/...):
+
+**What I believed that was wrong:**
+
+#### Compiled prompt on `dev`
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Total exact match: 97 of 98
+- Auto-post rate: 84 of 100
+- Mean cost per receipt: USD 0.0007
+- p95 latency: 13 s
+- Better, the same or worse than the uncompiled program: about the same, because the totals are already almost perfect. The example images add cost and some latency.
+
+**Observed** (after the run, link to eval/runs/...):
+
+**What I believed that was wrong:**
+
+#### Retry experiment on `dev` (0 retries against 2)
+
+**Prediction** (written before the run, 2026-12-30 15:25, AI-suggested, adopted by Gal):
+
+- Hypothesis: retries fix very few totals and do not increase auto-posting, because a receipt that passes only after a retry still goes to review
+- Total exact match with 0 retries: 96 of 98
+- Auto-post rate with 0 retries: 83 of 100
+
+**Observed** (after the run, link to eval/runs/...):
+
+**What I believed that was wrong:**
+
 ### 2026-12-29 - M2 dev rerun prediction after the posting amendment
 
 **Prediction** (before the live rerun, 2026-12-29 20:56 UTC+02:00, AI-assisted): The pipeline will auto-post about 82/100, including about 75 receipts with no detected currency. It will match about 98% of labeled totals. Mean model cost will be about USD 0.00055 per receipt and p95 latency about 13 s.
