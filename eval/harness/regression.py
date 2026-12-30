@@ -133,7 +133,7 @@ class RecordingReader:
         self.tape.data["second_reader"] = {
             "total": str(reading.total) if reading.total is not None else None,
             "date": reading.date.isoformat() if reading.date else None, "ocr_error": reading.ocr_error,
-            "currency": reading.currency,
+            "currency": reading.currency, "conflicting_totals": [str(total) for total in reading.conflicting_totals],
         }
         return reading
 
@@ -147,6 +147,7 @@ class ReplayReader:
         return SecondReading(
             Decimal(data["total"]) if data.get("total") else None,
             date.fromisoformat(data["date"]) if data.get("date") else None, data.get("ocr_error"), data.get("currency"),
+            tuple(Decimal(total) for total in data.get("conflicting_totals", ())),
         )
 
 

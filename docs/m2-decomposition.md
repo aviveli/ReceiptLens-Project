@@ -50,7 +50,7 @@ The first three signatures use the same extraction contract. The category map an
 
 Image transcription needs a model because layout and text vary. Once the model reads values, exact arithmetic and posting rules are directly checkable. The model does not decide whether to post.
 
-Arithmetic detects inconsistent values but cannot prove that they match the image. A retry can make incorrect numbers add up. OCR uses independent evidence to compare the final total and date. That comparison does not establish that every field is correct. The evaluation must measure grounding against receipt evidence, including when OCR finds neither value.
+Arithmetic detects inconsistent values but cannot prove that they match the image. A retry can make incorrect numbers add up. OCR uses independent evidence to detect conflicting totals. That check does not establish that every field is correct. The evaluation must measure grounding against receipt evidence, including when OCR finds neither value.
 
 A map match uses a known category, so it needs no model. Unknown item names can need semantic interpretation. The fallback suggests a category for confirmation and receives no financial or image data.
 
@@ -71,7 +71,7 @@ An **arithmetic retry** changes the prompt with failed equations. A **format rep
 | Arithmetic passes only after a retry | The final arithmetic passes with nonzero `retry_count`. | `passed_after_retry` unless retry promotion is enabled. | Review by default. With promotion enabled, all other applicable checks still apply. |
 | Missing fields or blank receipt | An extraction has missing required fields, an invalid currency, or no usable items. | `incomplete` and any other failed gate reasons. | Review. No arithmetic retry to fill missing operands. |
 | OCR finds nothing or fails | No unambiguous total or date, or Tesseract fails or times out. | Second-reader gate is `not_applicable`. An OCR failure also records `ocr_error` and logs its type. | Does not block posting on its own. |
-| Readers disagree | Any total or date that OCR finds differs from the final extraction. | `second_reader_mismatch` and both readings. | Review. No vision retry on this basis. |
+| Conflicting totals or currencies | OCR finds two or more different totals, or the two readers find different currencies. A single different total does not block. | `second_reader_mismatch` and both readings. | Review. No vision retry on this basis. |
 | Date or amount gate fails | Date is more than one day after the local upload date, total exceeds the threshold, or currency differs from the base currency. | `future_date` and/or `amount_over_threshold`. | Review. No retry on this basis. |
 | Category is unavailable | No usable names, an invalid matching map entry with no valid matches, or category fallback exhausts attempts or returns an invalid answer. | `CategoryAssignment(category="UNCATEGORIZED", source=NONE)`. An attempted fallback has its own history and spans. | Requires confirmation. Does not change the posting decision. |
 | Worker stops | A job lease expires during processing. **Planned worker behavior, not part of this component.** | The worker must record the processing attempt, stop time, completed step, and earlier evidence. | Restart from the first read with fresh budgets. After three stops, route to review with `extraction_failed`. |

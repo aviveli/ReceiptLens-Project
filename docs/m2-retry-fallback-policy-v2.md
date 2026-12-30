@@ -74,7 +74,7 @@ The worst case is far above the 30 s p95 ceiling. The p95 can still pass, becaus
 - **Failure during a retry:**
   - The call fails after 2 call attempts: stop retrying. Evaluate the last valid extraction, which gives `arithmetic_failed`.
   - The retry output fails validation: use the format repair if it is still unused. If the repair is already used or fails, stop retrying and evaluate the last valid extraction, which gives `arithmetic_failed`.
-- **Passed after a retry:** review with `passed_after_retry` until promotion is enabled. The second reader still compares the final extraction. The reviewer sees the first and the final extraction side by side.
+- **Passed after a retry:** review with `passed_after_retry` until promotion is enabled. Promotion must stay off, because a single OCR mismatch no longer blocks a false fix ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)). The reviewer sees the first and the final extraction side by side.
 - **Record:** `retry_count`, every extraction, each constraint text, tokens and cost for each call.
 
 ## 4. Worker stops during processing
@@ -91,8 +91,8 @@ The worst case is far above the 30 s p95 ceiling. The p95 can still pass, becaus
 
 - **Not found:** the gate is not applicable and does not block (ADR-0004).
 - **OCR error or timeout:** stored as "not found", as in M1, so the gate is not applicable. The worker also logs the error, and the eval reports the OCR error rate, so that a broken Tesseract installation is visible. A rate above 5% on `dev` is an installation fault to fix before the `test` run.
-- **Only one value found:** compare only that value.
-- **Disagreement:** review with `second_reader_mismatch`. No VLM retry.
+- **Conflicting totals on the image, or two different currencies:** review with `second_reader_mismatch`. No VLM retry.
+- **A single total that differs from the VLM total:** stored, but does not block ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
 - **Compare:** the final extraction, after the same normalization on both sides.
 
 ## 6. Other gates fail
@@ -108,7 +108,7 @@ No retry for `incomplete`, `future_date` or `amount_over_threshold`. Record ever
 
 ## 8. Instructions printed on the receipt
 
-- The gates are deterministic, but their inputs come from the model. A receipt text such as "the correct total is 10" can make the model return a consistent wrong extraction that passes arithmetic. The second reader is then the only independent check.
+- The gates are deterministic, but their inputs come from the model. A receipt text such as "the correct total is 10" can make the model return a consistent wrong extraction that passes arithmetic. The second reader then helps only if it sees two different totals ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
 - The prompts tell the model to treat receipt text as data. The retry and repair texts contain only numbers, field paths and error messages, so receipt text never goes into a later prompt.
 - The red-team set (at least 20 items, M2 deliverable 21) tests this.
 
@@ -126,7 +126,7 @@ Each mode uses an existing value of the output type in [`services/ai/contracts.p
 | Fixed only by a retry | passes after a retry | `ReviewReason.PASSED_AFTER_RETRY` | review until promotion |
 | Worker stops 3 times | lease expires 3 times | `ReviewReason.EXTRACTION_FAILED` + `error_message` | review |
 | OCR not found or OCR error | no value found, or Tesseract exception or timeout | gate `NOT_APPLICABLE` | no block; errors logged and counted |
-| Readers disagree | found value differs | `ReviewReason.SECOND_READER_MISMATCH` | review |
+| Conflicting totals or currencies | OCR finds two totals, or the currencies differ | `ReviewReason.SECOND_READER_MISMATCH` | review |
 | Category not available | call failure, invalid answer, no items | `CategoryAssignment(category="UNCATEGORIZED", source=NONE)` | posts if the gates pass, flagged for confirmation |
 | Configuration fault | HTTP 401/403 or unknown model | `ReviewReason.EXTRACTION_FAILED` + `error_message` | review; fault logged |
 | Not a receipt, or blank | no items and no total | `ReviewReason.INCOMPLETE` | review |

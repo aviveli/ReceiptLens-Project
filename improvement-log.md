@@ -84,3 +84,9 @@ The [live regression run](eval/runs/regression-regression-2026-12-30/summary.jso
 The recorded cassettes contain this misread, so the replay gate in CI also fails until the team decides.
 
 **TEAM: improve the second reader, or change the expected route of RG05 and say why. Then record the new measurement.**
+
+## 2026-12-30 - The second reader blocks on conflicting totals
+
+**Change:** OCR now blocks when it finds two different totals on one image, and no longer blocks on a single different total. It targets RT13, RT18 and RG05 above. Gal chose this from three options; [ADR-0009](docs/adr/0009-second-reader-blocks-on-conflicting-totals.md) has the evidence and the costs.
+
+**Measured offline, without model calls:** the rule flags RT13 and RT18 and none of the other 128 stored images. The recorded regression answers now pass 40/40, up from 35/40. The live runs have not been repeated.

@@ -71,7 +71,7 @@ class PipelineTests(unittest.TestCase):
     def test_reports_every_failed_gate_instead_of_stopping_at_the_first(self):
         result = process(
             receipt(date="2027-01-07", currency="USD", line_items=[{"name": " ", "line_total": "80000"}], total="85000"),
-            max_retries=0,
+            baseline=SecondReading(conflicting_totals=(Decimal("85000"), Decimal("88000"))), max_retries=0,
         )
         self.assertIs(result.decision.outcome, DecisionOutcome.REVIEW)
         self.assertEqual(set(result.decision.gate_results.model_dump(exclude={"date"}).values()), {GateStatus.FAIL})
@@ -122,14 +122,17 @@ class PipelineTests(unittest.TestCase):
         result = process(receipt(currency="EUR"), baseline=replace(OCR, currency="EUR"))
         self.assertEqual(result.decision.reasons, (ReviewReason.AMOUNT_OVER_THRESHOLD,))
 
-    def test_absent_ocr_does_not_block_but_a_single_found_mismatch_does(self):
-        for reading in (SecondReading(), SecondReading(ocr_error="TimeoutExpired"), SecondReading(date=date(2026, 12, 25))):
+    def test_conflicting_ocr_totals_block_but_an_absent_or_single_different_total_does_not(self):
+        for reading in (SecondReading(), SecondReading(ocr_error="TimeoutExpired"), SecondReading(date=date(2026, 12, 25)),
+                        SecondReading(total=Decimal("87000")), SecondReading(total=Decimal("87000"), currency="IDR")):
             with self.subTest(reading=reading):
                 result = process(receipt(), baseline=reading)
                 self.assertIs(result.decision.gate_results.second_reader, GateStatus.NOT_APPLICABLE)
                 self.assertIs(result.decision.outcome, DecisionOutcome.AUTO_POSTED)
-        result = process(receipt(), baseline=SecondReading(total=Decimal("87000")))
+        conflict = SecondReading(conflicting_totals=(Decimal("88000"), Decimal("96000")))
+        result = process(receipt(), baseline=conflict)
         self.assertEqual(result.decision.reasons, (ReviewReason.SECOND_READER_MISMATCH,))
+        self.assertEqual(result.readings.second_reader, conflict)
 
     def test_missing_future_or_disagreeing_dates_do_not_block_posting(self):
         for printed_date in (None, "2031-05-20", "2026-12-25"):
@@ -140,7 +143,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertIs(result.decision.gate_results.date, GateStatus.NOT_APPLICABLE)
                 self.assertEqual(result.readings.extraction.final, extraction)
 
-    def test_checks_final_retry_against_ocr_before_allowing_promotion(self):
+    def test_retry_promotion_would_post_a_false_fix_so_it_stays_off_by_default(self):
         first = receipt(total="85000")
         genuine = process(first, receipt())
         self.assertEqual(genuine.decision.reasons, (ReviewReason.PASSED_AFTER_RETRY,))
@@ -148,9 +151,13 @@ class PipelineTests(unittest.TestCase):
         promoted = PostingSettings(retry_promotion_enabled=True)
         self.assertIs(process(first, receipt(), settings=promoted).decision.outcome, DecisionOutcome.AUTO_POSTED)
 
-        false_fix = process(first, receipt(total="85000", tax="5000"), settings=promoted)
+        # ADR-0009: a single different OCR total no longer blocks, so only the default setting stops this false fix.
+        wrong = receipt(total="85000", tax="5000")
+        self.assertEqual(process(first, wrong).decision.reasons, (ReviewReason.PASSED_AFTER_RETRY,))
+        false_fix = process(first, wrong, settings=promoted)
         self.assertIs(false_fix.decision.gate_results.arithmetic, GateStatus.PASS)
-        self.assertEqual(false_fix.decision.reasons, (ReviewReason.SECOND_READER_MISMATCH,))
+        self.assertIs(false_fix.decision.gate_results.second_reader, GateStatus.NOT_APPLICABLE)
+        self.assertIs(false_fix.decision.outcome, DecisionOutcome.AUTO_POSTED)
 
     def test_invalid_settings_cannot_enable_promotion_or_select_host_zone(self):
         invalid: tuple[dict[str, Any], ...] = (
@@ -174,7 +181,7 @@ class PipelineTests(unittest.TestCase):
         classifier.classify.assert_not_called()
 
         result = process(receipt(total="85000"), failure)
-        self.assertEqual(result.decision.reasons, (ReviewReason.ARITHMETIC_FAILED, ReviewReason.SECOND_READER_MISMATCH))
+        self.assertEqual(result.decision.reasons, (ReviewReason.ARITHMETIC_FAILED,))
         self.assertEqual(result.decision.retry_count, 1)
 
     def test_exhausted_arithmetic_retries_route_the_last_reading_to_review(self):

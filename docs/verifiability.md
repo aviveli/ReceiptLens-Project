@@ -75,13 +75,13 @@ Source: [receipt-extraction/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### EXT-06: Independent second reader
 
-**Spec scenarios:** *Second reader result stored*.
+**Spec scenarios:** *Second reader result stored*; *Conflicting totals stored*.
 
 **Class:** F, A. **Claim:** Every receipt receives an independent non-AI total/date reading, stored alongside the VLM extraction.
 
 **Validation method and placement:** Worker/OCR integration tests cover both values found, either value found alone, and neither found. Capture reader inputs and vary the VLM response while keeping the image fixed. Inspect adapter dependencies and run the OCR adapter on labelled fixtures.
 
-**Pass criterion:** The reader consumes the original image rather than VLM-derived values or model calls. Each result stores both the baseline total and date, or an explicit not-found state for each. Baseline accuracy is measured separately; independence does not guarantee correctness.
+**Pass criterion:** The reader consumes the original image rather than VLM-derived values or model calls. Each result stores both the baseline total and date, or an explicit not-found state for each. If the baseline finds different totals, the result stores all of them. Baseline accuracy is measured separately; independence does not guarantee correctness.
 
 ### EXT-07: Receipt status lifecycle
 
@@ -179,13 +179,13 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### DEC-07: Second-reader agreement gate
 
-**Spec scenarios:** *Readers agree*; *Readers disagree*; *Baseline found nothing*.
+**Spec scenarios:** *Readers agree*; *Baseline finds conflicting totals*; *Readers disagree on a single total*; *Readers disagree on the currency*; *Baseline found nothing to compare*.
 
-**Class:** F, T. **Claim:** Any disagreement on a baseline-found total or date blocks auto-post; finding neither is non-blocking `not applicable`.
+**Class:** F, T. **Claim:** Conflicting baseline totals or two different currencies block auto-post. A single different total, a different date, or no value does not block ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
 
-**Validation method and placement:** Domain tests compare matching totals of 85000, mismatching totals of 85000 and 58000, matching/mismatching dates, total-only and date-only baseline results, both values present with one mismatch, and neither value found.
+**Validation method and placement:** Domain tests cover a matching total, a single different total, conflicting totals, different currencies, date-only results, OCR errors and no value found. An OCR test checks that a repeated identical total is not a conflict.
 
-**Pass criterion:** Any found-value mismatch fails with `second_reader_mismatch`, including when the other value agrees. Agreement on available values passes. Neither value found produces `not applicable` and does not block auto-post. Apply the same documented normalization to both readers.
+**Pass criterion:** Conflicting totals and different currencies fail with `second_reader_mismatch`. A matching total passes. A single different total and no found value produce `not applicable` and do not block auto-post. Apply the same documented normalization to both readers.
 
 ### DEC-08: Retried results go to review until promoted
 

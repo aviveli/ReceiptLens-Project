@@ -227,11 +227,11 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | 🟡 | κ on the first 30 — category 0.171, decision 0.000; draft report | `eval/judge/agreement.md` | |
 | ✅ | Resolve disagreements; revise the rubric; commit v2 | `eval/judge/rubric.md` (#23). Do next 14 | |
 | ✅ | Glossary terms settled by the disagreements, with links | `docs/glossary.md` (#2) | |
-| 🟡 | Label up to ≥ 100 items each; κ again — 100 each; category κ 0.452 on round 2; decisions being rechecked | `eval/judge/labels/` (#24) | |
+| 🟡 | Label up to ≥ 100 items each; κ again — 100 each; category κ 0.452 on round 2; decision recheck by Gal, agreed by Ido | `eval/judge/labels/` (#24) | |
 | ⬜ | Agreement report | `eval/judge/agreement.md` (#25) | |
 | ⬜ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
 | ⬜ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
-| ⬜ | Judge-design ADR | `docs/adr/0009-judge-design.md` (#3) | |
+| ⬜ | Judge-design ADR | `docs/adr/0010-judge-design.md` (#3) | |
 
 ### Step 4: Optimize, run and experiment
 
@@ -298,7 +298,7 @@ Compare retry results against independently verified values, not just the arithm
 | Arithmetic still fails after the retry limit | Route to review with `arithmetic_failed`. |
 | Arithmetic passes only after a retry | Route to review until retry promotion is enabled. |
 | Model calls time out repeatedly | Route to review with `extraction_failed` after the attempt limit. |
-| Tesseract disagrees on the total or date | Route to review with `second_reader_mismatch`. |
+| Tesseract finds conflicting totals, or a different currency | Route to review with `second_reader_mismatch`. |
 | Tesseract finds neither field | Mark the check not applicable. Do not block posting. |
 | At least one item matches the map | Choose by matched spend without calling the category model. |
 | No item matches the map | Call the text model and flag the category for confirmation. |

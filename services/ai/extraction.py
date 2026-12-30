@@ -82,6 +82,7 @@ class SecondReading:
     date: CalendarDate | None = None
     ocr_error: str | None = None
     currency: str | None = None
+    conflicting_totals: tuple[Decimal, ...] = ()
 
 
 class BaselineReader(Protocol):

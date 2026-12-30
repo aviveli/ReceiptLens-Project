@@ -296,7 +296,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Second Reader
 
-**Definition:** The independent Tesseract-plus-regex reader that extracts the total, currency, and date. A total mismatch or two different detected currencies fail the agreement check. A date mismatch does not affect auto-post.
+**Definition:** The independent Tesseract-plus-regex reader that extracts the total, currency, and date. Two or more different totals on one image, or two different detected currencies, fail the check. A single total that differs from the model, or a different date, is stored but does not affect auto-post.
 
 **Not to be confused with:** A second VLM run -- this reader uses OCR and deterministic parsing, not model self-consistency.
 
@@ -304,8 +304,8 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Code name:** `BaselineReader` (reader interface)
 
-**Example:** The VLM reads total 85000 and the second reader reads 58000, so the receipt is routed to review.
+**Example:** The second reader finds the totals 56100 and 66000 on one image, so the receipt is routed to review.
 
 **Related:** [[Extraction]], [[Gate]], [[Review Queue]]
 
-**Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Independent second reader"; [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "Second-reader agreement gate"; [ADR-0004](adr/0004-second-reader-as-auto-post-signal.md).
+**Source / decision:** [Receipt extraction spec](../openspec/changes/m1-receipt-ledger-requirements/specs/receipt-extraction/spec.md), "Independent second reader"; [Auto-post decision spec](../openspec/changes/m1-receipt-ledger-requirements/specs/auto-post-decision/spec.md), "Second-reader agreement gate"; [ADR-0004](adr/0004-second-reader-as-auto-post-signal.md); [ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md).

@@ -26,9 +26,13 @@ class OCRTests(unittest.TestCase):
     def test_does_not_guess_a_total_or_date_when_candidates_conflict(self):
         reading = parse_ocr_text("Date: 04/05/2026\nTotal: 88000\nTotal: 89000\n")
         self.assertIsNone(reading.total)
+        self.assertEqual(reading.conflicting_totals, (Decimal("88000"), Decimal("89000")))
         self.assertIsNone(reading.date)
         not_found = parse_ocr_text("2026-02-30\nSubtotal 88000\nTotal Cash 89000\n")
         self.assertIsNone(not_found.total)
+        self.assertEqual(not_found.conflicting_totals, ())
+        repeated = parse_ocr_text("Total: 88000\nGrand Total: 88000")
+        self.assertEqual((repeated.total, repeated.conflicting_totals), (Decimal("88000"), ()))
         self.assertIsNone(not_found.date)
         self.assertIsNone(parse_ocr_text("Total: 88000\nTotal Amount: 89000").total)
 
