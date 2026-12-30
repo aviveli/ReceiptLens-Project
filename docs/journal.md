@@ -15,7 +15,7 @@ The agent wrote this entry from the Git history and the chat with Gal. The times
 | End        | open |
 | Members    | Aviv, Gal, Ido |
 | Member time (minutes) | 960 (16 hours) over 29 and 30 December together, as reported by Gal; not split by day or person |
-| AI session exports | Aviv: not exported yet; Gal: not exported yet; Ido: not reported |
+| AI session exports | Aviv: not exported yet; Gal: [`history/2026-12-30-gal.md`](../history/2026-12-30-gal.md); Ido: not reported |
 | Type       | labelling, evaluation and review |
 
 #### Achieved

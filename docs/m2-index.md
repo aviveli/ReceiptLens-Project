@@ -34,6 +34,6 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 29 | [Journal](journal.md) | 29 and 30 December added; chat exports missing | Aviv | Ido |
 | 30 | [Improvement log](../improvement-log.md) | In progress | Aviv | Gal |
 | 31 | [Hook experiment](m2-hook-experiment.md) | Done | Gal | Ido |
-| 32 | [Session history](../history/) | Needs the later exports | everyone | |
+| 32 | [Session history](../history/) | Gal's 30 December chat added; the others are missing | everyone | |
 | 33 | [Ownership and handover](m2-ownership.md) | Split agreed; handovers held; what was asked was not recorded | Aviv | Ido |
 | 34 | Reflections, `docs/reflections/m2-<name>.md` | Missing | each student | |
