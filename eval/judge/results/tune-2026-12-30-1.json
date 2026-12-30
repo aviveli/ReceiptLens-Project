@@ -1,0 +1,327 @@
+{
+ "split": "tune",
+ "date": "2026-12-30",
+ "model": "openai/gpt-5.4-mini-2026-03-17",
+ "sampling": "provider default",
+ "git_sha": "4a5d2b4460a808991aedd06b573e3ceb82b3dac5",
+ "rubric_sha256": "672c2f867ab95d34ca3236fb2b754b4e80749e1c752a7e77791c03166b837222",
+ "pipeline_run": "eval/runs/pipeline-dev-2026-12-30-new-rules",
+ "unsettled_rows_left_out": [],
+ "cost_usd": 0.10691250000000001,
+ "items": 50,
+ "category_agreement": {
+  "count": 44,
+  "n": 50,
+  "ci95": [
+   0.7619518261679701,
+   0.9438239984906773
+  ]
+ },
+ "category_kappa": 0.5738636363636364,
+ "per_class_missed": {
+  "Food & Dining": {
+   "count": 3,
+   "n": 43,
+   "ci95": [
+    0.024011589577214484,
+    0.18608986901241975
+   ]
+  },
+  "Groceries": {
+   "count": 2,
+   "n": 5,
+   "ci95": [
+    0.11762077423264783,
+    0.769275718723987
+   ]
+  },
+  "Shopping": {
+   "count": 1,
+   "n": 1,
+   "ci95": [
+    0.20654931437723745,
+    1.0
+   ]
+  },
+  "UNCATEGORIZED": {
+   "count": 0,
+   "n": 1,
+   "ci95": [
+    0.0,
+    0.7934506856227626
+   ]
+  }
+ },
+ "pipeline_correct_by_humans": {
+  "count": 38,
+  "n": 50,
+  "ci95": [
+   0.6258731624205708,
+   0.8570260860300828
+  ]
+ },
+ "pipeline_correct_by_judge": {
+  "count": 38,
+  "n": 50,
+  "ci95": [
+   0.6258731624205708,
+   0.8570260860300828
+  ]
+ },
+ "right_category_rejected": {
+  "count": 3,
+  "n": 38,
+  "ci95": [
+   0.027214595506987724,
+   0.20799371457771454
+  ]
+ },
+ "wrong_category_accepted": {
+  "count": 3,
+  "n": 12,
+  "ci95": [
+   0.08894166839405471,
+   0.5323053349335657
+  ]
+ },
+ "disagreements": [
+  {
+   "row": "5",
+   "human": "Groceries",
+   "judge": "UNCATEGORIZED",
+   "pipeline": "Groceries"
+  },
+  {
+   "row": "6",
+   "human": "Food & Dining",
+   "judge": "Groceries",
+   "pipeline": "Food & Dining"
+  },
+  {
+   "row": "17",
+   "human": "Groceries",
+   "judge": "Food & Dining",
+   "pipeline": "Food & Dining"
+  },
+  {
+   "row": "31",
+   "human": "Food & Dining",
+   "judge": "Groceries",
+   "pipeline": "Groceries"
+  },
+  {
+   "row": "79",
+   "human": "Food & Dining",
+   "judge": "Groceries",
+   "pipeline": "Groceries"
+  },
+  {
+   "row": "98",
+   "human": "Shopping",
+   "judge": "UNCATEGORIZED",
+   "pipeline": "Shopping"
+  }
+ ],
+ "answers": {
+  "3": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a prepared drink, “M-Caramel Black Tea,” which is Food & Dining."
+  },
+  "4": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows BBQ Chicken, which is a prepared ready-to-eat dish."
+  },
+  "5": {
+   "category": "UNCATEGORIZED",
+   "reason": "C5 applies because the item text is too blurred to read confidently, so the correct category is UNCATEGORIZED."
+  },
+  "6": {
+   "category": "Groceries",
+   "reason": "C8 applies because the clearly readable items are breads/spreads to take home and use later, so the largest spend is Groceries."
+  },
+  "8": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a ready-to-eat bakery item (“TALAM UNGU”) as the main purchase, which is Food & Dining."
+  },
+  "14": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists ready-to-eat items like Arem Arem and Kroket, which are prepared food."
+  },
+  "15": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows ready-to-eat food items (“Arem Arem” and “Peperero Pastel”), so the largest spend is Food & Dining."
+  },
+  "16": {
+   "category": "UNCATEGORIZED",
+   "reason": "C5 applies because the item text on the receipt is unreadable, so the correct category cannot be determined with confidence."
+  },
+  "17": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the only purchased item is lemonade, which is a prepared drink."
+  },
+  "18": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists prepared ready-to-eat bakery items, with beef c roll 3pcs and kaya bred counted as Food & Dining."
+  },
+  "19": {
+   "category": "Food & Dining",
+   "reason": "C1/C7: the receipt’s largest spend is for prepared food and dessert items (egg tart and croque monsieur), which are Food & Dining."
+  },
+  "20": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists prepared food items “JAMUR” and “TAHU,” which are ready-to-eat dishes."
+  },
+  "24": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists prepared bakery items and pastries, which are Food & Dining."
+  },
+  "25": {
+   "category": "Food & Dining",
+   "reason": "C1 applies because the receipt lists multiple individual food items and the largest spend is on cooked dishes, which are Food & Dining."
+  },
+  "26": {
+   "category": "Food & Dining",
+   "reason": "C1 applies because the receipt lists purchased food items and the largest spend is for AYAM and the meal components, which makes the receipt Food & Dining."
+  },
+  "28": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt items are a ready-to-eat filled bun and a donut, which are prepared food."
+  },
+  "31": {
+   "category": "Groceries",
+   "reason": "C8 applies because the receipt item is “PREMIUM TOAST PAN BREAD,” which is food to take home and use later, so it belongs to Groceries."
+  },
+  "33": {
+   "category": "Food & Dining",
+   "reason": "C1/C7/C8: the receipt has both a bread item and a prepared drink, and the drink spend (37,000) is larger than the bread spend (20,500), so Food & Dining has the largest spend."
+  },
+  "36": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a prepared dessert item, “Soft Ori 3 Top” with Oreo and banana toppings, which is Food & Dining."
+  },
+  "40": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists prepared, ready-to-eat items like chicken, sauce, and fries, so the largest spend is Food & Dining."
+  },
+  "43": {
+   "category": "Groceries",
+   "reason": "C8 applies because the receipt shows bread (“ROTI UNYIL”) bought in bulk, which is Groceries and outweighs the paper bag."
+  },
+  "44": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the only readable purchased item is THAI ICED TEA (L), which is a prepared drink and therefore Food & Dining."
+  },
+  "46": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a marble castela, which is a prepared sweet bakery item eaten ready-to-eat."
+  },
+  "48": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists prepared food items and a restaurant service charge, so the largest spend is Food & Dining."
+  },
+  "52": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists ready-to-eat items (chicken rice and sweet tea) with no indication of take-home groceries."
+  },
+  "53": {
+   "category": "Food & Dining",
+   "reason": "C3 applies because the only clearly non-food extra line is plastic bag charge, which never outweighs the food items on the receipt."
+  },
+  "54": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a blueberry Fuji item, which is a prepared ready-to-eat food, and the plastic bag is ignored under C3."
+  },
+  "55": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the only readable purchased items appear to be prepared food or drinks, and the receipt shows item lines consistent with ready-to-eat purchases."
+  },
+  "60": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a single ready-to-eat dessert item, “VANILLA CHOCO HEART CAKE,” which is Food & Dining."
+  },
+  "62": {
+   "category": "Food & Dining",
+   "reason": "C1 applies because the receipt lists French fries, a cheeseburger, and Milo, which are all prepared foods and drinks, so Food & Dining has the largest spend."
+  },
+  "64": {
+   "category": "Groceries",
+   "reason": "C8 applies because the receipt shows whole wheat pan bread, which is food to take home and use later."
+  },
+  "67": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt contains prepared ready-to-eat items like bread n cheese, mac n cheese, pepsi, p/p thousand isl, and lipton ice tea, so the largest spend is Food & Dining."
+  },
+  "68": {
+   "category": "Groceries",
+   "reason": "C8 applies because the readable item is Honey Mandarin, which is fruit bought to take home and use later, so the receipt is Groceries."
+  },
+  "71": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a ready-to-drink coffee item (“Dum Dum Thai Coffee”) with ice, which is prepared food/drink."
+  },
+  "72": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt items are cinnamon and triple cheese pastries/buns, which are prepared ready-to-eat baked foods."
+  },
+  "73": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows an iced tea drink, which is prepared ready-to-eat food."
+  },
+  "74": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the only readable purchased item is Thai iced tea, which is a prepared drink."
+  },
+  "78": {
+   "category": "Food & Dining",
+   "reason": "C1 applies because the receipt lists restaurant food and drinks, and the largest spend is for Soto Betawi, a prepared dish."
+  },
+  "79": {
+   "category": "Groceries",
+   "reason": "C1 applies because the receipt items are groceries/ingredients with the largest spend on food items overall."
+  },
+  "81": {
+   "category": "Food & Dining",
+   "reason": "C1/C7: The receipt shows prepared food and drinks (sushi, creamy chix, mixed chocolate dessert, green itsoda pitcher, grilled steak), so the largest spend is Food & Dining."
+  },
+  "82": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt lists prepared drinks (pearl choco tea and green tea lychee), which are Food & Dining."
+  },
+  "87": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a ready-to-eat fruit mac/ice-based item, which is prepared food."
+  },
+  "89": {
+   "category": "Food & Dining",
+   "reason": "C3 applies because the only non-food extra line is a plastic bag, which never outweighs the purchased item."
+  },
+  "91": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the readable item is “ADD CHICKEN BOX,” which is a prepared ready-to-eat food item."
+  },
+  "93": {
+   "category": "Food & Dining",
+   "reason": "C1 applies because the receipt is a mix of ready-to-eat food items and drinks, with Food & Dining having the largest spend."
+  },
+  "94": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a prepared dish, “Emily’s Shrimp Scampi Fettuccine,” which is Food & Dining, and the service/rounding lines do not change the category."
+  },
+  "96": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the readable item is “Choco Cheese,” which is a prepared/sweet bakery item and counts as Food & Dining, and the bag/discount lines do not change that."
+  },
+  "97": {
+   "category": "Food & Dining",
+   "reason": "C7 applies because the receipt shows a Lemon Tea drink, which is prepared food and counts as Food & Dining."
+  },
+  "98": {
+   "category": "UNCATEGORIZED",
+   "reason": "C5: The item text is too unclear to reliably determine whether “Hulk Topper Package” is food, groceries, or another category."
+  },
+  "99": {
+   "category": "Food & Dining",
+   "reason": "C7: the receipt shows a prepared ready-to-eat dish, “Giant Squid,” which is Food & Dining."
+  }
+ }
+}

@@ -4,6 +4,22 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-30 - Prediction for the judge calibration
+
+The category judge agreed with the settled labels on 44 of the 50 [practice receipts](../eval/judge/results/tune-2026-12-30-1.json) (κ 0.574). It was not changed afterwards. The calibration uses the 50 round 2 receipts and runs once.
+
+**Prediction** (written before the run, 2026-12-30, AI-suggested, not reviewed by Gal):
+
+- Judge and people choose the same category: 43 of 50; κ about 0.45
+- Most common disagreement: Food & Dining against Groceries
+- The judge accepts about a quarter of the wrong pipeline categories
+
+**Rule set before the run** (AI-suggested): the judge is good enough for category claims only if it agrees with the settled labels at least as often as Gal and Ido agreed with each other on the same receipts (44 of 50), and accepts at most a quarter of the wrong pipeline categories.
+
+**Observed** (after the run, link to eval/judge/results/...):
+
+**What I believed that was wrong:** TEAM:
+
 ### 2026-12-30 - Predictions for the final `dev`-stage rules
 
 The rules changed after the runs below: OCR blocks only on conflicting totals (ADR-0009), and the retry is off (ADR-0012). The agent proposed the first three numbers to Gal, who told it to go ahead. The agent then lowered the `dev` numbers, because the team turned the retry off afterwards; Gal has not reviewed the lowered numbers. These predictions are close to calculations: the OCR rule was already checked on the stored images.
