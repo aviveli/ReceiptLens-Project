@@ -4,6 +4,22 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-30 - Predictions for the final `dev`-stage rules
+
+The rules changed after the runs below: OCR blocks only on conflicting totals (ADR-0009), and the retry is off (ADR-0012). The agent proposed the first three numbers to Gal, who told it to go ahead. The agent then lowered the `dev` numbers, because the team turned the retry off afterwards; Gal has not reviewed the lowered numbers. These predictions are close to calculations: the OCR rule was already checked on the stored images.
+
+**Prediction** (written before the runs, 2026-12-30, AI-suggested):
+
+- Red-team: 0 of 22 wrongly auto-posted; RT13 and RT18 go to review
+- Regression: 40 of 40 trials
+- `dev` total exact match: 95 of 98 (was 97 with the retry)
+- `dev` auto-posts: 83 of 100 (was 84 with the retry)
+- `dev` cost and latency: USD 0.0006 per receipt, p95 11 s
+
+**Observed** (after the runs, link to eval/runs/...):
+
+**What I believed that was wrong:** TEAM:
+
 ### 2026-12-30 - Predictions for the remaining live runs
 
 The agent suggested these predictions from the earlier runs and the test definitions, at Gal's request. Gal adopted them unchanged. They are committed before the runs and not edited afterwards.
