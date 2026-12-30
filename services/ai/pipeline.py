@@ -29,7 +29,7 @@ def process_receipt(
     classifier: CategoryClassifier,
     item_category_map: Mapping[str, ExpenseCategory],
     settings: PostingSettings | None = None,
-    max_retries: int = 2,
+    max_retries: int = 0,
     max_call_attempts: int = 2,
     tolerance: Decimal = ZERO,
     wait: Callable[[float], None] = sleep,

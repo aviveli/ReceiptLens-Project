@@ -22,7 +22,7 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 ### Arithmetic Retry
 
-**Definition:** Re-prompting the VLM with the receipt image and the violated arithmetic constraint after an extraction fails arithmetic closure. Attempts stop at the configured maximum, and the system records retry count and token consumption.
+**Definition:** Re-prompting the VLM with the receipt image and the violated arithmetic constraint after an extraction fails arithmetic closure. Attempts stop at the configured maximum, and the system records retry count and token consumption. The maximum is 0 by default, so the retry is off ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)).
 
 **Not to be confused with:** A transport retry -- repeating a failed API call is not an attempt to repair extracted amounts.
 

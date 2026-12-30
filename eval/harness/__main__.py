@@ -330,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--model", help="extraction model ID (default: services.ai.vlm.DEFAULT_MODEL)")
     run.add_argument("--category-model", help="category model ID (default: the extraction model)")
     run.add_argument("--map", type=Path, default=DEFAULT_MAP, help="Item Category Map, CSV (name,category) or JSON")
-    run.add_argument("--max-retries", type=int, default=2)
+    run.add_argument("--max-retries", type=int, default=0, help="arithmetic retries; 0 since ADR-0012")
     run.add_argument("--upload-time", default=DEFAULT_UPLOAD_TIME)
     run.add_argument("--data-dir", type=Path, default=DEFAULT_DIR)
     run.add_argument("--program", type=Path, help="compiled program from `optimize` (default: uncompiled)")

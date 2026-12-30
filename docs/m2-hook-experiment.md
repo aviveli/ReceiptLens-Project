@@ -29,4 +29,8 @@ The same uncompiled program and 100 `dev` receipts: [0 retries](../eval/runs/pip
 - Every retried receipt in the 2-retry run went to review.
 - Cost is not compared, because cached input probably changed the price between runs. See the [evaluation report](m2-eval-report.md#4-optimization).
 
-**TEAM: what does this change? For example, keep the retry, lower the limit, or allow auto-post after a successful retry. Say why, and when the other option would win.**
+## What it changed
+
+The team turned the retry off, because it gave little and cost extra calls. See [ADR-0012](adr/0012-arithmetic-retry-off-by-default.md). The experiment does not prove that the retry never helps, because only 9 receipts were retried.
+
+**TEAM: when would keeping the retry win?**

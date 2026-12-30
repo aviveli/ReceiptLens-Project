@@ -29,7 +29,8 @@ system_under_test:
   # run, which is the drift-check reference, also used the default, so both runs use the same setting.
   # Alternative considered: temperature=0 for more repeatable paired comparisons.
   sampling: {temperature: "provider default", max_tokens_extraction: 4096, max_tokens_category: 1024}
-  retries: {max_arithmetic_retries: 2, max_call_attempts: 2, arithmetic_tolerance: "0"}
+  # Amended 2026-12-30: 2 -> 0 (ADR-0012, eval/contract-changes.md).
+  retries: {max_arithmetic_retries: 0, max_call_attempts: 2, arithmetic_tolerance: "0"}
   posting:
     amount_threshold_usd: "200"
     currency_units_per_usd: {IDR: "18473"} # USD uses 1:1. Unconfigured currencies require review.
@@ -134,6 +135,7 @@ hook:
     meter: harness metrics total_exact_match vs total_exact_match_first_attempt (paired per receipt)
     direction: higher
     must: 0.0     # CI lower bound > 0 means the retry loop buys exact matches. Report-only if < 10 receipts retried.
+                   # Since ADR-0012 the submitted system does not retry; C8 is reported from the hook experiment.
   false_repair_share:
     scale: retried receipts that close arithmetic but keep a wrong total / retried receipts that close
     report_only: true   # The team has not set a maximum (verifiability.md section 8). Reported with counts.

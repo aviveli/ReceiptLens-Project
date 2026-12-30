@@ -1,6 +1,6 @@
 # ADR-0009: The second reader blocks on conflicting totals, not on a single mismatch
 
-- **Status:** Proposed. Gal decided this on 2026-12-30. **TEAM: Aviv and Ido confirm, then set to Accepted.**
+- **Status:** Accepted, approved by the team on 2026-12-30 (reported by Gal)
 - **Date:** 2026-12-30
 - **Milestone:** M2
 - **Changes:** [ADR-0004](0004-second-reader-as-auto-post-signal.md), decision rule 4 for the total

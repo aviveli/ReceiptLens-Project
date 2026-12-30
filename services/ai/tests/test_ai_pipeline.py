@@ -45,13 +45,13 @@ def receipt(**overrides):
     return ReceiptExtraction.model_validate({**fields, **overrides})
 
 
-def process(*answers, baseline=OCR, classifier=None, table=TABLE, **options):
+def process(*answers, baseline=OCR, classifier=None, table=TABLE, max_retries=2, **options):
     extractor = Mock()
     extractor.read.side_effect = [ModelReading(answer) for answer in answers]
     return process_receipt(
         IMAGE, upload_time=UPLOAD, extractor=extractor, baseline=Mock(read=Mock(return_value=baseline)),
         classifier=classifier if classifier is not None else Mock(),
-        item_category_map=table, **options,
+        item_category_map=table, max_retries=max_retries, **options,
     )
 
 
@@ -183,6 +183,16 @@ class PipelineTests(unittest.TestCase):
         result = process(receipt(total="85000"), failure)
         self.assertEqual(result.decision.reasons, (ReviewReason.ARITHMETIC_FAILED,))
         self.assertEqual(result.decision.retry_count, 1)
+
+    def test_arithmetic_failure_goes_straight_to_review_by_default(self):
+        extractor = Mock(read=Mock(return_value=ModelReading(receipt(total="85000"))))
+        result = process_receipt(
+            IMAGE, upload_time=UPLOAD, extractor=extractor, baseline=Mock(read=Mock(return_value=SecondReading())),
+            classifier=Mock(), item_category_map=TABLE,
+        )
+        self.assertEqual(result.decision.reasons, (ReviewReason.ARITHMETIC_FAILED,))
+        self.assertEqual(result.decision.retry_count, 0)
+        extractor.read.assert_called_once()
 
     def test_exhausted_arithmetic_retries_route_the_last_reading_to_review(self):
         first, last = receipt(total="85000"), receipt(total="87000")

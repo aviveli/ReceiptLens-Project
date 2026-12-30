@@ -41,7 +41,7 @@ class RunConfig:
     upload_time: str
     model: str | None = None
     category_model: str | None = None
-    max_retries: int = 2
+    max_retries: int = 0
     max_call_attempts: int = 2
     tolerance: str = "0"
     item_category_map: str | None = None

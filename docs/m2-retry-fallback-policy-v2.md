@@ -26,7 +26,7 @@ DSPy 3.4.1 defaults add calls that the first version did not count:
 
 | Limit | Value | Source |
 |---|---|---|
-| Arithmetic retries | 2 | M1 design |
+| Arithmetic retries | 0 | [ADR-0012](adr/0012-arithmetic-retry-off-by-default.md); 2 in the M1 design |
 | Format repairs | 1 for each processing attempt | Team decision 2 |
 | Call attempts for each model call | 2 | M1 design |
 | Processing attempts | 3 | M1 design, ADR-0007 |
