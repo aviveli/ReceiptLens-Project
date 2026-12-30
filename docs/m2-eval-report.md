@@ -102,12 +102,12 @@ C4 and C9 were not measured on `test`: the baseline was not scored there, and `t
 
 **Slices (total exact match).** All meet their floors: adjustments 43/45 (95.6%), no subtotal 30/32 (93.8%), long 14/16 (87.5%; 16/16 on `dev`).
 
-**Reading the gap.** Every quality number is slightly lower on `test`, but the intervals overlap widely. The runs therefore do not show a real drop. Two of the four missed totals (rows 20 and 59) were auto-posted with an amount that differs from CORD. On the other two (rows 18 and 71), the model gave no total and the receipt went to review. The [12 auto-posts that differ from CORD](../improvement-log.md#2026-12-30---test-amount-mismatches) were then compared with the images by Gal: the model was wrong on 5, CORD on 4 and neither on 3.
+**Reading the gap.** Every quality number is slightly lower on `test`, but the intervals overlap widely. The runs therefore do not show a real drop. Two of the four missed totals (rows 20 and 59) were auto-posted with an amount that differs from CORD. On the other two (rows 18 and 71), the model gave no total and the receipt went to review. The [12 auto-posts that differ from CORD](../improvement-log.md#2026-12-30---test-amount-mismatches) were then compared with the images by Gal. In the final count, the model was wrong on 3 (rows 20, 42 and 59). The first review also marked rows 89 and 96 as wrong. Gal changed both, after seeing the two counts, to follow the rule already used on `dev`.
 
 | Auto-posts with correct amounts after the review | `dev` | `test` | 95% CI (`test`) |
 | --- | ---: | ---: | --- |
-| As reviewed first | 79/82 (96.3%) | 76/81 (93.8%) | 86.4% to 97.3% |
-| An empty subtotal is correct if the word subtotal is not printed | 81/82 (98.8%) | 78/81 (96.3%) | 89.7% to 98.7% |
+| **Final:** an empty subtotal is correct if the word subtotal is not printed | 81/82 (98.8%) | 78/81 (96.3%) | 89.7% to 98.7% |
+| First review | 79/82 (96.3%) | 76/81 (93.8%) | 86.4% to 97.3% |
 
 Even for amounts alone, the lower bound on `test` is below the Must of 90% in both rows. Rows 20 and 59 were posted with a wrong total. In both, the wrong amounts still added up, so the arithmetic check passed. This is the main remaining risk of the system.
 

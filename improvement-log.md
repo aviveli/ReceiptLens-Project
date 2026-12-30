@@ -120,7 +120,7 @@ In the [single `test` run](eval/runs/pipeline-test-2026-12-30-submitted/items.js
 | 89 | Subtotal | `40000` | `None` |
 | 96 | Subtotal | `41000` | `None` |
 
-**Team review.** Gal compared the 12 receipts with their images on 2026-12-30. The table has Gal's answers. The words for rows 20 and 26 are paraphrased; the others are unedited.
+**Team review.** Gal compared the 12 receipts with their images on 2026-12-30. The table has Gal's first answers. The words for rows 20 and 26 are paraphrased; the others are unedited.
 
 | Test row | Who is wrong | What went wrong | Should it go to review? |
 | ---: | --- | --- | --- |
@@ -143,6 +143,6 @@ In the [single `test` run](eval/runs/pipeline-test-2026-12-30-submitted/items.js
 | CORD wrong | 4 | 2, 7, 26, 78 |
 | Neither wrong | 3 | 8, 16, 29 |
 
-By this review, the amounts are correct on 76 of the 81 auto-posts (93.8%, 95% CI: 86.4% to 97.3%). Rows 89 and 96 have the same layout as `dev` rows 4 and 47: an amount next to `ITEMS :1`, without the word subtotal. On `dev`, Gal decided that an empty subtotal is then correct. Under that rule, the count on `test` is 78 of 81 (96.3%, 89.7% to 98.7%).
+By this review, the amounts are correct on 76 of the 81 auto-posts (93.8%, 95% CI: 86.4% to 97.3%). Rows 89 and 96 have the same layout as `dev` rows 4 and 47: an amount next to `ITEMS :1`, without the word subtotal. On `dev`, Gal decided that an empty subtotal is then correct. **Gal applied the same rule here on 2026-12-30**, after seeing both counts. The model is then wrong on 3 receipts (20, 42 and 59), and the amounts are correct on 78 of 81 auto-posts (96.3%, 89.7% to 98.7%).
 
 Rows 20 and 59 are the serious errors: a wrong total was posted, and the wrong amounts still added up, so no check stopped them.
