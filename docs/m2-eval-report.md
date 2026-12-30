@@ -40,9 +40,9 @@ Intervals are 95%. Only **Must** decides the verdict ([contract](../eval/contrac
 | --- | ---: | --- |
 | Amounts and item names against CORD | 52/82 (63.4%) | 52.6% to 73.0% |
 | Amounts against CORD | 73/82 (89.0%) | 80.4% to 94.1% |
-| Amounts after the [team's review of the mismatches](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | 79/82 (96.3%) | 89.8% to 98.7% |
+| Amounts after the [team's review of the mismatches](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | 80/82 (97.6%) | 91.5% to 99.3% |
 
-The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this run are among them, with the same values. The model was wrong on rows 4, 47 and 69; the team is still discussing row 47.
+The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this run are among them, with the same values. The model was wrong on rows 4 and 69. The first review also marked row 47 as wrong; Gal changed this on 2026-12-30, after seeing the results ([why](../eval/judge/agreement.md#decision-recheck)). Row 4 has the same layout and is still marked wrong. **TEAM: decide row 4 the same way, or say what differs.**
 
 **C9.** The category matches the settled human label on 81 of 100 receipts. This does not show that the categorization is useful: 87 of the 100 labels are Food & Dining, so a rule that always answers Food & Dining would score 87/100. Of the 19 errors, 14 are Food & Dining receipts that the pipeline put in Groceries or another category. One error is receipt 91, which failed during the interrupted run.
 
