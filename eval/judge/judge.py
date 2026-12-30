@@ -124,7 +124,7 @@ def main() -> None:
 
     with (args.run / "items.jsonl").open(encoding="utf-8") as lines:
         pipeline = {str(item["row"]): item["category"]["category"] for item in map(json.loads, lines)}
-    lm = dspy.LM(args.model, cache=False, max_tokens=4000)
+    lm = dspy.LM(args.model, cache=False, max_tokens=16000)
     predict = dspy.Predict(CategoryJudgeSignature)
     predict.set_lm(lm)
     rubric = rubric_text()
