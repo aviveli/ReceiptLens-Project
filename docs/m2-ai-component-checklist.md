@@ -19,7 +19,7 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 | 2. Evaluation suite | 15 | 1 | 2 |
 | 3. Labels, κ and judge | 6 | 4 | 0 |
 | 4. Optimize, run, experiment | 4 | 2 | 1 |
-| 5. Report and documents | 1 | 2 | 7 |
+| 5. Report and documents | 2 | 5 | 3 |
 | 6. Process records and submission | 0 | 2 | 7 |
 
 ## Rules that apply throughout
@@ -66,7 +66,7 @@ Decided 2026-12-29: CODEOWNERS created; temperature stays at the provider defaul
 
 ### 5. Seed the Item Category Map from `train` ✅ (2026-12-29)
 
-- **Done:** 111 names mapped, 39 left blank. Bags and Fees became categories (list v2), and they never outweigh other items ([OpenSpec change `m2-category-list-v2`](../openspec/changes/m2-category-list-v2/proposal.md)). Still open from that change: glossary entries (task 1.5).
+- **Done:** 111 names mapped, 39 left blank. Bags and Fees became categories (list v2), and they never outweigh other items ([OpenSpec change `m2-category-list-v2`](../openspec/changes/m2-category-list-v2/proposal.md)). The glossary has the new terms.
 
 
 - **Who:** one member (≈ 30 min). **Where:** [`eval/config/item-category-map.csv`](../eval/config/item-category-map.csv) (150 most frequent item names in CORD train, already generated).
@@ -250,13 +250,13 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | Status | Task | Deliverable / where | Owner |
 |---|---|---|---|
 | 🟡 | Evaluation report, all 11 sections of §4.5 — facts drafted; `TEAM:` fields open | `docs/m2-eval-report.md` (#28) | |
-| ⬜ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
+| 🟡 | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
 | ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
-| ⬜ | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
+| 🟡 | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
 | ⬜ | ADR: threshold derivation (finalize the draft) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | |
 | 🟡 | ADR: judge design | Step 3 (#3) | |
-| ⬜ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
-| ⬜ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
+| 🟡 | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
+| ✅ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
 | ⬜ | First versions: critique link, accepted **and rejected** changes | `docs/m2-first-versions.md` (#8) | |
 | ⬜ | Datasheet: train and test label audits | `eval/datasheet.md` | |
 

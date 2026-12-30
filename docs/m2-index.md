@@ -4,12 +4,12 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 
 | # | Document | State on 2026-12-30 | Owner | Reviewer |
 | --- | --- | --- | --- | --- |
-| 1 | [Specification](../openspec/changes/) | Needs an update for the evaluation | Ido | Gal |
-| 2 | [Glossary](glossary.md) | Needs the M2 terms | Ido | Aviv |
-| 3 | [ADRs](adr/) | Provider (0006) and thresholds (0008) exist; OCR (0009) and retry (0012) decisions and judge (0010) decisions added; decomposition (0011) is missing | Aviv | Gal |
-| 4 | [Verifiability](verifiability.md) | Needs the claim mapping | Ido | Gal |
+| 1 | [Specification](../openspec/changes/) | Draft: [evaluation change](../openspec/changes/m2-evaluation/proposal.md) added; TEAM confirms the unchanged M1 requirements | Ido | Gal |
+| 2 | [Glossary](glossary.md) | M2 terms added | Ido | Aviv |
+| 3 | [ADRs](adr/) | Provider (0006) and thresholds (0008) exist; OCR (0009) and retry (0012) decisions and judge (0010) decisions added; decomposition (0011) drafted, with `TEAM:` gaps | Aviv | Gal |
+| 4 | [Verifiability](verifiability.md) | Draft: claim mapping added; TEAM adds the course's rung names | Ido | Gal |
 | 5 | [Component code](../services/ai/) | Done | Aviv | Gal |
-| 6, 7 | [Decomposition and degradation](m2-decomposition.md) | Needs the amended date and amount rules | Aviv | Ido |
+| 6, 7 | [Decomposition and degradation](m2-decomposition.md) | Done | Aviv | Ido |
 | 8 | [First versions](m2-first-versions.md) | Done | Aviv | Gal |
 | 9 | [Compiled program](../artifacts/extraction-bootstrap.json) | Done; the team submits the uncompiled program | Gal | Aviv |
 | 10 | [Component tests](../services/ai/tests/) | Done | Aviv | Ido |

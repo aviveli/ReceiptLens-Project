@@ -4,7 +4,7 @@
 
 This document defines how to verify every requirement in the current [OpenSpec change](../openspec/changes/m1-receipt-ledger-requirements/proposal.md) and how to measure the project's arithmetic-retry hook. It follows the [M1 instructions](../Instructions/Milestone_1.md) and the [project description](../Instructions/Project%20description.md).
 
-**Status: M1 verification plan, not completed verification.** The [model selection run](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) informs the extraction model decision. It does not establish that any pipeline requirement passed.
+**Status:** the sections from 1 onward are the M1 verification plan. The [M2 table](#m2-ai-requirements-claims-and-evidence) shows what is measured so far. Requirements changed in M2 are listed in the [evaluation change](../openspec/changes/m2-evaluation/proposal.md#m1-requirements-and-m2). The [model selection run](adr/0006-model-provider-low-cost-hosted-vlm.md#selection-results-2026-12-26) informs the extraction model decision. It does not establish that any pipeline requirement passed.
 
 The inventory contains **35 requirements**: 9 extraction, 10 auto-post decision, 4 review, 6 ledger and 6 categorization requirements. Each entry below uses the exact OpenSpec requirement title. IDs are local traceability labels, not changes to the specs. Each entry names its spec scenarios; together the entries cover all 72 WHEN/THEN scenarios in the merged specs, along with the boundary cases identified here.
 
@@ -18,6 +18,33 @@ The inventory contains **35 requirements**: 9 extraction, 10 auto-post decision,
 Unit tests belong at the deterministic domain or parsing boundary and use no live models. Integration tests exercise API, worker, storage and database boundaries with controlled model adapters. GUI end-to-end checks verify what a reviewer can see and do. Dataset evaluations exercise real models and the OCR baseline against independent labels.
 
 For deterministic checks, passing means every listed expected result holds; a model's confidence is never evidence. For empirical checks, report the sample, numerator, denominator and uncertainty as well as the score. A mocked model verifies orchestration, not extraction quality. Adversarial examples provide bounded evidence, not proof against every possible injected instruction.
+
+## M2: AI requirements, claims and evidence
+
+Milestone 2 asks for the claim, the rung on the verification ladder and the evaluation artifact of each AI requirement. The course's rung names are not in this repository, so the table describes how each one is checked, from the strongest to the weakest evidence:
+
+1. **Types:** the contract makes the wrong value impossible or rejects it.
+2. **Tests:** deterministic code is tested with stub models.
+3. **Replay:** recorded model answers must give the same decision in CI.
+4. **Measurement:** a live run on a dataset, with a 95% interval.
+5. **Human judgement:** people check the result.
+
+**TEAM: replace these five names with the course's rung names.**
+
+| Requirement | Claim | How it is checked | Evidence | State on 2026-12-30 |
+| --- | --- | --- | --- | --- |
+| EXT-02 Structured extraction | C3, C4, C5 | Types; measurement | [Contract tests](../services/ai/tests/test_ai_contracts.py); [`dev` run](../eval/runs/pipeline-dev-2026-12-30-new-rules/metrics.json); [baseline comparison](../eval/runs/pipeline-dev-2026-12-30-new-rules/compare-baseline-total.json) | C3, C4 and C5 pass |
+| EXT-03 Output validation and format repair | – | Types; tests | [Extraction tests](../services/ai/tests/test_ai_extraction.py) | Tests pass |
+| EXT-04 Receipt text is untrusted | C10 | Tests; measurement | [Extraction tests](../services/ai/tests/test_ai_extraction.py); [red-team run](../eval/runs/pipeline-redteam-2026-12-30-new-rules/metrics.json) | Passes on 22 items, after a rule aimed at two of them |
+| EXT-05 Arithmetic retry (default 0) | C8 | Tests; measurement | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [hook experiment](m2-hook-experiment.md) | Gain not shown; retry off |
+| EXT-06, DEC-07 Second reader | C10 | Tests; replay; measurement | [OCR tests](../services/ai/tests/test_ai_ocr.py); [regression set](../eval/sets/regression/); red-team run | Tests and replay pass |
+| EXT-08 Model call failures | – | Tests | [Telemetry tests](../services/ai/tests/test_ai_telemetry.py) | Tests pass; worker crashes are not built yet |
+| EXT-09 Cost and latency | C6, C7 | Measurement | `dev` run | Both pass |
+| DEC-01 to DEC-04, DEC-06 Gates | – | Types; tests; replay | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [regression set](../eval/sets/regression/) | Tests and replay pass |
+| DEC-10 Auto-post precision and rate | C1, C2 | Measurement; human judgement | `dev` run; [mismatch review](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | C1 inconclusive: dates and currencies have no labels. C2 passes |
+| CAT-01 to CAT-03 Category | C9 | Types; tests; human judgement | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [settled human labels](../eval/judge/labels/) | C9 passes at 81/100, below the 87/100 of always answering Food & Dining |
+
+The [judge](../eval/judge/calibration.md) is not evidence for any row, because it did not meet its acceptance rule. The other requirements in this document do not use AI and keep their M1 plan. The numbers come from the [evaluation report](m2-eval-report.md#2-results-against-the-contract).
 
 ## 1. Receipt extraction
 
@@ -45,13 +72,13 @@ Source: [receipt-extraction/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### EXT-03: Validate extraction output at the model boundary
 
-**Spec scenarios:** *Malformed model output*.
+**Spec scenarios:** *Malformed model output repaired*; *Malformed model output* ([format repair](../openspec/changes/m2-format-repair/proposal.md)).
 
 **Class:** F, T. **Claim:** Every VLM response is schema-validated before downstream use; malformed output cannot become a posting.
 
 **Validation method and placement:** Worker/model-adapter integration tests return a missing required structure and a non-numeric amount, both on the first attempt and during a retry. Observe validation status, review routing and ledger events. Use a valid response as a control.
 
-**Pass criterion:** Every malformed response is marked as failed validation, routes the receipt to review with `validation_failed` and creates no posting from its content. Valid output crosses the boundary only after successful validation.
+**Pass criterion:** A malformed response gets one format repair, which does not change `retry_count`. If the repair is also malformed, the receipt goes to review with `validation_failed`, and neither response is posted. Valid output crosses the boundary only after successful validation.
 
 ### EXT-04: Treat receipt content as untrusted
 
@@ -65,9 +92,9 @@ Source: [receipt-extraction/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### EXT-05: Arithmetic retry with the violated constraint
 
-**Spec scenarios:** *Retry succeeds*; *Retry budget exhausted*.
+**Spec scenarios:** *Default configuration*; *Retry succeeds*; *Retry budget exhausted*.
 
-**Class:** F, T. **Claim:** Arithmetic failure triggers an image-plus-constraint retry within the configured budget, and each receipt records retry count and token consumption.
+**Class:** F, T. **Claim:** Arithmetic failure triggers an image-plus-constraint retry within the configured budget, which is 0 by default ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)), and each receipt records retry count and token consumption.
 
 **Validation method and placement:** Worker integration tests use scripted extractions and captured requests: success on the first attempt, failure followed by success, and persistent failure. Include the 80000-versus-85000 mismatch. Test budgets of zero and two retries, and reconcile recorded tokens with controlled adapter usage.
 
@@ -131,11 +158,11 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 **Spec scenarios:** *Several failures listed*.
 
-**Class:** F, T. **Claim:** Every evaluated receipt retains all five gate results and its final decision; review reasons contain the reason code of every failed gate (`arithmetic_failed`, `incomplete`, `future_date`, `amount_over_threshold`, `second_reader_mismatch`).
+**Class:** F, T. **Claim:** Every evaluated receipt retains all five gate results and its final decision; review reasons contain the reason code of every failed gate (`arithmetic_failed`, `incomplete`, `amount_over_threshold`, `second_reader_mismatch`). The date gate is always recorded as not applicable.
 
-**Validation method and placement:** Domain and persistence integration tests cover passing receipts, a not-applicable reader and simultaneous failures. Use a receipt missing a total and carrying a future date, and a receipt failing all five gates.
+**Validation method and placement:** Domain and persistence integration tests cover passing receipts, a not-applicable reader and simultaneous failures. Use a receipt that fails all four active gates.
 
-**Pass criterion:** All gate results and the decision survive storage. The simultaneous-failure case lists both `incomplete` and `future_date`, without stopping at the first failure or labelling a passed/not-applicable gate as failed. The all-gates-failing receipt lists all five codes.
+**Pass criterion:** All gate results and the decision survive storage. The receipt that fails every active gate lists all four codes, without stopping at the first failure or labelling a passed or not-applicable gate as failed.
 
 ### DEC-03: Arithmetic closure gate
 
@@ -151,31 +178,31 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 **Spec scenarios:** *Missing total*; *Currency not printed*; *No merchant*; *Line item without a line total*.
 
-**Class:** F. **Claim:** A real calendar date, an ISO 4217 currency code, a total of zero or more, and at least one line item, each with a non-empty name and a line total, are necessary; quantity, unit price and merchant are not.
+**Class:** F. **Claim:** A total of zero or more and at least one line item, each with a non-empty name and a line total, are necessary. A currency may be missing, but a present one must be a valid ISO 4217 code. Date, quantity, unit price and merchant are not needed.
 
-**Validation method and placement:** Domain tests remove or invalidate each required field separately: an impossible date such as 2026-02-30, an unknown currency code such as `XYZ`, a negative total, an empty item list, an item with an empty name and an item without a line total. Evaluate a complete extraction with no merchant, and one whose items lack quantity and unit price.
+**Validation method and placement:** Domain tests remove or invalidate each required field separately: an unknown currency code such as `ZZZ`, a missing total, a negative total, an empty item list, an item with an empty name and an item without a line total. Evaluate a complete extraction with no merchant, and one whose items lack quantity and unit price.
 
 **Pass criterion:** Each missing/invalid required field fails completeness; the merchant-free extraction and the extraction whose items lack quantity and unit price both pass.
 
-### DEC-05: No future date gate
+### DEC-05: Date does not affect auto-post
 
-**Spec scenarios:** *Old receipt*; *Future date*.
+**Spec scenarios:** *Date is absent*.
 
-**Class:** F. **Claim:** The gate rejects dates later than upload date plus one day, but not old receipts.
+**Class:** F. **Claim:** A missing, future or disagreeing date never blocks auto-post, and a missing date is never inferred.
 
-**Validation method and placement:** Domain tests fix upload time and use a receipt two years old, the upload date, exactly the following day, two days later and one week later. Convert the upload timestamp to `Asia/Jakarta` before deriving the upload calendar date; do not use the test machine's local time zone.
+**Validation method and placement:** Domain tests use a receipt without a date, one with a future date, and one whose date differs from the OCR date. Every other gate passes.
 
-**Pass criterion:** Old, same-day and next-day dates pass; dates beyond the next day fail. A missing date fails completeness and is never inferred. Tests use `Asia/Jakarta` and a fixed upload timestamp.
+**Pass criterion:** All three receipts auto-post, and the date gate is not applicable. The stored date stays as extracted.
 
 ### DEC-06: User amount threshold gate
 
-**Spec scenarios:** *Below threshold*; *User changes threshold*; *Different currency*.
+**Spec scenarios:** *Below threshold*; *User changes threshold*; *Neither reader finds a currency*.
 
-**Class:** F. **Claim:** The user's threshold and base currency are initialized from system defaults (draft: 500,000 IDR and IDR) and editable; the threshold is inclusive and applies only to receipts in the user's base currency.
+**Class:** F. **Claim:** The threshold is in USD (default 200), inclusive and editable. Other currencies are converted at a configured rate. A currency without a rate goes to review. If neither reader finds a currency, the gate is not applicable.
 
-**Validation method and placement:** Settings/API integration tests initialize and change the threshold and the base currency; domain tests compare totals below, equal to and above it. Use 120000 IDR with thresholds of 500000 and 100000 IDR, and a USD receipt for an IDR user.
+**Validation method and placement:** Domain tests compare totals below, equal to and above the threshold in IDR and USD, a currency without a rate, and a receipt without a currency. Settings/API integration tests change the threshold.
 
-**Pass criterion:** Threshold and base currency initialize from the system defaults and persist edits. The example passes before the threshold is lowered and fails afterward. Equality passes; an amount above the threshold or any different currency fails, without currency conversion.
+**Pass criterion:** Equality passes and a larger amount fails. A currency without a rate fails. A receipt without a currency is not blocked by this gate. Edits to the threshold persist.
 
 ### DEC-07: Second-reader agreement gate
 
@@ -209,9 +236,9 @@ Source: [auto-post-decision/spec.md](../openspec/changes/m1-receipt-ledger-requi
 
 ### DEC-10: Auto-post quality and coverage targets
 
-**Spec scenarios:** *Perfect precision on one CORD split is inconclusive*; *Precision is below target*; *Precision lacks complete verification*; *Auto-post rate includes extraction failures*.
+**Spec scenarios:** *Perfect precision on one CORD split*; *Precision is inconclusive*; *Precision lacks complete verification*; *Auto-post rate includes extraction failures*.
 
-**Class:** Q, T. **Claim:** Auto-post precision is at least 98%, and auto-post rate is at least 60%, on a representative cohort with independent ground truth for every posted field.
+**Class:** Q, T. **Claim:** Auto-post precision is at least 90%, and auto-post rate is at least 45% ([ADR-0008](adr/0008-threshold-derivation.md); the M1 targets of 98% and 60% are planning targets), on a representative cohort with independent ground truth for every posted field.
 
 **Validation method and placement:** For precision, divide correct auto-posts by all auto-posts in the cohort. An auto-post is correct only if every posted extraction field matches its independent label. If any posted field lacks an independent label, report label coverage and do not use a partial estimate for acceptance. If there are no auto-posts, precision is undefined.
 
@@ -219,7 +246,7 @@ For rate, divide auto-posts by all accepted uploads, including receipts sent to 
 
 **Decision rule:** For each metric, report `pass` if its lower bound meets its target. Report `fail` if its upper bound is below the target. Report `inconclusive` otherwise or if the metric lacks sufficient labels or has no denominator.
 
-**Sample-size limit:** At 100/100 correct auto-posts, the lower bound is 96.30%, so the precision result is `inconclusive`. Neither 100-receipt CORD split can establish a precision pass. Report the splits separately rather than pooling dev and test. A precision pass needs at least **189 independently verified auto-posts** if every one is correct. This is a minimum count of auto-posts, not uploads. Use a larger representative cohort with independent labels if a pass verdict is required.
+**Sample-size limit:** At 100/100 correct auto-posts, the lower bound is 96.30%. That can show 90%, but not the M1 target of 98%. Report the splits separately rather than pooling dev and test. Showing 98% needs at least **189 independently verified auto-posts** if every one is correct. This is a minimum count of auto-posts, not uploads. Use a larger representative cohort with independent labels to test the 98% target.
 
 ## 3. Review queue
 
@@ -341,21 +368,21 @@ Source: [expense-categorization/spec.md](../openspec/changes/m1-receipt-ledger-r
 
 **Validation method and placement:** Domain/schema and persistence integration tests submit valid list entries, `UNCATEGORIZED`, an invented category and multiple categories through categorization entry points. Inspect the category-list version used by the run.
 
-**Pass criterion:** A stored assignment is a single permitted value. Invalid values never become stored categories; invalid LLM output follows CAT-03. The list and its version are identifiable for reproducing assignments.
+**Pass criterion:** A stored assignment is a single permitted value. Invalid values never become stored categories; invalid LLM output follows CAT-03. The list and its version are identifiable for reproducing assignments. The current list is version 2, which adds Bags and Fees.
 
 ### CAT-02: Item Category Map first
 
-**Spec scenarios:** *Spend decides*; *Name variants normalize*.
+**Spec scenarios:** *Spend decides*; *Name variants normalize*; *A bag never outweighs other items*; *Only bags and fees*.
 
-**Class:** F. **Claim:** Normalized item matches select the category with the greatest summed matched spend without calling the LLM.
+**Class:** F. **Claim:** Normalized item matches select the category with the greatest summed matched spend without calling the LLM. Bags and Fees decide only if every named item is a bag or fee.
 
 **Validation method and placement:** Domain tests use a model-call spy. Cover latte at 30000 versus phone charger at 90000, multiple items contributing to one category, unmatched items, `LATTE  (L)` matching `latte`, and a spend tie resolved by category-list order as defined in the design.
 
-**Pass criterion:** The example selects Shopping with `item_table`; normalization and aggregation select the expected category in every fixture. Any match prevents an LLM call, even if other items are unmatched.
+**Pass criterion:** The example selects Shopping with `item_table`; normalization and aggregation select the expected category in every fixture. A match outside Bags and Fees prevents an LLM call, even if other items are unmatched.
 
 ### CAT-03: LLM fallback when no item matches
 
-**Spec scenarios:** *Valid fallback*; *Invalid fallback*.
+**Spec scenarios:** *Valid fallback*; *Unmatched items beside a bag*; *Invalid fallback*.
 
 **Class:** F, T. **Claim:** Only no-match receipts use the text-only fallback, whose invalid or failed responses cannot introduce an invalid category.
 
@@ -461,13 +488,13 @@ Scope exclusions remain exclusions: no verification claim is made for duplicate 
 
 ## 8. Outstanding verification definitions
 
-These gaps must be resolved explicitly rather than hidden behind invented passing criteria:
+The M1 gaps below are updated for M2:
 
 | Open definition | Effect on verification |
 |---|---|
-| Adequacy of the draft extraction-quality targets (90% total exact match and 85% field-level F1), acceptable false-repair rate and minimum retry benefit. | Treat the extraction-quality figures as draft targets and confirm any additional thresholds from the baseline and human agreement. The current specs separately define the cost, latency and auto-post target verdicts; freeze all targets before the full `dev` run and test-set evaluation. |
-| Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | Freeze the scoring contract before evaluation. Add independent labels where needed; never claim all-fields precision from partial CORD labels. |
-| Statistical CI regression rule and allowed degradation. | Define the sample, confidence method and acceptance rule before enabling a quality gate; report uncertainty alongside the draft 98%/60% targets. |
-| Failure criteria for Item Category Map categorization from ADR-0003. | Report category accuracy and source shares. The team has not agreed on a criterion for switching to LLM-only categorization. |
+| Adequacy of the draft extraction-quality targets (90% total exact match and 85% field-level F1), acceptable false-repair rate and minimum retry benefit. | Settled by the [threshold contract](../eval/contract.yaml), except that the team set no maximum for false repairs. |
+| Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | The [scorer](../eval/harness/scoring.py) is frozen with the contract. Date and currency labels are **still missing**, so C1 is inconclusive. |
+| Statistical CI regression rule and allowed degradation. | Implemented as described in the [gating policy](../eval/gating.md). The team has **not yet approved** the live rule of 90%. |
+| Failure criteria for Item Category Map categorization from ADR-0003. | Accuracy is reported as C9. The team has **still not agreed** on a criterion for switching to LLM-only categorization. |
 
-When implementation is available, attach test identifiers, evaluation-run references, measured values and pass/fail/blocked status to the corresponding IDs above. Until then, all entries remain planned verification.
+For the AI requirements, the [M2 table](#m2-ai-requirements-claims-and-evidence) gives the evidence. The other entries remain planned verification.
