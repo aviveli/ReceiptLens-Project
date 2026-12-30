@@ -91,7 +91,7 @@ This comparison uses the two runs with at most 2 retries, from before the last t
 
 | Claim | Must | `dev` | `test` | 95% CI (`test`) | Gap | Verdict on `test` |
 | --- | --- | ---: | ---: | --- | ---: | --- |
-| C1 auto-post precision, amounts against CORD | LB ≥ 90% | 73/82 (89.0%) | 69/81 (85.2%) | 75.9% to 91.3% | -3.8 pp | **Inconclusive**: `test` has no date or currency labels, and its mismatches are not reviewed |
+| C1 auto-post precision, amounts against CORD | LB ≥ 90% | 73/82 (89.0%) | 69/81 (85.2%) | 75.9% to 91.3% | -3.8 pp | **Inconclusive**: `test` has no date or currency labels |
 | C2 auto-post rate | LB ≥ 45% | 82/100 | 81/100 | 72.2% to 87.5% | -1 pp | **Pass** |
 | C3 total exact match | LB ≥ 80% | 95/98 (96.9%) | 91/95 (95.8%) | 89.7% to 98.4% | -1.1 pp | **Pass** |
 | C5 field micro-F1 | LB ≥ 80% | 89.5% | 87.3% | 83.7% to 90.4% | -2.2 pp | **Pass** |
@@ -102,7 +102,14 @@ C4 and C9 were not measured on `test`: the baseline was not scored there, and `t
 
 **Slices (total exact match).** All meet their floors: adjustments 43/45 (95.6%), no subtotal 30/32 (93.8%), long 14/16 (87.5%; 16/16 on `dev`).
 
-**Reading the gap.** Every quality number is slightly lower on `test`, but the intervals overlap widely. The runs therefore do not show a real drop. Two of the four missed totals (rows 20 and 59) were auto-posted with an amount that differs from CORD. On the other two (rows 18 and 71), the model gave no total and the receipt went to review. The [12 auto-posts that differ from CORD](../improvement-log.md#2026-12-30---test-amount-mismatches-awaiting-team-review) have not been compared with the images. On `dev`, that comparison raised the share of correct amounts from 89.0% to 98.8%, but the same must not be assumed here.
+**Reading the gap.** Every quality number is slightly lower on `test`, but the intervals overlap widely. The runs therefore do not show a real drop. Two of the four missed totals (rows 20 and 59) were auto-posted with an amount that differs from CORD. On the other two (rows 18 and 71), the model gave no total and the receipt went to review. The [12 auto-posts that differ from CORD](../improvement-log.md#2026-12-30---test-amount-mismatches) were then compared with the images by Gal: the model was wrong on 5, CORD on 4 and neither on 3.
+
+| Auto-posts with correct amounts after the review | `dev` | `test` | 95% CI (`test`) |
+| --- | ---: | ---: | --- |
+| As reviewed first | 79/82 (96.3%) | 76/81 (93.8%) | 86.4% to 97.3% |
+| An empty subtotal is correct if the word subtotal is not printed | 81/82 (98.8%) | 78/81 (96.3%) | 89.7% to 98.7% |
+
+Even for amounts alone, the lower bound on `test` is below the Must of 90% in both rows. Rows 20 and 59 were posted with a wrong total. In both, the wrong amounts still added up, so the arithmetic check passed. This is the main remaining risk of the system.
 
 ## 6. Predictions against observations
 

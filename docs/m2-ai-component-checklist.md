@@ -249,7 +249,7 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 
 | Status | Task | Deliverable / where | Owner |
 |---|---|---|---|
-| 🟡 | Evaluation report, all 11 sections of §4.5 — written; the 12 `test` mismatches are not reviewed | `docs/m2-eval-report.md` (#28) | |
+| 🟡 | Evaluation report, all 11 sections of §4.5 — written | `docs/m2-eval-report.md` (#28) | |
 | ✅ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
 | ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
 | ✅ | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |

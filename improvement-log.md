@@ -99,9 +99,9 @@ During the [`dev` run with the new rules](eval/runs/pipeline-dev-2026-12-30-new-
 
 **Change:** keep the computer awake for the whole run, above all for the single `test` run.
 
-## 2026-12-30 - Test amount mismatches awaiting team review
+## 2026-12-30 - Test amount mismatches
 
-In the [single `test` run](eval/runs/pipeline-test-2026-12-30-submitted/items.jsonl), 69 of 81 auto-posts matched all amounts scored by CORD. The other 12 are below. The agent listed the differences and did not judge who is wrong. Nothing in the system may change because of them: they are only for the report and for later milestones.
+In the [single `test` run](eval/runs/pipeline-test-2026-12-30-submitted/items.jsonl), 69 of 81 auto-posts matched all amounts scored by CORD. The other 12 are below. The agent listed the differences before anyone judged who is wrong. Nothing in the system may change because of them: they are only for the report and for later milestones.
 
 | Test row | Scored field | CORD reference | Posted |
 | ---: | --- | ---: | ---: |
@@ -120,4 +120,29 @@ In the [single `test` run](eval/runs/pipeline-test-2026-12-30-submitted/items.js
 | 89 | Subtotal | `40000` | `None` |
 | 96 | Subtotal | `41000` | `None` |
 
-**TEAM: compare the 12 receipts with their images and say who is wrong.**
+**Team review.** Gal compared the 12 receipts with their images on 2026-12-30. The table has Gal's answers. The words for rows 20 and 26 are paraphrased; the others are unedited.
+
+| Test row | Who is wrong | What went wrong | Should it go to review? |
+| ---: | --- | --- | --- |
+| 2 | CORD | the dataset just skipped it | no |
+| 7 | CORD | the dataset skipped it | no |
+| 8 | Neither | it just mentioned free items | no |
+| 16 | Neither | again as in the one above | no |
+| 20 | Model | (the model is wrong) | yes |
+| 26 | CORD | (the dataset is wrong) | no |
+| 29 | Neither | free stuff is ok, nothing wrong | no |
+| 42 | Model | did not get the tax | yes |
+| 59 | Model | we read wrong numbers | yes |
+| 78 | CORD | the dataset is bad | no |
+| 89 | Model | skipped the subtotal | yes |
+| 96 | Model | skipped the subtotal | yes |
+
+| Outcome | Receipts | Rows |
+| --- | ---: | --- |
+| Model wrong | 5 | 20, 42, 59, 89, 96 |
+| CORD wrong | 4 | 2, 7, 26, 78 |
+| Neither wrong | 3 | 8, 16, 29 |
+
+By this review, the amounts are correct on 76 of the 81 auto-posts (93.8%, 95% CI: 86.4% to 97.3%). Rows 89 and 96 have the same layout as `dev` rows 4 and 47: an amount next to `ITEMS :1`, without the word subtotal. On `dev`, Gal decided that an empty subtotal is then correct. Under that rule, the count on `test` is 78 of 81 (96.3%, 89.7% to 98.7%).
+
+Rows 20 and 59 are the serious errors: a wrong total was posted, and the wrong amounts still added up, so no check stopped them.
