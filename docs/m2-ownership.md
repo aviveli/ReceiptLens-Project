@@ -1,6 +1,6 @@
 # M2 ownership and handover (DRAFT)
 
-The team worked on most parts together. The owner of a part prepares to explain it and answers for its state. The agent proposed this split at Gal's request, mostly from the Git history. **TEAM: Aviv and Ido confirm it.** The [index](m2-index.md) names the owner and reviewer of each document.
+The team worked on most parts together. The owner of a part prepares to explain it and answers for its state. The agent proposed this split at Gal's request, mostly from the Git history. Gal reported on 2026-12-30 that the team had agreed on the ownership. The [index](m2-index.md) names the owner and reviewer of each document.
 
 ## Who owned what
 
@@ -20,7 +20,7 @@ M1 owners come from the [M1 ownership map](ownership-map.md).
 
 ## Handover record
 
-The course requires that the incoming owner explains the outgoing owner's part back to them before the handover is complete. Record a real conversation here.
+The course requires that the incoming owner explains the outgoing owner's part back to them before the handover is complete. Gal reported on 2026-12-30 that both handovers took place. The fields below still need the details from the people who were there.
 
 ### Glossary: Aviv to Ido
 

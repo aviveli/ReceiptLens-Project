@@ -91,7 +91,7 @@ Both labellers chose `auto_post` on all 70 receipts, so κ is undefined. The lab
 
 The perfect agreement therefore does not show that the postings were correct.
 
-**TEAM: why did this happen? For example, how did each of you read the question?**
+**Why this happened.** In Gal's words: "we agreed that nothing was wrong. but then we changed it, and we both agree on what should and shouldnt be auto-post." In the first labelling, both labellers judged that every one of these receipts could be posted. The recheck below asked directly whether the model copied the receipt correctly, and its result is the team's final view.
 
 ### Decision recheck
 

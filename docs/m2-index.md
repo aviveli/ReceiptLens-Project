@@ -1,6 +1,6 @@
 # M2 index (DRAFT)
 
-Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document needs one owner and a different reviewer. The agent split the documents on 2026-12-30 at Gal's request, mostly by who worked on what. Everyone worked on most parts, so an owner is the person who explains the document. **TEAM: Aviv and Ido confirm the split.**
+Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document needs one owner and a different reviewer. The agent split the documents on 2026-12-30 at Gal's request, mostly by who worked on what. Everyone worked on most parts, so an owner is the person who explains the document. Gal reported on 2026-12-30 that the team had agreed on it.
 
 | # | Document | State on 2026-12-30 | Owner | Reviewer |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 16 | [Threshold contract](../eval/contract.yaml) | Tagged `m2-contract` | Gal | Aviv |
 | 17 | [Contract amendments](../eval/contract-changes.md) | Four entries | Gal | Aviv |
 | 18 | [Harness](../eval/harness/) | Done | Gal | Ido |
-| 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Regression rule undecided; replay passes 40/40 after ADR-0009 | Gal | Aviv |
+| 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Live check raised to 5 trials per case; replay passes 40/40 after ADR-0009 | Gal | Aviv |
 | 20 | [Regression set](../eval/sets/regression/) | 40/40 after ADR-0009; 35/40 before | Gal | Ido |
 | 21 | [Red-team set](../eval/sets/redteam/README.md) | 0 of 22 wrongly auto-posted after ADR-0009; 2 before | Gal | Ido |
 | 22 | [Runs](../eval/runs/) | Done; `test` scored once | Gal | Ido |
@@ -31,9 +31,9 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 26 | Judge | [Built](../eval/judge/judge.py) and calibrated | Ido | Gal |
 | 27 | [Calibration](../eval/judge/calibration.md) | Run once; the judge is not good enough | Ido | Aviv |
 | 28 | [Evaluation report](m2-eval-report.md) | Draft | Gal | Aviv |
-| 29 | [Journal](journal.md) | Needs the 29 and 30 December sessions | Aviv | Ido |
+| 29 | [Journal](journal.md) | 29 and 30 December added; member minutes and chat exports missing | Aviv | Ido |
 | 30 | [Improvement log](../improvement-log.md) | In progress | Aviv | Gal |
 | 31 | [Hook experiment](m2-hook-experiment.md) | Done | Gal | Ido |
 | 32 | [Session history](../history/) | Needs the later exports | everyone | |
-| 33 | [Ownership and handover](m2-ownership.md) | Split done; handover record missing | Aviv | Ido |
+| 33 | [Ownership and handover](m2-ownership.md) | Split agreed; handovers held, details of the talks missing | Aviv | Ido |
 | 34 | Reflections, `docs/reflections/m2-<name>.md` | Missing | each student | |

@@ -494,7 +494,7 @@ The M1 gaps below are updated for M2:
 |---|---|
 | Adequacy of the draft extraction-quality targets (90% total exact match and 85% field-level F1), acceptable false-repair rate and minimum retry benefit. | Settled by the [threshold contract](../eval/contract.yaml), except that the team set no maximum for false repairs. |
 | Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | The [scorer](../eval/harness/scoring.py) is frozen with the contract. Date and currency labels are **still missing**, so C1 is inconclusive. |
-| Statistical CI regression rule and allowed degradation. | Implemented as described in the [gating policy](../eval/gating.md). The team has **not yet approved** the live rule of 90%. |
+| Statistical CI regression rule and allowed degradation. | Implemented as described in the [gating policy](../eval/gating.md). The live check runs each case 5 times, and the limit of 90% is unchanged. |
 | Failure criteria for Item Category Map categorization from ADR-0003. | Accuracy is reported as C9. The team has **still not agreed** on a criterion for switching to LLM-only categorization. |
 
 For the AI requirements, the [M2 table](#m2-ai-requirements-claims-and-evidence) gives the evidence. The other entries remain planned verification.

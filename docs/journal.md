@@ -4,6 +4,77 @@
 
 For each new session, record the active minutes for every member, including solo work, and link each member's verbatim AI-session export (or write `none`). The existing M1 entries record team start/end times and attendees but not individual active time or export paths. Those historical details are not reconstructed or inferred.
 
+### 2026-12-30 — M2 labels, live runs, rule changes and the `test` run
+
+The agent wrote this entry from the Git history and the chat with Gal. The times are the first and last commits, not measured work time.
+
+| Field      | Value |
+| ---------- | ----- |
+| Date       | 2026-12-30 |
+| Start      | 13:13 (first commit) |
+| End        | open |
+| Members    | Aviv, Gal, Ido |
+| Member time (minutes) | Aviv: not reported; Gal: not reported; Ido: not reported |
+| AI session exports | Aviv: not exported yet; Gal: not exported yet; Ido: not reported |
+| Type       | labelling, evaluation and review |
+
+#### Achieved
+- [x] Aviv fixed the labelling samples and committed [rubric](../eval/judge/rubric.md) v1 before the blind round (`b189824`, `b7972d2`).
+- [x] Gal and Ido each labelled all 100 `dev` receipts: 30 blind in round 1, then 70 with rubric v2 ([agreement report](../eval/judge/agreement.md)).
+- [x] Gal and Aviv compared the 12 amount mismatches with the images ([triage](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches)).
+- [x] Gal ran the red-team, regression, compiled and no-retry runs, each after a committed prediction (`d7356ec`, `3604c12`, `ece20c5`).
+- [x] Gal repeated the red-team, regression and `dev` runs under the changed rules (`996b3f1`).
+- [x] Built the category judge and [calibrated it once](../eval/judge/calibration.md). It is not good enough, so no claim uses it (`42ff6a1`).
+- [x] Scored [`test` once](m2-eval-report.md#5-dev-against-test), after the prediction was committed (`32ec015`, `2dcc9e2`).
+- [ ] Date and currency labels — not done, so C1 stays inconclusive.
+
+#### Blockers / Decisions
+- Decision: the second reader blocks only on conflicting totals or currencies ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
+- Decision: the arithmetic retry is off ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)).
+- Decision: submit the uncompiled prompt, because the examples gave no clear improvement and cost more.
+- Decision: settle the category disagreements with Gal's labels. Gal reports that Ido agreed.
+- Decision: the live regression check runs each case 5 times.
+- Blocker: the laptop slept during one `dev` run, and two receipts failed ([log](../improvement-log.md#2026-12-30---the-laptop-slept-during-a-live-run)).
+
+#### Next
+| Task | Owner | Target date |
+| ---- | ----- | ----------- |
+| Discuss the judge ([ADR-0010](adr/0010-judge-design.md)) and the decomposition ([ADR-0011](adr/0011-ai-decomposition.md)) | Aviv, Gal, Ido | 2026-12-30 |
+| Write the personal reflections | Aviv, Gal, Ido | 2026-12-30 |
+| Merge to `main` and tag `m2` | Gal | 2026-12-30 |
+
+### 2026-12-29 — M2 pipeline, evaluation harness and first `dev` runs
+
+The agent wrote this entry from the Git history. The times are the first and last commits, not measured work time.
+
+| Field      | Value |
+| ---------- | ----- |
+| Date       | 2026-12-29 |
+| Start      | 11:25 (first commit) |
+| End        | 21:32 (last commit) |
+| Members    | Aviv, Gal (Ido: not reported) |
+| Member time (minutes) | Aviv: not reported; Gal: not reported; Ido: not reported |
+| AI session exports | Aviv: not exported yet; Gal: not exported yet; Ido: not reported |
+| Type       | implementation and evaluation |
+
+#### Achieved
+- [x] Aviv built the [receipt pipeline](../services/ai/) and its tests (`c22a2df`, `47c8deb`).
+- [x] Gal built the [harness](../eval/harness/), the red-team set, the regression gate and the CI workflow (`8f5f4b8`, `be15cba`, `8141203`).
+- [x] The team approved the [thresholds](../eval/contract.yaml) (`b3a21a0`).
+- [x] Gal added the item map, with Bags and Fees as secondary categories (`5ff9354`).
+- [x] Aviv recorded the prediction, froze the contract and ran the full `dev` set (`56d8ee1`, `2d73e20`, `7c9e33b`). It auto-posted 0 of 100.
+- [x] Aviv recorded the changed posting rules and ran `dev` again (`192acb2`, `d183ecd`). It auto-posted 83 of 100.
+
+#### Blockers / Decisions
+- Decision: a missing date does not block, and the USD 200 limit applies only if a currency is found ([amendments](../eval/contract-changes.md)). The team changed this after seeing the `dev` result.
+- Blocker: `dev` has no date or currency labels, so C1 is inconclusive.
+
+#### Next
+| Task | Owner | Target date |
+| ---- | ----- | ----------- |
+| Compare the 12 amount mismatches with the images | Gal, Aviv | 2026-12-30 |
+| Label the 30 blind receipts | Gal, Ido | 2026-12-30 |
+
 ### 2026-12-30 - Prediction for the single `test` run
 
 `test` is scored once, with the uncompiled program, 0 arithmetic retries and the current posting rules. The run starts only after Aviv and Ido agree that the system is final. Nobody has run the system on `test`.
