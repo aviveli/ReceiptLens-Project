@@ -35,3 +35,38 @@ The [scorer](eval/harness/scoring.py) compares line totals as a multiset, ignori
 | 91 | Unmatched line totals | `[]` | `[909]` |
 | 92 | Tax | `2091` | `None` |
 | 96 | Unmatched line totals | `[]` | `[13636]` |
+
+## 2026-12-30 - Team triage of the amount mismatches
+
+Gal and Aviv compared the 12 mismatches above with the receipt images. This table copies their answers unedited from the review form (saved 2026-12-30 11:22 UTC). The agent only formatted it and counted.
+
+| Dev row | Who is wrong | Failure category (reviewers' words) | Should it block auto-post? | Notes |
+| ---: | --- | --- | --- | --- |
+| 3 | Neither | pb1 is tax, the model probably didnt know | no | maybe tax shouldnt be mandatory, and if it is, we should check how they name tax field. |
+| 4 | Model | the model didnt understand the Total line | yes | we need to discuss what subtotal is. the block is needed only because the model didnt get the total line. |
+| 37 | CORD | didnt mention the gyro | no | CORD is important, but not perfect |
+| 47 | Model | ignored the total | yes | it can block only if the model didnt get it. but it should have get it |
+| 48 | Model | the model didnt know the tax field term. | yes | it should be blocked because it didnt get the tax term right. |
+| 53 | Neither | no failure | no | it mentioned all the items, even the free one. thats ok. |
+| 69 | Model | it calculated the tax itself, instead of reading the line. | yes | it should have read the receipt better, and it just decided to calculate manually even though it was written and had service as well. it affected the total. |
+| 71 | CORD | the CORD didnt mention existed item our model did mention | no | CORD isnt ground truth. |
+| 84 | CORD | again the CORD didnt mention every item as it should | no | CORD is not perfect |
+| 91 | CORD | same again - the CORD didnt mention items. | no | CORD is not perfect. |
+| 92 | Model | not detecting the relevant tax term field | yes | it didnt know what term to refer as tax. |
+| 96 | CORD | mention items | no | the model won the CORD annotation.  |
+
+| Outcome | Receipts | Rows |
+| --- | ---: | --- |
+| Model wrong | 5 | 4, 47, 48, 69, 92 |
+| CORD wrong | 5 | 37, 71, 84, 91, 96 |
+| Neither wrong | 2 | 3, 53 |
+
+Rows 29 and 49 have no CORD total. The reviewers confirmed that their totals and amounts are correct and that the name differences are formatting only.
+
+If the review is accepted, amounts are correct on 78 of the 83 auto-posts (94.0%, 95% Wilson CI: 86.7% to 97.4%), compared with 71/83 against CORD alone. This is not C1: it covers amounts only, and the reviewers did not check 69 of the 71 receipts that matched CORD (all except rows 29 and 49). The lower bound would still be below the 90% Must.
+
+**TEAM: to decide**
+
+- Row 3 is marked "neither", but its category says the model did not recognize PB1 as tax. If the model is wrong, the count is 77/83.
+- The reviewers want rows 4, 47, 48, 69 and 92 blocked. Which rule or prompt change would do that, and what does it cost in auto-post rate?
+- The measurement after that change.
