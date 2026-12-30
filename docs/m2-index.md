@@ -31,9 +31,9 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 26 | Judge | [Built](../eval/judge/judge.py) and calibrated | Ido | Gal |
 | 27 | [Calibration](../eval/judge/calibration.md) | Run once; the judge is not good enough | Ido | Aviv |
 | 28 | [Evaluation report](m2-eval-report.md) | Draft | Gal | Aviv |
-| 29 | [Journal](journal.md) | 29 and 30 December added; chat exports missing | Aviv | Ido |
+| 29 | [Journal](journal.md) | 29 and 30 December added | Aviv | Ido |
 | 30 | [Improvement log](../improvement-log.md) | In progress | Aviv | Gal |
 | 31 | [Hook experiment](m2-hook-experiment.md) | Done | Gal | Ido |
-| 32 | [Session history](../history/) | Gal's 30 December chat added; the others are missing | everyone | |
+| 32 | [Session history](../history/) | Aviv: 26 to 30 December; Gal: 30 December | everyone | |
 | 33 | [Ownership and handover](m2-ownership.md) | Split agreed; handovers held; what was asked was not recorded | Aviv | Ido |
 | 34 | Reflections, `docs/reflections/m2-<name>.md` | Missing | each student | |
