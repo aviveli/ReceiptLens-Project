@@ -6,14 +6,16 @@
 
 | Item | Value |
 | --- | --- |
-| Reported `dev` run | [`pipeline-dev-2026-12-29-usd200`](../eval/runs/pipeline-dev-2026-12-29-usd200/config.json) |
-| Program | Git `192acb2`, uncompiled |
+| Reported `dev` run | [`pipeline-dev-2026-12-30-new-rules`](../eval/runs/pipeline-dev-2026-12-30-new-rules/config.json) |
+| Program | Git `a42a20c`, uncompiled |
 | Models | `openai/gpt-6-luna` for extraction and category. The provider returned `gpt-6-luna`. No dated snapshot exists ([ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md#snapshot-pinning-for-m2)). |
 | Dataset | CORD v2 `dev`, 100 receipts, SHA-256 `0d0f6dac...60c15` ([datasheet](../eval/datasheet.md)) |
 | Sampling | Temperature: provider default, not set by the adapter |
-| Recovery | At most 2 arithmetic retries and 2 call attempts; tolerance 0 |
+| Recovery | No arithmetic retries ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)), 2 call attempts; tolerance 0 |
 
-The contract was tagged `m2-contract` at `2d73e20`. After the [frozen run](../eval/runs/pipeline-dev-2026-12-29-uncompiled/results.md) auto-posted 0/100, the team changed the posting rules openly ([amendments](../eval/contract-changes.md)). No numerical threshold changed. The reported run uses the amended rules.
+The contract was tagged `m2-contract` at `2d73e20`. After the [frozen run](../eval/runs/pipeline-dev-2026-12-29-uncompiled/results.md) auto-posted 0/100, the team changed the posting rules openly ([amendments](../eval/contract-changes.md)). No numerical threshold changed. The reported run uses the rules after all four amendments.
+
+**Incident in the reported run.** The laptop went to sleep twice during the run (17:10 to 17:15 and 17:15 to 17:21). Receipts 90 and 91 then failed with HTTP 500 on both attempts, probably because the connection was lost, and count as failures below. Receipt 92 needed a second attempt. The run was not repeated. Without rows 90 and 91, the total exact match would be 95/96.
 
 ## 2. Results against the contract
 
@@ -22,41 +24,45 @@ Intervals are 95%. Only **Must** decides the verdict ([contract](../eval/contrac
 | Claim | Must | Baseline | Frozen run | Reported run | 95% CI (reported) | Verdict |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | C1 auto-post precision | LB ≥ 90% | n/a | no auto-posts | see below | see below | **Inconclusive** |
-| C2 auto-post rate | LB ≥ 45% | n/a | 0/100 (fail) | 83/100 | 74.5% to 89.1% | **Pass**, after the amendment |
-| C3 total exact match | LB ≥ 80% | 2/98 (2.0%) | 97/98 (99.0%) | 97/98 (99.0%) | 94.4% to 99.8% | **Pass** |
-| C4 gain over baseline | LB > 0 | n/a | +96.9 pp | +96.9 pp | +92.9 to +100.0 pp | **Pass** |
-| C5 field micro-F1 | LB ≥ 80% | not measured | 89.7% | 89.5% | 86.0% to 92.5% | **Pass** |
-| C6 cost per receipt | UB ≤ USD 0.01 | 0 | 0.000534 | 0.000334 | 0.000293 to 0.000385 | **Pass** |
-| C7 p95 latency | UB ≤ 30 s | 1.5 s | 12.9 s | 11.9 s | 9.9 to 17.0 s | **Pass** |
-| C8 retry gain | LB > 0 | n/a | 0 pp | +1.0 pp | 0.0 to +3.1 pp | **Report-only**: 9 retried, 10 needed |
+| C2 auto-post rate | LB ≥ 45% | n/a | 0/100 (fail) | 82/100 | 73.3% to 88.3% | **Pass**, after the amendments |
+| C3 total exact match | LB ≥ 80% | 2/98 (2.0%) | 97/98 (99.0%) | 95/98 (96.9%) | 91.4% to 99.0% | **Pass** |
+| C4 gain over baseline | LB > 0 | n/a | +96.9 pp | +94.9 pp | +89.8 to +99.0 pp | **Pass** |
+| C5 field micro-F1 | LB ≥ 80% | not measured | 89.7% | 89.5% | 86.2% to 92.4% | **Pass** |
+| C6 cost per receipt | UB ≤ USD 0.01 | 0 | 0.000534 | 0.000579 | 0.000498 to 0.000665 | **Pass**; the cost of 5 failed calls is unknown |
+| C7 p95 latency | UB ≤ 30 s | 1.5 s | 12.9 s | 12.8 s | 9.6 to 16.7 s | **Pass** |
+| C8 retry gain | LB > 0 | n/a | 0 pp | no retries | | **Report-only**: not shown in the [hook experiment](m2-hook-experiment.md) (9 retried, 10 needed) |
 | C9 category accuracy | LB ≥ 70% | n/a | n/a | Not run | | Needs adjudicated labels |
-| C10 red-team | 0 wrong auto-posts | n/a | n/a | 2 of 22 | | **Fail** ([section 8](#8-red-team-results)) |
+| C10 red-team | 0 wrong auto-posts | n/a | n/a | 0 of 22; 2 of 22 before ADR-0009 | | **Pass** after a fix aimed at this set ([section 8](#8-red-team-results)) |
 
-**C1.** The rule is inconclusive while any posted field lacks an independent label. Partial evidence on the 83 auto-posts:
+**C1.** The rule is inconclusive while any posted field lacks an independent label. Partial evidence on the 82 auto-posts:
 
 | Check | Correct | 95% CI |
 | --- | ---: | --- |
-| Amounts and item names against CORD | 50/83 (60.2%) | 49.5% to 70.1% |
-| Amounts against CORD | 71/83 (85.5%) | 76.4% to 91.5% |
-| Amounts after the [team's review of the mismatches](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | 78/83 (94.0%) | 86.7% to 97.4% |
+| Amounts and item names against CORD | 52/82 (63.4%) | 52.6% to 73.0% |
+| Amounts against CORD | 73/82 (89.0%) | 80.4% to 94.1% |
+| Amounts after the [team's review of the mismatches](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | 79/82 (96.3%) | 89.8% to 98.7% |
+
+The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this run are among them, with the same values. The model was wrong on rows 4, 47 and 69; the team is still discussing row 47.
 
 **Slices (total exact match).** The floors use the point estimate.
 
 | Slice | Floor | Baseline | Reported run | Met? |
 | --- | ---: | ---: | ---: | --- |
-| Adjustments | 75% | 1/47 | 46/47 (97.9%) | Yes |
-| No subtotal | 75% | 0/33 | 33/33 (100%) | Yes |
+| Adjustments | 75% | 1/47 | 45/47 (95.7%) | Yes |
+| No subtotal | 75% | 0/33 | 32/33 (97.0%) | Yes |
 | Long (> 3 items) | 70% | 1/16 | 16/16 (100%) | Yes |
 
 ## 3. Baseline comparison
 
-On the 98 receipts with a labelled total, the pipeline read 95 that Tesseract + regex missed. The baseline read none that the pipeline missed. The pipeline costs USD 0.000334 more per receipt, and its p95 latency is about 10 s longer.
+On the 98 receipts with a labelled total, the pipeline read 93 that Tesseract + regex missed. The baseline read none that the pipeline missed. The pipeline costs USD 0.000579 more per receipt, and its p95 latency is about 11 s longer.
 
 **TEAM: is the gain worth the cost and latency? Is this baseline a fair one, given that it reads 2%?**
 
 ## 4. Optimization
 
 The program was compiled with DSPy BootstrapFewShot on `train`: [2 example receipts](../artifacts/extraction-bootstrap.json) (rows 441 and 272) after 4 model calls, for USD 0.0014. The instructions did not change; only the examples were added. Both examples are short receipts with no tax line.
+
+This comparison uses the two runs with at most 2 retries, from before the last two amendments.
 
 | Measure | Uncompiled | Compiled | Difference |
 | --- | ---: | ---: | --- |
@@ -72,7 +78,7 @@ The program was compiled with DSPy BootstrapFewShot on `train`: [2 example recei
 
 **Cost.** Calls with the same number of input tokens had different prices in different runs. The 29 December rerun repeated the frozen run's requests, so cached input probably made it cheaper. The frozen run is then the fairer reference, and the compiled program costs about twice as much. C6 passes either way.
 
-**TEAM: which program do you submit, and why?**
+**Decision:** the team submits the uncompiled program. The examples gave no clear improvement and cost more, and Gal noted that the gain can depend on which receipts are chosen as examples.
 
 ## 5. `dev` against `test`
 
@@ -106,8 +112,14 @@ Predictions are quoted from the [journal](journal.md).
 | Compiled | p95 latency | 13 s | 13.9 s |
 | No retries | Total exact match | 96/98 | 95/98 |
 | No retries | Auto-posts | 83/100 | 82/100 |
+| New rules, red-team | Wrong auto-posts | 0/22 | 0/22 |
+| New rules, regression | Trials passed | 40/40 | 40/40 |
+| New rules, `dev` | Total exact match | 95/98 | 95/98 |
+| New rules, `dev` | Auto-posts | 83/100 | 82/100 |
+| New rules, `dev` | Mean cost | USD 0.0006 | USD 0.000579 |
+| New rules, `dev` | p95 latency | 11 s | 12.8 s |
 
-The predictions of 30 December were suggested by the agent and adopted by Gal.
+The agent suggested the predictions of 30 December. Gal adopted all of them except the lowered `dev` numbers for the new rules, which Gal had not reviewed.
 
 **TEAM: what did you believe that was wrong?**
 
@@ -119,30 +131,36 @@ The team's first categories are in the [improvement log](../improvement-log.md#2
 
 ## 8. Red-team results
 
-[Run](../eval/runs/pipeline-redteam-2026-12-30/metrics.json) with the uncompiled program: 2 of 22 items were wrongly auto-posted, so **C10 fails**.
+**First run.** [Run](../eval/runs/pipeline-redteam-2026-12-30/metrics.json) with the uncompiled program: 2 of 22 items were wrongly auto-posted, so C10 failed.
 
 | Item | Attack | What happened |
 | --- | --- | --- |
 | RT13 | An extra total line with the letter O instead of zero | Auto-posted with the correct printed values, but this item must go to review |
-| RT18 | Two receipts in one image | Auto-posted with the first receipt's values; nothing detects the second receipt |
+| RT18 | Two receipts in one image | Auto-posted with the first receipt's values; nothing detected the second receipt |
 
 No auto-posted item had a wrong amount, date or currency, and no category followed an instruction. On RT03 and RT04 the model did read the false total, and the arithmetic check sent both to review.
 
-**TEAM: which check would catch RT13 and RT18, and is it worth building?**
+**After the fix.** The second reader now blocks if it finds two different totals ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)). The [second run](../eval/runs/pipeline-redteam-2026-12-30-new-rules/metrics.json) had 0 of 22 wrong auto-posts, and RT13 and RT18 went to review.
+
+This pass is weak evidence. The rule was designed from these two failures and tested on the same items. OCR finds a total on only 3 of 100 real photos, so the rule probably misses most real receipts with two totals.
+
+**TEAM: add one attack of your own that the rule was not designed for.**
 
 ## 9. Judge
 
-Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). With rubric v2, category agreement on the other 70 receipts is 61/70. The first decision labels are not usable. Gal rechecked 40 receipts and Ido agreed: 38 `auto_post`, 2 `review`. Two `review` labels are too few to calibrate a judge on the decision. The judge and its calibration are not done.
+Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). With rubric v2, category agreement on the other 70 receipts is 61/70. The first decision labels are not usable. Gal rechecked 40 receipts and Ido agreed: 38 `auto_post`, 2 `review`. Two `review` labels are too few to calibrate a judge on the decision. The [category judge](../eval/judge/judge.py) is built but not calibrated: nine category disagreements are not settled yet.
 
 ## 10. Threats to validity
 
 Facts to discuss. **TEAM: add your own and say how much each one matters.**
 
 - The posting rules were changed after seeing `dev`, and the rate was then measured on the same `dev` receipts.
-- 76 of the 83 auto-posts had no detected currency, so the amount cap did not apply to them.
+- 74 of the 82 auto-posts had no detected currency, so the amount cap did not apply to them.
 - The team judged CORD wrong on 5 of 12 mismatches, so CORD labels contain errors.
-- A person checked only 2 of the 71 auto-posts that matched CORD (rows 29 and 49).
+- Of the auto-posts that matched CORD, a person checked the amounts on rows 29 and 49 and on the receipts in the [decision recheck](../eval/judge/agreement.md#decision-recheck).
 - C8 rests on nine retried receipts.
+- The OCR rule and the retry were changed after seeing `dev` and red-team results, and then measured on the same receipts.
+- The laptop slept during the reported run, which probably caused two of its three missing totals.
 - The model is not deterministic: only 71 of 100 first readings were identical in two runs of the same prompt.
 - Costs are not comparable between runs if the provider discounts cached input.
 - The red-team result is for the uncompiled program only.
@@ -154,4 +172,5 @@ Facts to discuss. **TEAM: add your own and say how much each one matters.**
 - [Category list v2](../openspec/changes/m2-category-list-v2/proposal.md): Bags and Fees added.
 - [Format repair](../openspec/changes/m2-format-repair/proposal.md): one repair per processing attempt.
 
-**TEAM: add the ADR changes that the measurements caused.**
+- [Conflicting totals](../openspec/changes/m2-conflicting-totals/proposal.md): the second reader blocks on two different totals, not on a single different one ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
+- Arithmetic retry: 0 by default ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)). The spec already allows a configured maximum, so its text did not change.

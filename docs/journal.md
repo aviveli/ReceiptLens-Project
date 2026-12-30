@@ -16,7 +16,7 @@ The rules changed after the runs below: OCR blocks only on conflicting totals (A
 - `dev` auto-posts: 83 of 100 (was 84 with the retry)
 - `dev` cost and latency: USD 0.0006 per receipt, p95 11 s
 
-**Observed** (after the runs, link to eval/runs/...):
+**Observed** (after the runs, link to eval/runs/...): [Red-team](../eval/runs/pipeline-redteam-2026-12-30-new-rules/metrics.json): 0 of 22 wrongly auto-posted. [Regression](../eval/runs/regression-regression-2026-12-30-2/summary.json): 40 of 40. [`dev`](../eval/runs/pipeline-dev-2026-12-30-new-rules/metrics.json): 95 of 98 totals, 82 of 100 auto-posts, USD 0.00058 per receipt, p95 12.8 s. The laptop slept during the `dev` run, and receipts 90 and 91 failed with HTTP 500, so the totals matched the prediction partly for a reason nobody predicted.
 
 **What I believed that was wrong:** TEAM:
 

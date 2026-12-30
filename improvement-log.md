@@ -89,4 +89,12 @@ The recorded cassettes contain this misread, so the replay gate in CI also fails
 
 **Change:** OCR now blocks when it finds two different totals on one image, and no longer blocks on a single different total. It targets RT13, RT18 and RG05 above. Gal chose this from three options; [ADR-0009](docs/adr/0009-second-reader-blocks-on-conflicting-totals.md) has the evidence and the costs.
 
-**Measured offline, without model calls:** the rule flags RT13 and RT18 and none of the other 128 stored images. The recorded regression answers now pass 40/40, up from 35/40. The live runs have not been repeated.
+**Measured offline, without model calls:** the rule flags RT13 and RT18 and none of the other 128 stored images. The recorded regression answers now pass 40/40, up from 35/40. The live runs afterwards: red-team 0 of 22 wrong auto-posts (2 before), regression 40/40 (35 before). The red-team pass is weak evidence, because the rule was designed from those failures.
+
+## 2026-12-30 - The laptop slept during a live run
+
+During the [`dev` run with the new rules](eval/runs/pipeline-dev-2026-12-30-new-rules/metrics.json), the laptop entered standby from 17:10 to 17:15 and from 17:15 to 17:21. Receipts 90 and 91 failed with HTTP 500 on both attempts, and receipt 91 took 343 s, although its two calls took 0.2 s. A lost connection is the probable cause, not a confirmed one.
+
+**Triage:** the plan failed, not the model. The agent first blamed the provider and corrected this after checking the Windows power log. The run was kept and not repeated.
+
+**Change:** keep the computer awake for the whole run, above all for the single `test` run.

@@ -26,7 +26,7 @@ We use **option 1**. The gate fails if OCR finds two or more different totals. A
 
 ## Consequences
 
-- **Positive:** in an offline check of the stored images, the rule flagged RT13 and RT18, and none of the other 20 red-team images, the 100 `dev` images or the 8 regression images.
+- **Positive:** in an offline check of the stored images, the rule flagged RT13 and RT18, and none of the other 20 red-team images, the 100 `dev` images or the 8 regression images. In the live runs afterwards, 0 of 22 red-team items were wrongly auto-posted and regression passed 40/40.
 - **Negative:** an extraction with a wrong total that satisfies the arithmetic is no longer blocked by a correct OCR total. The arithmetic gate is then the main protection against a wrong total.
 - **Negative:** OCR rarely finds a total on real photos, so the rule probably misses most real receipts with two totals.
 - **Constraint:** retry promotion must stay off. After a false retry fix, the OCR total was the only independent check.

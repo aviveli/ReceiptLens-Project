@@ -22,8 +22,8 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 17 | [Contract amendments](../eval/contract-changes.md) | Four entries | Gal | Aviv |
 | 18 | [Harness](../eval/harness/) | Done | Gal | Ido |
 | 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Regression rule undecided; replay passes 40/40 after ADR-0009 | Gal | Aviv |
-| 20 | [Regression set](../eval/sets/regression/) | Live run 35/40; repeat it with the new second-reader rule | Gal | Ido |
-| 21 | [Red-team set](../eval/sets/redteam/README.md) | Run: 2 of 22 wrongly auto-posted; repeat it with the new second-reader rule | Gal | Ido |
+| 20 | [Regression set](../eval/sets/regression/) | 40/40 after ADR-0009; 35/40 before | Gal | Ido |
+| 21 | [Red-team set](../eval/sets/redteam/README.md) | 0 of 22 wrongly auto-posted after ADR-0009; 2 before | Gal | Ido |
 | 22 | [Runs](../eval/runs/) | `test` missing | Gal | Ido |
 | 23 | [Rubric](../eval/judge/rubric.md) | v2 agreed; v1 in Git history | Ido | Aviv |
 | 24 | [Human labels](../eval/judge/labels/) | All 100 labelled by Gal and Ido; decisions rechecked on 40 by Gal, agreed by Ido | Ido | Aviv |
