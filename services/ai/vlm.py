@@ -2,7 +2,7 @@
 
 import logging
 from base64 import b64encode
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from math import isfinite
@@ -204,8 +204,9 @@ class _ModelAdapter:
         parse: Callable[[str], _Parsed],
         max_tokens: int,
         repair_hint: Callable[[ValidationError], str] | None = None,
+        demos: Sequence[dict[str, Any]] = (),
     ) -> ModelReading[_Parsed]:
-        messages = self._adapter.format(signature, demos=[], inputs=inputs)
+        messages = self._adapter.format(signature, demos=list(demos), inputs=inputs)
         schema = _response_schema(contract, schema_name)
         attempt = current_call_attempt()
         with self._tracer.start_as_current_span(
@@ -294,6 +295,10 @@ class _ModelAdapter:
 class LiteLLMReceiptExtractor(_ModelAdapter):
     _default_timeout = 20.0
 
+    def __init__(self, model: str = DEFAULT_MODEL, *, demos: Sequence[dict[str, Any]] = (), **kwargs: Any) -> None:
+        super().__init__(model, **kwargs)
+        self._demos = tuple(demos)  # compiled few-shot examples, for the first read only
+
     def read(self, image: bytes, kind: CallKind, hint: str | None) -> ModelReading[ReceiptExtraction]:
         if image.startswith(b"\x89PNG\r\n\x1a\n"):
             mime_type = "image/png"
@@ -309,6 +314,7 @@ class LiteLLMReceiptExtractor(_ModelAdapter):
         return self._request(
             signature, inputs, kind=kind, contract=_ExtractionResponse, schema_name="receipt_extraction",
             parse=_parse_extraction, max_tokens=4096, repair_hint=_validation_hint,
+            demos=self._demos if kind is CallKind.EXTRACT else (),
         )
 
 

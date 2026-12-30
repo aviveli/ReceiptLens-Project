@@ -49,6 +49,8 @@ class RunConfig:
     posting: dict[str, Any] | None = None
     sampling: dict[str, Any] = field(default_factory=lambda: {"temperature": "provider default (not set by the adapter)"})
     label: str | None = None
+    program: str | None = None  # compiled program artifact; None = uncompiled
+    program_sha256: str | None = None
 
 
 def _git(*args: str) -> str:
