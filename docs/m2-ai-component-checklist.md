@@ -252,7 +252,7 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | 🟡 | Evaluation report, all 11 sections of §4.5 — facts drafted; `TEAM:` fields open | `docs/m2-eval-report.md` (#28) | |
 | ⬜ | Update OpenSpec for the AI component and evaluation; mark untouched M1 requirements | `openspec/` (#1) | |
 | ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
-| ⬜ | ADR: decomposition of the AI component | `docs/adr/0010-ai-decomposition.md` (#3) | |
+| ⬜ | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
 | ⬜ | ADR: threshold derivation (finalize the draft) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | |
 | ⬜ | ADR: judge design | Step 3 (#3) | |
 | ⬜ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |

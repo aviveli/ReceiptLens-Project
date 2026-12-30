@@ -21,9 +21,9 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 16 | [Threshold contract](../eval/contract.yaml) | Tagged `m2-contract` | Gal | Aviv |
 | 17 | [Contract amendments](../eval/contract-changes.md) | Two entries | ? | ? |
 | 18 | [Harness](../eval/harness/) | Done | Gal | ? |
-| 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Regression rule undecided; the gate fails on RG05 | Gal | Aviv |
-| 20 | [Regression set](../eval/sets/regression/) | 35/40 passed; RG05 fails | Gal | ? |
-| 21 | [Red-team set](../eval/sets/redteam/README.md) | Run: 2 of 22 wrongly auto-posted | Gal | ? |
+| 19 | [Gating policy](../eval/gating.md) and [CI](../.github/workflows/eval-gate.yml) | Regression rule undecided; replay passes 40/40 after ADR-0009 | Gal | Aviv |
+| 20 | [Regression set](../eval/sets/regression/) | Live run 35/40; repeat it with the new second-reader rule | Gal | ? |
+| 21 | [Red-team set](../eval/sets/redteam/README.md) | Run: 2 of 22 wrongly auto-posted; repeat it with the new second-reader rule | Gal | ? |
 | 22 | [Runs](../eval/runs/) | `test` missing | ? | ? |
 | 23 | [Rubric](../eval/judge/rubric.md) | v2 agreed; v1 in Git history | ? | ? |
 | 24 | [Human labels](../eval/judge/labels/) | All 100 labelled by Gal and Ido; decisions rechecked on 40 by Gal, agreed by Ido | ? | ? |
