@@ -64,19 +64,23 @@ Both labellers used [rubric v2](rubric.md). The files are kept as submitted.
 
 The drafting set is not a clean test: rows 5, 6, 17, 62 and 89 are answered in the rubric, and some of its receipts were in the mismatch review.
 
-### Category disagreements to settle
+### Category disagreements, settled
 
 | Row | Gal | Ido | Settled label |
 | ---: | --- | --- | --- |
-| 17 | Groceries | Food & Dining | TEAM: |
-| 22 | Groceries | Food & Dining | TEAM: |
-| 23 | Food & Dining | Groceries | TEAM: |
-| 29 | Health | Food & Dining | TEAM: |
-| 32 | Food & Dining | Groceries | TEAM: |
-| 38 | UNCATEGORIZED | Food & Dining | TEAM: |
-| 84 | Food & Dining | Groceries | TEAM: |
-| 89 | Food & Dining | Groceries | TEAM: |
-| 98 | Shopping | Food & Dining | TEAM: |
+| 17 | Groceries | Food & Dining | Groceries |
+| 22 | Groceries | Food & Dining | Groceries |
+| 23 | Food & Dining | Groceries | Food & Dining |
+| 29 | Health | Food & Dining | Health |
+| 32 | Food & Dining | Groceries | Food & Dining |
+| 38 | UNCATEGORIZED | Food & Dining | UNCATEGORIZED |
+| 84 | Food & Dining | Groceries | Food & Dining |
+| 89 | Food & Dining | Groceries | Food & Dining |
+| 98 | Shopping | Food & Dining | Shopping |
+
+Settled on 2026-12-30 by adopting Gal's label on every row. Gal reports that Ido approved.
+
+Two settled labels do not follow rubric v2 as written: C7 puts drinks and desserts under Food & Dining, but row 17 (a lemonade) and row 22 (`RedVelvet Nutella`) are settled as Groceries. **TEAM: change the rule or the two labels, and say why.** The rubric was not changed before the judge was calibrated.
 
 ### The decision labels are not usable
 
