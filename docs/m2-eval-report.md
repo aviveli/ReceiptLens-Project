@@ -31,7 +31,7 @@ Intervals are 95%. Only **Must** decides the verdict ([contract](../eval/contrac
 | C6 cost per receipt | UB ≤ USD 0.01 | 0 | 0.000534 | 0.000579 | 0.000498 to 0.000665 | **Pass**; the cost of 5 failed calls is unknown |
 | C7 p95 latency | UB ≤ 30 s | 1.5 s | 12.9 s | 12.8 s | 9.6 to 16.7 s | **Pass** |
 | C8 retry gain | LB > 0 | n/a | 0 pp | no retries | | **Report-only**: not shown in the [hook experiment](m2-hook-experiment.md) (9 retried, 10 needed) |
-| C9 category accuracy | LB ≥ 70% | n/a | n/a | Not run | | Needs adjudicated labels |
+| C9 category accuracy | LB ≥ 70% | n/a | n/a | 81/100 | 72.2% to 87.5% | **Pass**, but see the note on C9 |
 | C10 red-team | 0 wrong auto-posts | n/a | n/a | 0 of 22; 2 of 22 before ADR-0009 | | **Pass** after a fix aimed at this set ([section 8](#8-red-team-results)) |
 
 **C1.** The rule is inconclusive while any posted field lacks an independent label. Partial evidence on the 82 auto-posts:
@@ -43,6 +43,8 @@ Intervals are 95%. Only **Must** decides the verdict ([contract](../eval/contrac
 | Amounts after the [team's review of the mismatches](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | 79/82 (96.3%) | 89.8% to 98.7% |
 
 The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this run are among them, with the same values. The model was wrong on rows 4, 47 and 69; the team is still discussing row 47.
+
+**C9.** The category matches the settled human label on 81 of 100 receipts. This does not show that the categorization is useful: 87 of the 100 labels are Food & Dining, so a rule that always answers Food & Dining would score 87/100. Of the 19 errors, 14 are Food & Dining receipts that the pipeline put in Groceries or another category. One error is receipt 91, which failed during the interrupted run.
 
 **Slices (total exact match).** The floors use the point estimate.
 
@@ -148,7 +150,9 @@ This pass is weak evidence. The rule was designed from these two failures and te
 
 ## 9. Judge
 
-Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). With rubric v2, category agreement on the other 70 receipts is 61/70. The first decision labels are not usable. Gal rechecked 40 receipts and Ido agreed: 38 `auto_post`, 2 `review`. Two `review` labels are too few to calibrate a judge on the decision. The [category judge](../eval/judge/judge.py) is built but not calibrated: nine category disagreements are not settled yet.
+Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). With rubric v2, category agreement on the other 70 receipts is 61/70. The first decision labels are not usable. Gal rechecked 40 receipts and Ido agreed: 38 `auto_post`, 2 `review`. Two `review` labels are too few to calibrate a judge on the decision. All category disagreements are settled with Gal's labels.
+
+The [category judge](../eval/judge/judge.py) agreed with the settled labels on 44 of 50 calibration receipts (κ 0.415), as often as Gal and Ido agreed with each other. It accepted 2 of 7 wrong pipeline categories, more than the quarter allowed by the rule set before the run, and missed all 3 Groceries receipts. It is **not good enough** to replace human labels, and no claim depends on it. See the [calibration report](../eval/judge/calibration.md).
 
 ## 10. Threats to validity
 

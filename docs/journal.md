@@ -16,7 +16,7 @@ The category judge agreed with the settled labels on 44 of the 50 [practice rece
 
 **Rule set before the run** (AI-suggested): the judge is good enough for category claims only if it agrees with the settled labels at least as often as Gal and Ido agreed with each other on the same receipts (44 of 50), and accepts at most a quarter of the wrong pipeline categories.
 
-**Observed** (after the run, link to eval/judge/results/...):
+**Observed** (after the run, link to eval/judge/results/...): [Calibration](../eval/judge/results/calibrate-2026-12-30-1.json): 44 of 50 the same, κ 0.415. The judge accepted 2 of 7 wrong pipeline categories (28.6%), so it did not meet the rule. Only 3 of the 6 disagreements were between Food & Dining and Groceries.
 
 **What I believed that was wrong:** TEAM:
 

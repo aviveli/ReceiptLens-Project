@@ -17,9 +17,9 @@ This file is the team's single list of M2 tasks: what is done, what is left, and
 |---|---:|---:|---:|
 | 1. AI component | 15 | 0 | 0 |
 | 2. Evaluation suite | 15 | 1 | 2 |
-| 3. Labels, κ and judge | 4 | 2 | 4 |
+| 3. Labels, κ and judge | 6 | 4 | 0 |
 | 4. Optimize, run, experiment | 4 | 2 | 1 |
-| 5. Report and documents | 1 | 1 | 8 |
+| 5. Report and documents | 1 | 2 | 7 |
 | 6. Process records and submission | 0 | 2 | 7 |
 
 ## Rules that apply throughout
@@ -228,10 +228,10 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | ✅ | Resolve disagreements; revise the rubric; commit v2 | `eval/judge/rubric.md` (#23). Do next 14 | |
 | ✅ | Glossary terms settled by the disagreements, with links | `docs/glossary.md` (#2) | |
 | 🟡 | Label up to ≥ 100 items each; κ again — 100 each; category κ 0.452 on round 2; decision recheck by Gal, agreed by Ido | `eval/judge/labels/` (#24) | |
-| ⬜ | Agreement report | `eval/judge/agreement.md` (#25) | |
-| ⬜ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
-| ⬜ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
-| ⬜ | Judge-design ADR | `docs/adr/0010-judge-design.md` (#3) | |
+| 🟡 | Agreement report | `eval/judge/agreement.md` (#25) | |
+| ✅ | **Only then:** the judge program; judge model ≠ generator, or explain why | `eval/judge/` (#26) | |
+| ✅ | Tune on part of the labels; calibrate on the rest | `eval/judge/calibration.md` (#27) | |
+| 🟡 | Judge-design ADR | `docs/adr/0010-judge-design.md` (#3) | |
 
 ### Step 4: Optimize, run and experiment
 
@@ -254,7 +254,7 @@ The dimension is **expense category** and the **auto-post vs. needs review** dec
 | ✅ | ADR: provider and model choice | [ADR-0006](adr/0006-model-provider-low-cost-hosted-vlm.md) (#3) | |
 | ⬜ | ADR: decomposition of the AI component | `docs/adr/0011-ai-decomposition.md` (#3) | |
 | ⬜ | ADR: threshold derivation (finalize the draft) | [ADR-0008](adr/0008-threshold-derivation.md) (#3) | |
-| ⬜ | ADR: judge design | Step 3 (#3) | |
+| 🟡 | ADR: judge design | Step 3 (#3) | |
 | ⬜ | Verifiability: each AI requirement → claim, ladder rung, eval artifact | `docs/verifiability.md` (#4) | |
 | ⬜ | Glossary: degraded modes, rubric labels, failure categories | `docs/glossary.md` (#2) | |
 | ⬜ | First versions: critique link, accepted **and rejected** changes | `docs/m2-first-versions.md` (#8) | |

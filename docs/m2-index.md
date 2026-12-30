@@ -6,7 +6,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | --- | --- | --- | --- | --- |
 | 1 | [Specification](../openspec/changes/) | Needs an update for the evaluation | Ido | Gal |
 | 2 | [Glossary](glossary.md) | Needs the M2 terms | Ido | Aviv |
-| 3 | [ADRs](adr/) | Provider (0006) and thresholds (0008) exist; OCR (0009) and retry (0012) decisions added; judge (0010) and decomposition (0011) are missing | Aviv | Gal |
+| 3 | [ADRs](adr/) | Provider (0006) and thresholds (0008) exist; OCR (0009) and retry (0012) decisions and judge (0010) decisions added; decomposition (0011) is missing | Aviv | Gal |
 | 4 | [Verifiability](verifiability.md) | Needs the claim mapping | Ido | Gal |
 | 5 | [Component code](../services/ai/) | Done | Aviv | Gal |
 | 6, 7 | [Decomposition and degradation](m2-decomposition.md) | Needs the amended date and amount rules | Aviv | Ido |
@@ -28,8 +28,8 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 23 | [Rubric](../eval/judge/rubric.md) | v2 agreed; v1 in Git history | Ido | Aviv |
 | 24 | [Human labels](../eval/judge/labels/) | All 100 labelled by Gal and Ido; decisions rechecked on 40 by Gal, agreed by Ido | Ido | Aviv |
 | 25 | [Agreement report](../eval/judge/agreement.md) | Draft | Ido | Gal |
-| 26 | Judge | [Built](../eval/judge/judge.py); not calibrated | Ido | Gal |
-| 27 | Calibration, `eval/judge/calibration.md` | Missing | Ido | Aviv |
+| 26 | Judge | [Built](../eval/judge/judge.py) and calibrated | Ido | Gal |
+| 27 | [Calibration](../eval/judge/calibration.md) | Run once; the judge is not good enough | Ido | Aviv |
 | 28 | [Evaluation report](m2-eval-report.md) | Draft | Gal | Aviv |
 | 29 | [Journal](journal.md) | Needs the 29 and 30 December sessions | Aviv | Ido |
 | 30 | [Improvement log](../improvement-log.md) | In progress | Aviv | Gal |
