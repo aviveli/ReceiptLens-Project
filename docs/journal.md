@@ -26,7 +26,7 @@ The agent wrote this entry from the Git history and the chat with Gal. The times
 - [x] Gal repeated the red-team, regression and `dev` runs under the changed rules (`996b3f1`).
 - [x] Built the category judge and [calibrated it once](../eval/judge/calibration.md). It is not good enough, so no claim uses it (`42ff6a1`).
 - [x] Scored [`test` once](m2-eval-report.md#5-dev-against-test), after the prediction was committed (`32ec015`, `2dcc9e2`).
-- [ ] Date and currency labels — not done, so C1 stays inconclusive.
+- [ ] Date labels — not done, because most date text is obscured in the images. C1 stays inconclusive.
 
 #### Blockers / Decisions
 - Decision: the second reader blocks only on conflicting totals or currencies ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
@@ -67,7 +67,7 @@ The agent wrote this entry from the Git history. The times are the first and las
 
 #### Blockers / Decisions
 - Decision: a missing date does not block, and the USD 200 limit applies only if a currency is found ([amendments](../eval/contract-changes.md)). The team changed this after seeing the `dev` result.
-- Blocker: `dev` has no date or currency labels, so C1 is inconclusive.
+- Blocker: `dev` has currency labels but no date labels, so C1 is inconclusive.
 
 #### Next
 | Task | Owner | Target date |

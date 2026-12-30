@@ -41,7 +41,7 @@ No AI requirement uses property-based tests, metamorphic tests, model checking o
 | EXT-08 Model call failures | – | Example tests | [Telemetry tests](../services/ai/tests/test_ai_telemetry.py) | Tests pass; worker crashes are not built yet |
 | EXT-09 Cost and latency | C6, C7 | Evaluation | `dev` run | Both pass on `dev` and `test` |
 | DEC-01 to DEC-04, DEC-06 Gates | – | Types; example tests; runtime contracts | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [regression set](../eval/sets/regression/) | Tests and replay pass |
-| DEC-10 Auto-post precision and rate | C1, C2 | Evaluation | `dev` run; [mismatch review](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | C1 inconclusive: dates and currencies have no labels. C2 passes on `dev` and `test` |
+| DEC-10 Auto-post precision and rate | C1, C2 | Evaluation | `dev` run; [mismatch review](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | C1 inconclusive: dates have no labels; currency is correct on 80 of 82 `dev` auto-posts. C2 passes on `dev` and `test` |
 | CAT-01 to CAT-03 Category | C9 | Types; example tests; evaluation | [Pipeline tests](../services/ai/tests/test_ai_pipeline.py); [settled human labels](../eval/judge/labels/) | C9 passes at 81/100, below the 87/100 of always answering Food & Dining |
 
 The [judge](../eval/judge/calibration.md) is not evidence for any row, because it did not meet its acceptance rule. The other requirements in this document do not use AI and keep their M1 plan. The numbers come from the [evaluation report](m2-eval-report.md#2-results-against-the-contract).
@@ -493,7 +493,7 @@ The M1 gaps below are updated for M2:
 | Open definition | Effect on verification |
 |---|---|
 | Adequacy of the draft extraction-quality targets (90% total exact match and 85% field-level F1), acceptable false-repair rate and minimum retry benefit. | Settled by the [threshold contract](../eval/contract.yaml), except that the team set no maximum for false repairs. |
-| Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | The [scorer](../eval/harness/scoring.py) is frozen with the contract. Date and currency labels are **still missing**, so C1 is inconclusive. |
+| Exact annotation mapping, line-item matching, normalization and ground-truth coverage, especially date/currency and unprinted fields. | The [scorer](../eval/harness/scoring.py) is frozen with the contract. Currency labels exist for `dev`. Date labels are **still missing**, so C1 is inconclusive. |
 | Statistical CI regression rule and allowed degradation. | Implemented as described in the [gating policy](../eval/gating.md). The live check runs each case 5 times, and the limit of 90% is unchanged. |
 | Failure criteria for Item Category Map categorization from ADR-0003. | Accuracy is reported as C9. The team has **still not agreed** on a criterion for switching to LLM-only categorization. |
 

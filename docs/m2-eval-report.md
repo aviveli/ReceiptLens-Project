@@ -34,15 +34,16 @@ Intervals are 95%. Only **Must** decides the verdict ([contract](../eval/contrac
 | C9 category accuracy | LB ≥ 70% | n/a | n/a | 81/100 | 72.2% to 87.5% | **Pass**, but see the note on C9 |
 | C10 red-team | 0 wrong auto-posts | n/a | n/a | 0 of 22; 2 of 22 before ADR-0009 | | **Pass** after a fix aimed at this set ([section 8](#8-red-team-results)) |
 
-**C1.** The rule is inconclusive while any posted field lacks an independent label. Partial evidence on the 82 auto-posts:
+**C1.** The rule is inconclusive while any posted field lacks an independent label. The [currency labels](../eval/sets/date-currency/README.md) for `dev` exist, but the dates are not labelled, because most date text is obscured in the published images. No auto-posted receipt has an extracted date. Partial evidence on the 82 auto-posts:
 
 | Check | Correct | 95% CI |
 | --- | ---: | --- |
 | Amounts and item names against CORD | 52/82 (63.4%) | 52.6% to 73.0% |
 | Amounts against CORD | 73/82 (89.0%) | 80.4% to 94.1% |
+| Currency against the reviewed labels (drafted by an AI assistant, then reviewed) | 80/82 (97.6%) | 91.5% to 99.3% |
 | Amounts after the [team's review of the mismatches](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) | 81/82 (98.8%) | 93.4% to 99.8% |
 
-The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this run are among them, with the same values. The model was wrong on row 69. The first review also marked rows 4 and 47 as wrong; Gal changed both on 2026-12-30, after seeing the results ([why](../eval/judge/agreement.md#decision-recheck)). With the first review unchanged, the result is 79/82 (96.3%).
+The model reported IDR on rows 56 and 87, where the label says that no currency is printed. The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this run are among them, with the same values. The model was wrong on row 69. The first review also marked rows 4 and 47 as wrong; Gal changed both on 2026-12-30, after seeing the results ([why](../eval/judge/agreement.md#decision-recheck)). With the first review unchanged, the result is 79/82 (96.3%).
 
 **C9.** The category matches the settled human label on 81 of 100 receipts. This does not show that the categorization is useful: 87 of the 100 labels are Food & Dining, so a rule that always answers Food & Dining would score 87/100. Of the 19 errors, 14 are Food & Dining receipts that the pipeline put in Groceries or another category. One error is receipt 91, which failed during the interrupted run.
 
@@ -90,7 +91,7 @@ This comparison uses the two runs with at most 2 retries, from before the last t
 
 | Claim | Must | `dev` | `test` | 95% CI (`test`) | Gap | Verdict on `test` |
 | --- | --- | ---: | ---: | --- | ---: | --- |
-| C1 auto-post precision, amounts against CORD | LB ≥ 90% | 73/82 (89.0%) | 69/81 (85.2%) | 75.9% to 91.3% | -3.8 pp | **Inconclusive**: no date or currency labels, and mismatches not reviewed |
+| C1 auto-post precision, amounts against CORD | LB ≥ 90% | 73/82 (89.0%) | 69/81 (85.2%) | 75.9% to 91.3% | -3.8 pp | **Inconclusive**: `test` has no date or currency labels, and its mismatches are not reviewed |
 | C2 auto-post rate | LB ≥ 45% | 82/100 | 81/100 | 72.2% to 87.5% | -1 pp | **Pass** |
 | C3 total exact match | LB ≥ 80% | 95/98 (96.9%) | 91/95 (95.8%) | 89.7% to 98.4% | -1.1 pp | **Pass** |
 | C5 field micro-F1 | LB ≥ 80% | 89.5% | 87.3% | 83.7% to 90.4% | -2.2 pp | **Pass** |
