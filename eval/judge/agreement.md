@@ -20,7 +20,7 @@ python -m eval.harness kappa eval/judge/labels/round1/gal.csv eval/judge/labels/
 
 **Why κ is low while raw agreement is high.** The labels are very uneven, so κ expects a lot of agreement by chance. Both labellers chose Food & Dining on 23 of the 30 receipts. For the decision, Gal used `auto_post` on all 30 and Ido on 29. When one labeller uses a single label, observed and expected agreement are equal and κ is 0. This round therefore says little about whether the two would agree on receipts that need `review`.
 
-**TEAM: what does this κ say about how you each use the terms?**
+**What it says about the terms.** The labellers did not share a boundary between Food & Dining and Groceries: five of the six disagreements are there. Neither labeller always chose the broader term. Gal chose Groceries for bread and fruit (rows 43, 64 and 68), and Ido chose it for rows 20 and 54. Rubric v1 had no rule for bread or fresh fruit, so v2 added C7 to C9.
 
 ## Disagreements
 
@@ -80,7 +80,7 @@ The drafting set is not a clean test: rows 5, 6, 17, 62 and 89 are answered in t
 
 Settled on 2026-12-30 by adopting Gal's label on every row. Gal reports that Ido approved.
 
-Two settled labels do not follow rubric v2 as written: C7 puts drinks and desserts under Food & Dining, but row 17 (a lemonade) and row 22 (`RedVelvet Nutella`) are settled as Groceries. **TEAM: change the rule or the two labels, and say why.** The rubric was not changed before the judge was calibrated.
+Two settled labels do not follow rubric v2 as written: C7 puts drinks and desserts under Food & Dining, but row 17 (a lemonade) and row 22 (`RedVelvet Nutella`) are settled as Groceries. The team kept both labels: Gal decided to use Gal's answers on all nine rows, and Ido approved. No reason for these two rows was recorded, so they are known exceptions to C7. The rubric was not changed before the judge was calibrated.
 
 ### The decision labels are not usable
 

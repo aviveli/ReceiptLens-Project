@@ -1,6 +1,6 @@
 # M2 hook experiment: arithmetic retry (DRAFT)
 
-**Status:** run on 2026-12-30. The agent recorded the measurements. `TEAM:` fields need the team's own reasoning.
+**Status:** run on 2026-12-30. The agent recorded the measurements. The conclusion follows the team's decision in [ADR-0012](adr/0012-arithmetic-retry-off-by-default.md).
 
 ## Question and prediction
 
@@ -33,4 +33,4 @@ The same uncompiled program and 100 `dev` receipts: [0 retries](../eval/runs/pip
 
 The team turned the retry off, because it gave little and cost extra calls. See [ADR-0012](adr/0012-arithmetic-retry-off-by-default.md). The experiment does not prove that the retry never helps, because only 9 receipts were retried.
 
-**TEAM: when would keeping the retry win?**
+**When keeping the retry would win.** The team turned it off because the gain was small for the cost. It would win if a larger sample, with at least 10 retried receipts, showed a gain in correct totals. It would also win if retried results could be auto-posted safely, because the retry would then save reviews. These are the conditions in [ADR-0012](adr/0012-arithmetic-retry-off-by-default.md#revisit-when).

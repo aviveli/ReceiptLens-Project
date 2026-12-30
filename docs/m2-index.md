@@ -4,9 +4,9 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 
 | # | Document | State on 2026-12-30 | Owner | Reviewer |
 | --- | --- | --- | --- | --- |
-| 1 | [Specification](../openspec/changes/) | Draft: [evaluation change](../openspec/changes/m2-evaluation/proposal.md) added; TEAM confirms the unchanged M1 requirements | Ido | Gal |
+| 1 | [Specification](../openspec/changes/) | Draft: [evaluation change](../openspec/changes/m2-evaluation/proposal.md) added, with the unchanged M1 requirements | Ido | Gal |
 | 2 | [Glossary](glossary.md) | M2 terms added | Ido | Aviv |
-| 3 | [ADRs](adr/) | Provider (0006) and thresholds (0008) exist; OCR (0009) and retry (0012) decisions and judge (0010) decisions added; decomposition (0011) drafted, with `TEAM:` gaps | Aviv | Gal |
+| 3 | [ADRs](adr/) | Provider (0006) and thresholds (0008) exist; OCR (0009) and retry (0012) decisions and judge (0010) decisions added; decomposition (0011) written from the recorded decisions; Aviv and Ido confirm 0010 and 0011 | Aviv | Gal |
 | 4 | [Verifiability](verifiability.md) | Draft: claim mapping added; TEAM adds the course's rung names | Ido | Gal |
 | 5 | [Component code](../services/ai/) | Done | Aviv | Gal |
 | 6, 7 | [Decomposition and degradation](m2-decomposition.md) | Done | Aviv | Ido |
@@ -33,7 +33,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 28 | [Evaluation report](m2-eval-report.md) | Draft | Gal | Aviv |
 | 29 | [Journal](journal.md) | Needs the 29 and 30 December sessions | Aviv | Ido |
 | 30 | [Improvement log](../improvement-log.md) | In progress | Aviv | Gal |
-| 31 | [Hook experiment](m2-hook-experiment.md) | Done; one `TEAM:` question open | Gal | Ido |
+| 31 | [Hook experiment](m2-hook-experiment.md) | Done | Gal | Ido |
 | 32 | [Session history](../history/) | Needs the later exports | everyone | |
 | 33 | [Ownership and handover](m2-ownership.md) | Split done; handover record missing | Aviv | Ido |
 | 34 | Reflections, `docs/reflections/m2-<name>.md` | Missing | each student | |

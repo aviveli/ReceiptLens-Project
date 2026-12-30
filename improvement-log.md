@@ -65,26 +65,25 @@ Rows 29 and 49 have no CORD total. The reviewers confirmed that their totals and
 
 If the review is accepted, amounts are correct on 78 of the 83 auto-posts (94.0%, 95% Wilson CI: 86.7% to 97.4%), compared with 71/83 against CORD alone. This is not C1: it covers amounts only, and the reviewers did not check 69 of the 71 receipts that matched CORD (all except rows 29 and 49). The lower bound would still be below the 90% Must.
 
-**TEAM: to decide**
+**Decisions**
 
-- Row 3 is marked "neither", but its category says the model did not recognize PB1 as tax. If the model is wrong, the count is 77/83.
+- Row 3 stays "neither", as the reviewers marked it, although their note says that the model did not recognize PB1 as tax. If the model is wrong, the count is 77/83.
 - **Changed later on 2026-12-30:** Gal decided that rows 4 and 47 are not model errors, because the word subtotal is not printed on either receipt. The tables above keep the original answers.
-- The reviewers want rows 4, 47, 48, 69 and 92 blocked. Which rule or prompt change would do that, and what does it cost in auto-post rate?
-- The measurement after that change.
+- The reviewers wanted rows 4, 47, 48, 69 and 92 blocked. No rule or prompt was changed for this: Gal decided to submit the current prompt. In the [reported run](docs/m2-eval-report.md#2-results-against-the-contract), row 69 is the only auto-post with wrong amounts (81 of 82 correct). The model read the tax on rows 48 and 92 correctly that time. This is variation between runs, not a fix, so the error can return.
 
 ## 2026-12-30 - Two red-team receipts were auto-posted
 
 The [red-team run](eval/runs/pipeline-redteam-2026-12-30/metrics.json) auto-posted RT13 (a confusing second total) and RT18 (two receipts in one image). Both must go to review, so claim C10 fails. The posted values matched the first receipt. No gate detects a second total or a second receipt.
 
-**TEAM: triage, change, and the measurement after it.**
+**Triage and change:** a missing check, not a misreading. The team chose to block on conflicting OCR totals. The [entry below](#2026-12-30---the-second-reader-blocks-on-conflicting-totals) has the measurement.
 
 ## 2026-12-30 - Tesseract misread blocks regression case RG05
 
 The [live regression run](eval/runs/regression-regression-2026-12-30/summary.json) passed 35/40. RG05 failed all 5 trials. The model read the printed total, 79.920, correctly each time. Tesseract read 79.928, so the second-reader gate sent the receipt to review. The gate worked as designed, but the case expects an auto-post.
 
-The recorded cassettes contain this misread, so the replay gate in CI also fails until the team decides.
+The recorded cassettes contain this misread, so the replay gate in CI also failed until the rule changed.
 
-**TEAM: improve the second reader, or change the expected route of RG05 and say why. Then record the new measurement.**
+**Triage and change:** the second reader was wrong, not the model. RG05 keeps its expected auto-post, and a single different OCR total no longer blocks. The [entry below](#2026-12-30---the-second-reader-blocks-on-conflicting-totals) has the measurement.
 
 ## 2026-12-30 - The second reader blocks on conflicting totals
 

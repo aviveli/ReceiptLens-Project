@@ -1,6 +1,6 @@
 # Judge calibration: expense category
 
-**Status:** run once on 2026-12-30. The agent recorded the measurements. `TEAM:` fields need the team's own reasoning.
+**Status:** run once on 2026-12-30. The agent recorded the measurements. The team has not changed any label since.
 
 **Verdict:** the [category judge](judge.py) is **not good enough** to replace human labels. It met one of the two conditions set [before the run](../../docs/journal.md#2026-12-30---prediction-for-the-judge-calibration).
 
@@ -49,7 +49,7 @@ Errors per class on the calibration set:
 
 On some rows the human label may be the one that does not follow the rubric. Row 22 (`RedVelvet Nutella`) and row 83 (`S-Milk tea 100%`) are labelled Groceries, but C7 puts desserts and drinks under Food & Dining. Those two rows are also the two wrong acceptances. The labels were not changed after the run.
 
-**TEAM: on which of these rows was the judge right?**
+**Was the judge right on any of them?** The team kept its own label on all six rows, so all six count against the judge. Under C7 as written, the judge would be right on rows 22 and 83. It would then agree on 46 of 50 receipts and accept 0 of 5 wrong categories. This does not change the verdict, because the labels were fixed before the run and are not changed to fit it.
 
 ## Use
 

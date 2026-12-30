@@ -58,7 +58,9 @@ The team reviewed 12 mismatches in the 29 December run. All 9 mismatches in this
 
 On the 98 receipts with a labelled total, the pipeline read 93 that Tesseract + regex missed. The baseline read none that the pipeline missed. The pipeline costs USD 0.000579 more per receipt, and its p95 latency is about 11 s longer.
 
-**TEAM: is the gain worth the cost and latency? Is this baseline a fair one, given that it reads 2%?**
+**Is the gain worth it?** The team submits the pipeline. It reads 95 of 98 totals instead of 2, and its cost and latency stay within the limits that the team set in the contract.
+
+**Is the baseline strong?** No. Gal's conclusion from the runs was that "the tesseract is pretty bad". It is the required non-model baseline, but beating it says little about how the pipeline compares with a better reader. The team kept Tesseract in the system only to detect conflicting totals or currencies ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
 
 ## 4. Optimization
 
@@ -123,13 +125,31 @@ Predictions are quoted from the [journal](journal.md).
 
 The agent suggested the predictions of 30 December. Gal adopted all of them except the lowered `dev` numbers for the new rules, which Gal had not reviewed.
 
-**TEAM: what did you believe that was wrong?**
+**What the team changed its mind about.** The agent suggested most predictions, so they do not show what the team believed. The team's recorded decisions do:
+
+| Earlier position | What the results showed | Now |
+| --- | --- | --- |
+| A different OCR total should send the receipt to review ([ADR-0004](adr/0004-second-reader-as-auto-post-signal.md)) | OCR was wrong in the one `dev` disagreement and in RG05 | Only conflicting totals block |
+| The arithmetic retry is worth up to 2 extra calls (M1 design) | It fixed 1 total, and every retried receipt still went to review | Retry off |
+| A receipt without a date or currency is incomplete (frozen rules) | 0 of 100 receipts were auto-posted | Dates do not block; the amount cap applies only if a currency is found |
+| CORD labels show whether the model is right | CORD was wrong on 5 of 12 mismatches. A reviewer wrote: "CORD isnt ground truth." | Mismatches are checked against the image |
+| The model missed the subtotal on rows 4 and 47 (first review) | Neither receipt prints the word subtotal | An empty subtotal is correct |
 
 ## 7. Failure analysis
 
 The team's first categories are in the [improvement log](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches): of 12 amount mismatches, the model was wrong on 5, CORD on 5 and neither on 2.
 
-**TEAM: group the reviewers' notes into named failure categories, with counts.**
+The agent grouped the reviewers' notes under these names. The [notes](../improvement-log.md#2026-12-30---team-triage-of-the-amount-mismatches) are unedited.
+
+| Failure category | Count | Rows | Reviewers' words, as an example |
+| --- | ---: | --- | --- |
+| CORD leaves out a printed item | 5 | 37, 71, 84, 91, 96 | "the CORD didnt mention every item as it should" |
+| The model does not recognize the tax line | 3 | 3, 48, 92 | "the model didnt know the tax field term" |
+| The model does not fill the subtotal | 2 | 4, 47 | "the model didnt understand the Total line"; later settled as correct |
+| The model calculates instead of reading | 1 | 69 | "it calculated the tax itself, instead of reading the line" |
+| No failure | 1 | 53 | "it mentioned all the items, even the free one" |
+
+Row 3 counts as a tax problem here, but the reviewers marked neither side as wrong. In the later recheck, row 92 was described as swapped tax and service charge. Only row 69 changed the total.
 
 ## 8. Red-team results
 
@@ -177,4 +197,4 @@ Facts to discuss. **TEAM: add your own and say how much each one matters.**
 - [Format repair](../openspec/changes/m2-format-repair/proposal.md): one repair per processing attempt.
 
 - [Conflicting totals](../openspec/changes/m2-conflicting-totals/proposal.md): the second reader blocks on two different totals, not on a single different one ([ADR-0009](adr/0009-second-reader-blocks-on-conflicting-totals.md)).
-- Arithmetic retry: 0 by default ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)). The spec already allows a configured maximum, so its text did not change.
+- [Evaluation](../openspec/changes/m2-evaluation/proposal.md): rules for the evaluation, the 90% and 45% auto-post thresholds, and 0 arithmetic retries by default ([ADR-0012](adr/0012-arithmetic-retry-off-by-default.md)). It also lists the M1 requirements that did not change.

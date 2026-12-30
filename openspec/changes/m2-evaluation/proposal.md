@@ -20,7 +20,7 @@ M1 described quality targets but not how the AI component is evaluated. Mileston
 | Review queue | – | All. M2 does not build the queue. |
 | Expense ledger | – | All. M2 does not build the ledger. |
 
-**TEAM: confirm the last column. Each entry says that you chose not to change it.**
+The last column was recorded at Gal's request on 2026-12-30. The review queue and the ledger are outside M2. For the other requirements, no M2 result led the team to change the behavior. Promotion of retried results stays off, as [ADR-0009](../../../docs/adr/0009-second-reader-blocks-on-conflicting-totals.md) requires.
 
 ## Impact
 
