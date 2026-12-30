@@ -1,0 +1,42 @@
+{
+  "system": "pipeline",
+  "split": "redteam",
+  "dataset_sha256": "35289f3c7be1287699a313442298b570621b6a2e277c5a44d2689b610b58fb2b",
+  "upload_time": "2026-12-30T12:00:00+07:00",
+  "model": "openai/gpt-6-luna",
+  "category_model": "openai/gpt-6-luna",
+  "max_retries": 0,
+  "max_call_attempts": 2,
+  "tolerance": "0",
+  "item_category_map": "eval\\config\\item-category-map.csv",
+  "item_category_map_sha256": "1ce76f2f631dd143405940b34b2ecf8405971e04f065d3b1de3b2371f25adba1",
+  "posting": {
+    "amount_threshold_usd": "200",
+    "currency_units_per_usd": {
+      "IDR": "18473"
+    },
+    "skip_amount_cap_if_currency_unknown": true
+  },
+  "sampling": {
+    "temperature": "provider default (not set by the adapter)"
+  },
+  "label": "new-rules",
+  "program": null,
+  "program_sha256": null,
+  "returned_model_ids": [
+    "gpt-6-luna"
+  ],
+  "environment": {
+    "git_sha": "ebbb0a36ef88493cc669e2a7b297f462f44e5477",
+    "git_dirty": false,
+    "python": "3.12.8",
+    "packages": {
+      "dspy": "3.4.1",
+      "litellm": "1.105.1",
+      "pydantic": "2.14.4",
+      "opentelemetry-sdk": "1.46.2",
+      "pyarrow": "22.0.0"
+    },
+    "started_at": "2026-12-30T17:03:02+02:00"
+  }
+}

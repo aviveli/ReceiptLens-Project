@@ -40,7 +40,8 @@
    "total": "79928",
    "date": "2019-04-25",
    "ocr_error": null,
-   "currency": "IDR"
+   "currency": "IDR",
+   "conflicting_totals": []
   }
  },
  {
@@ -84,7 +85,8 @@
    "total": "79928",
    "date": "2019-04-25",
    "ocr_error": null,
-   "currency": "IDR"
+   "currency": "IDR",
+   "conflicting_totals": []
   }
  },
  {
@@ -128,7 +130,8 @@
    "total": "79928",
    "date": "2019-04-25",
    "ocr_error": null,
-   "currency": "IDR"
+   "currency": "IDR",
+   "conflicting_totals": []
   }
  },
  {
@@ -172,7 +175,8 @@
    "total": "79928",
    "date": "2019-04-25",
    "ocr_error": null,
-   "currency": "IDR"
+   "currency": "IDR",
+   "conflicting_totals": []
   }
  },
  {
@@ -216,7 +220,8 @@
    "total": "79928",
    "date": "2019-04-25",
    "ocr_error": null,
-   "currency": "IDR"
+   "currency": "IDR",
+   "conflicting_totals": []
   }
  }
 ]
