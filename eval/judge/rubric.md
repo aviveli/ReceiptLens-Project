@@ -1,6 +1,6 @@
 # Labelling rubric v1: expense category and auto-post vs. review
 
-**Status:** v1, written before round 1. Aviv chose the rules by pointing to the team's specs and glossary. The agent wrote the text from those sources at Aviv's request. Aviv confirmed every anchored example against its image on 2026-12-30.
+**Status:** v1, written before round 1. Aviv chose the rules by pointing to the team's specs and glossary. The agent wrote the text from those sources at Aviv's request. Aviv confirmed every anchored example against its image on 2026-12-30, and Gal confirmed them too.
 
 Label each receipt from its image. The form also shows the model's extracted values; it hides the model's category and decision. Label alone, with no AI help and no discussion. If the rubric does not settle a case, choose the reading you think is right and write the reason in `notes`. Notes show which clauses need a fix in v2.
 
@@ -41,7 +41,7 @@ Allowed values, in tie-break order: Food & Dining, Groceries, Transport, Shoppin
 
 ## 3. Anchored examples
 
-These are real outputs from the [2026-12-29 USD 200 dev rerun](../runs/pipeline-dev-2026-12-29-usd200/results.md), taken from the drafting rows in [`README.md`](README.md). They are not in either labelling round. Aviv checked each anchor against its image on 2026-12-30.
+These are real outputs from the [2026-12-29 USD 200 dev rerun](../runs/pipeline-dev-2026-12-29-usd200/results.md), taken from the drafting rows in [`README.md`](README.md). They are not in either labelling round. Aviv checked each anchor against its image on 2026-12-30, and Gal confirmed all five on the same day.
 
 | Rule | Dev row | Label | Why |
 | --- | ---: | --- | --- |
