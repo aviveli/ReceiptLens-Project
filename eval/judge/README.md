@@ -33,6 +33,7 @@ The forms embed receipt images, so never commit them. Build them on a computer t
 python -m eval.judge.make_forms draft  $env:USERPROFILE\Downloads\receiptlens-rubric-draft-outputs.html
 python -m eval.judge.make_forms round1 $env:USERPROFILE\Downloads\receiptlens-labels-round1.html
 python -m eval.judge.make_forms round2 $env:USERPROFILE\Downloads\receiptlens-labels-round2.html
+python -m eval.judge.make_forms draft-labels $env:USERPROFILE\Downloads\receiptlens-labels-drafting.html
 ```
 
 The drafting form shows the model's category, decision and gate results. The labelling forms hide them to avoid anchoring, but show the image and the model's extracted values. **Download CSV** writes the format below.

@@ -95,7 +95,7 @@ Not run. The [set](../eval/sets/redteam/README.md) has 22 items. **TEAM: write a
 
 ## 9. Judge
 
-Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). Rubric v2, round 2, the judge and its calibration are not done.
+Round 1 human agreement: category 24/30 (κ 0.171), decision 29/30 (κ 0.000). See the [agreement report](../eval/judge/agreement.md). Rubric v2 is agreed. Round 2, the judge and its calibration are not done.
 
 ## 10. Threats to validity
 

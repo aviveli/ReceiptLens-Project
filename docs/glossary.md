@@ -120,6 +120,8 @@ Entries focus on project-specific meanings and distinctions that affect behavior
 
 **Definition:** The single classification assigned to a receipt from a fixed, versioned category list, or `UNCATEGORIZED` when no valid category is available. `UNCATEGORIZED` is not the category Other: Other is a valid classification, whereas `UNCATEGORIZED` means no valid assignment was obtained.
 
+**Food & Dining and Groceries:** Food & Dining is prepared or ready-to-eat food. Groceries is food to take home and use later, including loaves, bulk bread and whole fruit. Settled from the [round 1 labelling disagreements](../eval/judge/agreement.md#disagreements); the full rules are in the [rubric](../eval/judge/rubric.md), C7 to C9.
+
 **Not to be confused with:** A line-item category mapping -- individual matched items contribute to choosing one category for the whole receipt.
 
 **Avoid:** expense type, spending label

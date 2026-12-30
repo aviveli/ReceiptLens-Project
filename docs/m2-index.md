@@ -25,7 +25,7 @@ Entry point for [Milestone 2](../Instructions/Milestone_2.md). Each document nee
 | 20 | [Regression set](../eval/sets/regression/) | Live run missing | Gal | ? |
 | 21 | [Red-team set](../eval/sets/redteam/README.md) | Not run | Gal | ? |
 | 22 | [Runs](../eval/runs/) | Compiled comparison and `test` missing | ? | ? |
-| 23 | [Rubric](../eval/judge/rubric.md) | v1; v2 missing | ? | ? |
+| 23 | [Rubric](../eval/judge/rubric.md) | v2 agreed; v1 in Git history | ? | ? |
 | 24 | [Human labels](../eval/judge/labels/round1/) | Round 1 labelled by Gal and Ido; round 2 missing | ? | ? |
 | 25 | [Agreement report](../eval/judge/agreement.md) | Draft | ? | ? |
 | 26 | Judge | Missing; must wait for round 2 | ? | ? |

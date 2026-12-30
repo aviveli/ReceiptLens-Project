@@ -3,6 +3,7 @@
     python -m eval.judge.make_forms draft  <out.html>   # 20 real outputs, everything shown, for drafting the rubric
     python -m eval.judge.make_forms round1 <out.html>   # the 30 blind receipts
     python -m eval.judge.make_forms round2 <out.html>   # the remaining 50 receipts
+    python -m eval.judge.make_forms draft-labels <out.html>   # label the 20 drafting receipts, after rubric v2
 
 The forms embed the receipt images, so never commit them (dataset images stay out of git).
 Labelling forms hide the model's category and decision. The labels themselves are written by people.
@@ -71,7 +72,7 @@ def _extraction(post: dict | None) -> str:
 
 def build(mode: str, out: Path) -> None:
     records = {r["row"]: r for line in (RUN / "items.jsonl").read_text(encoding="utf-8").splitlines() if (r := json.loads(line))}
-    rows = sample()[mode]
+    rows = sample()[mode.removesuffix("-labels")]
     labelling = mode != "draft"
     cards = []
     for row in rows:
@@ -165,6 +166,6 @@ header{{position:sticky;top:0;background:#fff;border-bottom:1px solid #ccc;paddi
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("draft", "round1", "round2"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("draft", "round1", "round2", "draft-labels"):
         sys.exit(__doc__)
     build(sys.argv[1], Path(sys.argv[2]))

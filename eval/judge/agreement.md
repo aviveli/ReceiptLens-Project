@@ -26,13 +26,15 @@ python -m eval.harness kappa eval/judge/labels/round1/gal.csv eval/judge/labels/
 
 | Row | Extracted items | Gal | Ido | Rubric clause that allowed both readings | Settled label | Change in v2 |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 20 | JAMUR; TAHU | Food & Dining | Groceries | TEAM: | TEAM: | TEAM: |
-| 36 | Soft Ori 3 Top | Food & Dining | Shopping | TEAM: | TEAM: | TEAM: |
-| 43 | ROTI UNYIL (170); PAPER BAG BESAR | Groceries | Food & Dining | TEAM: | TEAM: | TEAM: |
-| 54 | 4003-Blueberry Fuji; 6001-Plastic Bag Small | Food & Dining | Groceries | TEAM: | TEAM: | TEAM: |
-| 64 | WHOLE WHEAT PAN BREAD | Groceries | Food & Dining | TEAM: | TEAM: | TEAM: |
-| 68 | Honey Mandarin | Groceries | Food & Dining | TEAM: | TEAM: | TEAM: |
-| 16 | no item name; line total 20,000 | `auto_post` | `review` ("not enough data -badreciept") | TEAM: | TEAM: | TEAM: |
+| 20 | JAMUR; TAHU | Food & Dining | Groceries | C1 and C6 do not say when an ingredient counts as a prepared dish | Food & Dining | C7, C9 |
+| 36 | Soft Ori 3 Top | Food & Dining | Shopping | C6: the item name does not say what it is | Food & Dining | C7 |
+| 43 | ROTI UNYIL (170); PAPER BAG BESAR | Groceries | Food & Dining | No rule for bread (v1 open question) | Groceries | C8 |
+| 54 | 4003-Blueberry Fuji; 6001-Plastic Bag Small | Food & Dining | Groceries | C6: the name can be read as fruit or as a bakery item | Food & Dining | C7 |
+| 64 | WHOLE WHEAT PAN BREAD | Groceries | Food & Dining | No rule for bread (v1 open question) | Groceries | C8 |
+| 68 | Honey Mandarin | Groceries | Food & Dining | No rule for fresh fruit | Groceries | C8 |
+| 16 | no item name; line total 20,000 | `auto_post` | `review` ("not enough data -badreciept") | D4 against the unreadable-image clause | `auto_post` | D4 |
+
+**How these were settled:** by adopting Gal's label on every row, at Gal's request on 2026-12-30. Ido then agreed to the result, as reported by Gal. The agent proposed the rubric clauses and the v2 rules that follow from those labels.
 
 Five of the six category disagreements are between Food & Dining and Groceries.
 
@@ -40,11 +42,11 @@ Five of the six category disagreements are between Food & Dining and Groceries.
 
 κ cannot show a rule that both labellers read the same way but the rubric reads differently. After the round, the agent compared five images with the extraction (rows 8, 16, 36, 93 and 94; the other 25 were not checked). Both labellers chose `auto_post` on these three:
 
-| Row | Difference between image and extraction | Clause to discuss | TEAM: decision |
+| Row | Difference between image and extraction | Clause to discuss | Settled |
 | ---: | --- | --- | --- |
-| 36 | Three printed topping lines priced 0 are not in the extraction | D3 | |
-| 93 | Printed "THUOSAND" (as the agent reads it), extracted "THOUSAND" | D4 | |
-| 94 | Printed "Fettucine", extracted "Fettuccine"; printed "OTHERS 7.280" extracted as tax | D4, D2 | |
+| 36 | Three printed topping lines priced 0 are not in the extraction | D3 | `auto_post`; v2 D3 allows it |
+| 93 | Printed "THUOSAND" (as the agent reads it), extracted "THOUSAND" | D4 | `auto_post`; v2 D4 allows it |
+| 94 | Printed "Fettucine", extracted "Fettuccine"; printed "OTHERS 7.280" extracted as tax | D4, D2 | `auto_post`; v2 D4 and D2 allow it |
 
 ## Effect on the contract
 
@@ -52,4 +54,4 @@ Five of the six category disagreements are between Food & Dining and Groceries.
 
 ## Round 2
 
-Not started. It needs rubric v2 first.
+Not started. [Rubric v2](rubric.md) is agreed; both labellers now label alone.
